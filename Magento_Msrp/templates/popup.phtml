@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * Nebula NFT — MSRP actual-price popup (verification-backlog, Msrp).
+ *
+ * One shared native <dialog> per page, opened by x-htmldialog like the
+ * cancel/tracking modals. The "Click for price" triggers carry the product name,
+ * actual price, id and add-to-cart URL in data-* attributes; nftMsrpPopup
+ * (web/ts/components/msrp-popup.ts) fills this dialog from the clicked trigger
+ * and adds to cart via the catalog AJAX path. Replaces the vendor
+ * text/x-magento-template Knockout popup + Magento_Msrp/js widget.
+ *
+ * @var \Magento\Msrp\Block\Popup $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<dialog x-data="nftMsrpPopup" x-show="open" x-htmldialog.closeby.any="close" @cancel="close" @click.window="openFrom"
+        class="w-full max-w-sm rounded-lg border border-border p-0 text-fg backdrop:bg-black/40">
+    <div class="p-6">
+        <h2 class="text-lg font-semibold" x-text="name"></h2>
+        <p class="text-sm text-muted mbs-3">
+            <?= $escaper->escapeHtml(__('Actual Price:')) ?>
+            <span class="text-base font-semibold text-fg" x-nfthtml="price"></span>
+        </p>
+        <div class="flex items-center gap-3 mbs-5">
+            <button type="button" @click="add" :disabled="adding"
+                    class="btn --primary --sm">
+                <?= $escaper->escapeHtml(__('Add to Cart')) ?>
+            </button>
+            <button type="button" @click="close"
+                    class="btn --tertiary --sm">
+                <?= $escaper->escapeHtml(__('Close')) ?>
+            </button>
+        </div>
+    </div>
+</dialog>
+<?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/catalog.ts') ?>

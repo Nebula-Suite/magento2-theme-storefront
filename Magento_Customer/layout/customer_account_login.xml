@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — customer login (S-28).
+ *
+ * The reset stripped the login blocks. Re-add the login form (server side, no
+ * legacy JS). Native POST to customer/account/loginPost; the form key is synced
+ * by web/ts/form-key.ts.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Form\Login" name="customer_form_login" template="Magento_Customer::form/login.phtml" cacheable="false">
+                <!--
+                    Stock declares this container as a child of the login block, and the login
+                    template (stock's and NFT's alike) renders it with
+                    getChildHtml('form_additional_info'). Re-adding it after the reset is what makes
+                    module layout targeting `form.additional.info` reach the page at all: a
+                    `referenceContainer` on a container that does not exist is a silent no-op, so
+                    without this line such a module renders nothing and reports nothing.
+                    Empty by default, so it costs nothing when no module fills it.
+                -->
+                <container name="form.additional.info" as="form_additional_info"/>
+                <!--
+                    Story panel beside the form (image, eyebrow, headline), filled by a widget or
+                    CMS block. The template switches to the split layout only when this renders
+                    something, so a shop that leaves it empty keeps the centered card.
+                -->
+                <container name="customer.login.story" as="login_story" label="Customer Login Story Panel"/>
+                <arguments>
+                    <argument name="recaptcha" xsi:type="object">Nebula\NftCore\ViewModel\ReCaptcha</argument>
+                    <argument name="login_form" xsi:type="object">Nebula\NftCore\ViewModel\LoginForm</argument>
+                    <!--
+                        Follows Magento's registration seam. A module hides the link or points it
+                        at its own route with `create_account_visible` (boolean) or
+                        `create_account_route` (route path) on this block, no template override.
+                        The layout strip drops a module's referenceBlock arguments, so that module
+                        also keeps `customer_form_login` for its file in StripRules keptBlocks.
+                    -->
+                    <argument name="create_account" xsi:type="object">Nebula\NftCore\ViewModel\CreateAccountLink</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <!--
+            The base-layout reset keeps Magento's stock, now-empty `customer.login.container`
+            (the "Customer Login Container" widgets/CMS blocks target). Reparent it under the
+            login block so the NFT template can render it as a styled card inside the centered
+            column instead of full-bleed at the viewport edge. Empty → renders nothing.
+        -->
+        <move element="customer.login.container" destination="customer_form_login" as="login_extra"/>
+    </body>
+</page>

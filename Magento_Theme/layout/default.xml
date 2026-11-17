@@ -1,0 +1,136 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="default_nebula"/>
+    <body>
+        <referenceContainer name="after.body.start">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.top.anchor"
+                   template="Magento_Theme::partials/top-anchor.phtml"
+                   before="-"/>
+        </referenceContainer>
+        <referenceContainer name="header.container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.header"
+                   template="Magento_Theme::partials/header-dispatcher.phtml">
+                <arguments>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    <argument name="icons" xsi:type="object">Nebula\NftCore\ViewModel\Icons</argument>
+                    <argument name="logo" xsi:type="object">Nebula\NftCore\ViewModel\Logo</argument>
+                    <argument name="recaptcha" xsi:type="object">Nebula\NftCore\ViewModel\ReCaptcha</argument>
+                    <!--
+                        Account menu "Create Account" link, the same view model as the sign in page.
+                        A module overrides it with `create_account_visible` or `create_account_route`
+                        on this block, and keeps `nft.header` for its file in StripRules keptBlocks.
+                    -->
+                    <argument name="create_account" xsi:type="object">Nebula\NftCore\ViewModel\CreateAccountLink</argument>
+                </arguments>
+                <!--
+                    Header icons from a module, rendered in sort order between the account menu and the
+                    wishlist. A module adds a block with before/after and keeps it through the layout
+                    strip with keptBlocks on StripRules. Empty without such a module.
+                -->
+                <container name="nft.header.actions" as="header_actions" label="Header Actions"/>
+                <block class="Magento\Framework\View\Element\Template"
+                       name="nft.header.navigation"
+                       as="navigation"
+                       template="Magento_Theme::partials/menu-dispatcher.phtml">
+                    <arguments>
+                        <argument name="navigation" xsi:type="object">Nebula\NftCore\ViewModel\Navigation</argument>
+                        <argument name="menu_link" xsi:type="object">Nebula\NftCore\ViewModel\MenuLink</argument>
+                        <argument name="menu_entry" xsi:type="object">Nebula\NftCore\ViewModel\MenuEntry</argument>
+                        <argument name="icons" xsi:type="object">Nebula\NftCore\ViewModel\Icons</argument>
+                        <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    </arguments>
+                    <!--
+                        Mobile menu slots, top to bottom: heading and bottom scroll with the list, the
+                        footer stays pinned. A module adds a block to any of them from its own layout
+                        XML and keeps it through the layout strip with keptBlocks on StripRules. Each slot
+                        ships one default block fed by Stores > Configuration > Nebula NFT > Mobile Menu.
+                    -->
+                    <container name="nft.menu.mobile.heading" as="mobile_heading" label="Mobile Menu Heading">
+                        <block class="Magento\Framework\View\Element\Template"
+                               name="nft.menu.mobile.heading.text"
+                               template="Magento_Theme::partials/menu-mobile-heading.phtml">
+                            <arguments>
+                                <argument name="mobile_menu" xsi:type="object">Nebula\NftCore\ViewModel\MobileMenu</argument>
+                            </arguments>
+                        </block>
+                    </container>
+                    <container name="nft.menu.mobile.bottom" as="mobile_bottom" label="Mobile Menu Bottom"/>
+                    <container name="nft.menu.mobile.footer" as="mobile_footer" label="Mobile Menu Footer (pinned)">
+                        <block class="Magento\Framework\View\Element\Template"
+                               name="nft.menu.mobile.footer.cta"
+                               template="Magento_Theme::partials/menu-mobile-footer.phtml">
+                            <arguments>
+                                <argument name="mobile_menu" xsi:type="object">Nebula\NftCore\ViewModel\MobileMenu</argument>
+                            </arguments>
+                        </block>
+                    </container>
+                </block>
+            </block>
+        </referenceContainer>
+        <referenceContainer name="page.top">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.messages"
+                   template="Magento_Theme::partials/messages.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="content.top">
+            <block class="Magento\Theme\Block\Html\Breadcrumbs"
+                   name="breadcrumbs"
+                   as="breadcrumbs"
+                   template="Magento_Theme::html/breadcrumbs.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="page.bottom.container">
+            <container name="nft.footer.above" label="Above Footer (CMS blocks, full width)">
+                <block class="Magento\Framework\View\Element\Template"
+                       name="nft.newsletter.band"
+                       template="Magento_Newsletter::band.phtml"
+                       ifconfig="newsletter/general/active"
+                       after="-">
+                    <arguments>
+                        <argument name="newsletter_band" xsi:type="object">Nebula\NftCore\ViewModel\NewsletterBand</argument>
+                    </arguments>
+                </block>
+            </container>
+        </referenceContainer>
+        <referenceContainer name="before.body.end">
+            <container name="nft.footer.after" label="After Footer (CMS blocks, full width)" before="-"/>
+        </referenceContainer>
+        <referenceContainer name="footer-container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.footer"
+                   template="Magento_Theme::partials/footer-dispatcher.phtml">
+                <arguments>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    <argument name="icons" xsi:type="object">Nebula\NftCore\ViewModel\Icons</argument>
+                    <argument name="logo" xsi:type="object">Nebula\NftCore\ViewModel\Logo</argument>
+                    <argument name="footer_menus" xsi:type="object">Nebula\NftCore\ViewModel\FooterMenus</argument>
+                    <argument name="footer_usps" xsi:type="object">Nebula\NftCore\ViewModel\FooterUsps</argument>
+                    <argument name="newsletter_band" xsi:type="object">Nebula\NftCore\ViewModel\NewsletterBand</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <!--
+            The globally-named `formkey` block, re-added after the reset.
+
+            `Magento_Theme`'s default.xml declares this and the reset strips it, which is normally
+            fine — except that `$block->getBlockHtml('formkey')` is how a template asks for a form
+            key, and AbstractBlock::getBlockHtml returns an EMPTY STRING for a block that does not
+            exist. No exception, no log line. Every form built that way therefore posted with no
+            form key at all and was rejected with "Invalid Form Key. Please refresh the page."
+
+            That included three of THIS THEME's own templates — the product review form
+            (Magento_Review/templates/form.phtml), wishlist sharing, and the account newsletter
+            form — as well as every form in Siteation_NebulaPasskey's two-step pages. Found on
+            2026-08-14 when the passkey Playwright suite could not enrol a second factor; the
+            review form had been silently unsubmittable for as long as this theme has existed.
+
+            Declared in `content` as stock does. It renders one hidden input and is inert on pages
+            that never ask for it.
+        -->
+        <referenceContainer name="content">
+            <block class="Magento\Framework\View\Element\FormKey" name="formkey"/>
+        </referenceContainer>
+    </body>
+</page>

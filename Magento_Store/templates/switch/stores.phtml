@@ -1,0 +1,41 @@
+<?php
+/**
+ * Nebula NFT — store (group) switcher.
+ *
+ * Same popover dropdown as the language switcher, one level up: lists
+ * the stores of the current website and links each to its default store view
+ * through core's switch flow, so a store on its own domain works too.
+ * Self-suppresses unless the website has more than one store.
+ *
+ * @var \Magento\Store\Block\Switcher $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$groups = $block->getGroups();
+if (count($groups) <= 1) {
+    return;
+}
+$currentGroupId = (int) $block->getCurrentGroupId();
+// The switcher renders in the header and in each menu; the anonymous block name is unique per render.
+// A static counter would restart on every include of this file.
+$panelId = 'nft-store-panel-' . $block->getNameInLayout();
+?>
+<button type="button" popovertarget="<?= $escaper->escapeHtmlAttr($panelId) ?>"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-md p-2 text-sm font-medium text-fg hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+    <?php foreach ($groups as $group) : ?>
+        <?php if ((int) $group->getId() === $currentGroupId) :
+?><?= $escaper->escapeHtml($group->getName()) ?><?php endif; ?>
+    <?php endforeach; ?>
+    <span aria-hidden="true" class="text-xs text-muted">&#9662;</span>
+</button>
+<div id="<?= $escaper->escapeHtmlAttr($panelId) ?>" popover class="c-switcher-panel">
+    <?php foreach ($groups as $group) : ?>
+        <?php
+        $switch = json_decode($block->getTargetStorePostData($group->getDefaultStore()), true);
+        $switchUrl = $switch['action'] . (str_contains($switch['action'], '?') ? '&' : '?') . http_build_query($switch['data']);
+        ?>
+        <a href="<?= $escaper->escapeUrl($switchUrl) ?>"
+           class="block px-4 py-2 hover:bg-muted/10 <?= (int) $group->getId() === $currentGroupId ? 'font-semibold text-accent' : 'text-fg' ?>">
+            <?= $escaper->escapeHtml($group->getName()) ?>
+        </a>
+    <?php endforeach; ?>
+</div>

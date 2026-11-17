@@ -1,0 +1,26 @@
+@layer components {
+
+    /* Toast dismiss control. currentcolor derived, so it follows each toast type's text
+     * colour. Scoped under .toast (0,2,0) to beat the `.toast > button` neutraliser (0,1,1),
+     * which sets `color: inherit`. */
+    .toast [data-dismiss] {
+        flex-shrink: 0;
+        margin-inline-end: -0.25rem;
+        border-radius: 0.25rem;
+        padding: 0.25rem;
+        color: color-mix(in oklab, currentcolor 70%, transparent);
+    }
+    .toast [data-dismiss] svg {
+        inline-size: 1rem;
+        block-size: 1rem;
+    }
+    @media (hover: hover) {
+        .toast [data-dismiss]:hover { color: currentcolor; }
+    }
+    .toast [data-dismiss]:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px color-mix(in oklab, currentcolor 40%, transparent);
+    }
+
+}

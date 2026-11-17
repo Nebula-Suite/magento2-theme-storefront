@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Remember Me on the login form (verification-backlog, Persistent).
+ *
+ * Re-add the persistent remember-me block as a child of the NFT login form; the
+ * block self-suppresses unless persistent + remember-me are enabled. login.phtml
+ * renders it via getChildHtml('remember_me').
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="customer_form_login">
+            <block class="Magento\Persistent\Block\Form\Remember" name="persistent.remember.me" as="remember_me"
+                   template="Magento_Persistent::remember_me.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

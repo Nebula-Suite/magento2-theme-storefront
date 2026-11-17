@@ -1,0 +1,74 @@
+<?php
+/**
+ * Nebula NFT — Multishipping "Results" page (Set C).
+ *
+ * Partial-failure report: some orders placed, some addresses failed. Lists the
+ * created order numbers and each failed address with its error + a link back to
+ * the review page to retry.
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Results $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$orderIds = $block->getOrderIds();
+$failedAddresses = $block->getFailedAddresses();
+?>
+<div class="container px-(--page-gutter) py-10 container-size-2xl">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('We could only complete part of your order.')) ?></h1>
+    <p class="multiship-lead">
+        <?= $escaper->escapeHtml(__('For details, see the')) ?>
+        <a href="#failed"><?= $escaper->escapeHtml(__('Failed to Order')) ?></a>
+        <?= $escaper->escapeHtml(__('section below.')) ?>
+    </p>
+
+    <?php if ($orderIds) : ?>
+        <div class="multiship-panel mbs-8">
+            <h2 class="multiship-panel-title"><?= $escaper->escapeHtml(__('Successfully Ordered')) ?></h2>
+            <ul role="list" class="multiship-orders">
+                <?php foreach ($orderIds as $orderId => $incrementId) : ?>
+                    <?php $shippingAddress = $block->getOrderShippingAddress($orderId); ?>
+                    <li>
+                        <a href="<?= $escaper->escapeUrl($block->getViewOrderUrl($orderId)) ?>">
+                            <?= $escaper->escapeHtml(__('Order #%1', $incrementId)) ?>
+                        </a>
+                        <span>
+                            <?php if ($shippingAddress) : ?>
+                                <?= $escaper->escapeHtml(__('Ship to:')) ?> <?= $escaper->escapeHtml($block->formatOrderShippingAddress($shippingAddress)) ?>
+                            <?php else : ?>
+                                <?= $escaper->escapeHtml(__('No shipping required.')) ?>
+                            <?php endif; ?>
+                        </span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <div id="failed" class="mbs-8">
+        <h2 class="multiship-panel-title"><?= $escaper->escapeHtml(__('Failed to Order')) ?></h2>
+        <div class="multiship-alert">
+            <?= $escaper->escapeHtml(__('To purchase these items: return to the')) ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('multishipping/checkout/overview')) ?>"><?= $escaper->escapeHtml(__('review page')) ?></a>,
+            <?= $escaper->escapeHtml(__('resolve any errors, and place a new order.')) ?>
+        </div>
+        <?php if ($failedAddresses) : ?>
+            <ol role="list" class="multiship-failed flow flow-3">
+                <?php foreach ($failedAddresses as $address) : ?>
+                    <li>
+                        <p>
+                            <?php if ($block->isShippingAddress($address)) : ?>
+                                <span><?= $escaper->escapeHtml(__('Ship to:')) ?></span>
+                                <?= $escaper->escapeHtml($block->formatQuoteShippingAddress($address)) ?>
+                            <?php else : ?>
+                                <?= $escaper->escapeHtml(__('No shipping required.')) ?>
+                            <?php endif; ?>
+                        </p>
+                        <p>
+                            <span><?= $escaper->escapeHtml(__('Error:')) ?></span>
+                            <?= /* @noEscape */ $block->getAddressError($address) ?>
+                        </p>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php endif; ?>
+    </div>
+</div>

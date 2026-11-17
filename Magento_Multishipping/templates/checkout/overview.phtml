@@ -1,0 +1,130 @@
+<?php
+/**
+ * Nebula NFT — Multishipping "Review Order" step (Set C).
+ *
+ * Final review before placing N orders (one per shipping address): billing
+ * address + payment method, then each destination with its shipping method,
+ * items (price/qty/subtotal) and totals, plus the grand total. One native POST →
+ * overviewPost, which calls createOrders() and redirects to success (or results
+ * on partial failure). form_key via form-key.ts. Items/totals/payment are
+ * rendered directly (no vendor renderer-list / KO plumbing).
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Overview $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$paymentTitle = '';
+try {
+    $paymentTitle = (string) $block->getPayment()->getMethodInstance()->getTitle();
+} catch (\Throwable $e) {
+    $paymentTitle = '';
+}
+$billing = $block->getBillingAddress();
+$errors = $block->getCheckoutData()->getAddressErrors();
+?>
+<div class="container px-(--page-gutter) py-8 container-size-3xl">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Review Order')) ?></h1>
+
+    <?php foreach ($errors as $error) : ?>
+        <div class="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 mbs-4"><?= $escaper->escapeHtml($error) ?></div>
+    <?php endforeach; ?>
+
+    <form action="<?= $escaper->escapeUrl($block->getPostActionUrl()) ?>" method="post" class="flow mbs-8 flow-6">
+
+        <section class="multiship-panel">
+            <p class="multiship-panel-title"><?= $escaper->escapeHtml(__('Billing Information')) ?></p>
+            <div class="multiship-facts --caps">
+                <div>
+                    <div>
+                        <span><?= $escaper->escapeHtml(__('Billing Address')) ?></span>
+                        <a href="<?= $escaper->escapeUrl($block->getEditBillingAddressUrl($billing)) ?>"><?= $escaper->escapeHtml(__('Change')) ?></a>
+                    </div>
+                    <address><?= /* @noEscape */ $billing->format('html') ?></address>
+                </div>
+                <div>
+                    <div>
+                        <span><?= $escaper->escapeHtml(__('Payment Method')) ?></span>
+                        <a href="<?= $escaper->escapeUrl($block->getEditBillingUrl()) ?>"><?= $escaper->escapeHtml(__('Change')) ?></a>
+                    </div>
+                    <p class="text-fg"><?= $escaper->escapeHtml($paymentTitle) ?></p>
+                </div>
+            </div>
+        </section>
+
+        <?php foreach ($block->getShippingAddresses() as $index => $address) : ?>
+            <section class="multiship-panel">
+                <p class="multiship-panel-title --eyebrow">
+                    <?= $escaper->escapeHtml(__('Address %1 of %2', $index + 1, $block->getShippingAddressCount())) ?>
+                </p>
+                <div class="multiship-facts">
+                    <div>
+                        <div>
+                            <span><?= $escaper->escapeHtml(__('Shipping To')) ?></span>
+                            <a href="<?= $escaper->escapeUrl($block->getEditShippingAddressUrl($address)) ?>"><?= $escaper->escapeHtml(__('Change')) ?></a>
+                        </div>
+                        <address><?= /* @noEscape */ $address->format('html') ?></address>
+                    </div>
+                    <div>
+                        <div>
+                            <span><?= $escaper->escapeHtml(__('Shipping Method')) ?></span>
+                            <a href="<?= $escaper->escapeUrl($block->getEditShippingUrl()) ?>"><?= $escaper->escapeHtml(__('Change')) ?></a>
+                        </div>
+                        <?php if ($rate = $block->getShippingAddressRate($address)) : ?>
+                            <p>
+                                <?= $escaper->escapeHtml($rate->getCarrierTitle()) ?> (<?= $escaper->escapeHtml($rate->getMethodTitle()) ?>)
+                                &mdash; <?= /* @noEscape */ $block->getShippingPriceInclTax($address) ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div tabindex="0" role="region" class="multiship-items" aria-label="<?= $escaper->escapeHtmlAttr(__('Order items')) ?>">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><?= $escaper->escapeHtml(__('Item')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Price')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Subtotal')) ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($block->getShippingAddressItems($address) as $item) : ?>
+                                <tr>
+                                    <td><?= $escaper->escapeHtml($item->getName()) ?></td>
+                                    <td><?= /* @noEscape */ $block->formatPrice((float) $item->getPrice()) ?></td>
+                                    <td><?= $escaper->escapeHtml((string) (float) $item->getQty()) ?></td>
+                                    <td><?= /* @noEscape */ $block->formatPrice((float) $item->getRowTotal()) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot>
+                            <?php foreach ($block->getShippingAddressTotals($address) as $total) : ?>
+                                <tr<?= $total->getCode() === 'grand_total' ? ' class="--grand"' : '' ?>>
+                                    <td colspan="3"><?= $escaper->escapeHtml($total->getTitle() ?: $total->getCode()) ?></td>
+                                    <td><?= /* @noEscape */ $block->formatPrice((float) $total->getValue()) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        <?php endforeach; ?>
+
+        <div class="multiship-place">
+            <div>
+                <span><?= $escaper->escapeHtml(__('Grand Total:')) ?></span>
+                <span><?= /* @noEscape */ $block->formatPrice((float) $block->getTotal()) ?></span>
+            </div>
+            <div>
+                <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+                    <?= $escaper->escapeHtml(__('Back to Billing Information')) ?>
+                </a>
+                <button type="submit" class="btn --primary --md">
+                    <?= $escaper->escapeHtml(__('Place Order')) ?>
+                </button>
+            </div>
+        </div>
+        <?php // form_key kept LAST so the first VISIBLE section is .flow's :first-child. ?>
+        <input type="hidden" name="form_key" value="">
+    </form>
+</div>

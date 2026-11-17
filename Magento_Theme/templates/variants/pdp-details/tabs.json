@@ -1,0 +1,10 @@
+{
+    "key": "tabs",
+    "type": "pdp-details",
+    "label": "Tabs — details and more information as a tab panel",
+    "default": true,
+    "order": 10,
+    "adaptation": "native",
+    "source": "",
+    "preview": ""
+}

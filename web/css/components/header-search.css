@@ -1,0 +1,135 @@
+/* Header search field (Magento_Theme::partials/header-search.phtml). The fallbacks keep `.c-input`'s own look. */
+.c-header-search > input {
+    min-block-size: var(--header-search-height, var(--control-height, auto));
+    background-color: var(--header-search-bg, var(--color-surface));
+}
+
+.c-header-search {
+    position: relative;
+}
+.c-header-search > input {
+    padding-inline-end: 2.75rem;
+}
+.c-header-search.--button > input {
+    padding-inline-end: 5.5rem;
+}
+.c-header-search > input::-webkit-search-cancel-button {
+    appearance: none;
+    display: none;
+}
+
+/* A 44px target centred on the field, taller than it may be. */
+.c-header-search > [type="button"] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    translate: 0 -50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    color: var(--header-search-icon-color, var(--color-muted));
+}
+.c-header-search.--button > [type="button"] {
+    inset-inline-end: 2.75rem;
+}
+.c-header-search > [type="button"]:hover {
+    color: var(--color-fg);
+}
+.c-header-search > [type="submit"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    color: var(--header-search-icon-color, var(--color-muted));
+}
+.c-header-search > [type="submit"]:hover {
+    color: var(--color-fg);
+}
+
+/*
+ * The search behind the header icon (header-actions.phtml): one surface that holds the field and
+ * its results. `--panel` hangs from the header's positioned box at its full width, its content
+ * aligned with the header's container. `--sheet` is a card under the icon from sm (the <details>
+ * is positioned there); below sm it spans the header like the panel.
+ */
+.c-search-panel {
+    --search-gutter: 1rem;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: 40;
+    border: 0 solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: var(--shadow-pop);
+}
+.c-search-panel > div {
+    padding: 0.5rem var(--search-gutter) 0.75rem;
+}
+.c-search-panel.--panel {
+    border-block-end-width: 1px;
+    border-end-start-radius: var(--radius-control);
+    border-end-end-radius: var(--radius-control);
+}
+.c-search-panel.--panel > div {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+}
+.c-search-panel.--sheet {
+    --search-gutter: 0.75rem;
+    inset-inline: 0.5rem;
+    border-width: 1px;
+    border-radius: var(--radius-control);
+}
+@media (width >= 30rem) {
+    .c-search-panel.--panel {
+        --search-gutter: 1.5rem;
+    }
+    .c-search-panel.--sheet {
+        inset-inline: auto 0;
+        inset-block-start: calc(100% + 0.5rem);
+        inline-size: min(36rem, calc(100vw - 2rem));
+    }
+}
+@media (width >= 64rem) {
+    .c-search-panel.--panel {
+        --search-gutter: 2rem;
+    }
+}
+
+/* In the surface the field is a bare line: an icon, the text, an underline in the brand colour on focus. */
+.c-header-search > svg {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0.25rem;
+    translate: 0 -50%;
+    color: var(--color-muted);
+    pointer-events: none;
+}
+.c-header-search.--icon > input {
+    padding-inline-start: 2.25rem;
+}
+.c-search-panel .c-header-search > input,
+.c-search-panel .c-header-search > input:focus {
+    border-width: 0 0 2px;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    padding-block: 0.375rem;
+    font-size: 1.125rem;
+}
+.c-search-panel .c-header-search > input:focus {
+    border-block-end-color: var(--color-primary);
+}
+@media (forced-colors: active) {
+    .c-search-panel .c-header-search > input:focus {
+        border-block-end-color: Highlight;
+    }
+}

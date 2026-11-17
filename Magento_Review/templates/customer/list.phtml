@@ -1,0 +1,67 @@
+<?php
+/**
+ * Nebula NFT — My Product Reviews account list (Tier 1 set #5).
+ * Tailwind table of the customer's submitted reviews. No JS.
+ *
+ * @var \Magento\Review\Block\Customer\ListCustomer $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+// Review helper for getDetailHtml(); fetched here (it is not an ArgumentInterface,
+// so it cannot be bound as a block view_model argument).
+$reviewHelper = $this->helper(\Magento\Review\Helper\Data::class);
+$reviews = $block->getReviews();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?php if ($reviews && count($reviews)) : ?>
+    <div tabindex="0" role="region" class="review-list" aria-label="<?= $escaper->escapeHtmlAttr(__('Your reviews')) ?>">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Created')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Product')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Rating')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Review')) ?></th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($reviews as $review) : ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($block->dateFormat($review->getReviewCreatedAt())) ?></td>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl($block->getProductUrl($review)) ?>">
+                                <?= $escaper->escapeHtml($review->getName()) ?>
+                            </a>
+                        </td>
+                        <td>
+                            <?php if ($review->getSum() && $review->getCount()) : ?>
+                                <?php $percent = (int) $review->getSum() / (int) $review->getCount(); ?>
+                                <?= /* @noEscape */ $partial->render('Magento_Review::partials/stars.phtml', [
+                                    'percent' => $percent,
+                                    'label'   => __('%1% of 100', (int) $percent),
+                                ]) ?>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= /* @noEscape */ $reviewHelper->getDetailHtml($review->getDetail()) ?></td>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl($block->getReviewUrl($review)) ?>"><?= $escaper->escapeHtml(__('See Details')) ?></a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($block->getToolbarHtml()) : ?>
+        <div class="mbs-6"><?= $block->getToolbarHtml() ?></div>
+    <?php endif; ?>
+<?php else : ?>
+    <p class="review-list-empty"><?= $escaper->escapeHtml(__('You have submitted no reviews.')) ?></p>
+<?php endif; ?>
+
+<div class="mbs-8">
+    <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+        'label' => __('Back'),
+        'variant' => 'secondary',
+        'href' => $block->getBackUrl(),
+    ]) ?>
+</div>

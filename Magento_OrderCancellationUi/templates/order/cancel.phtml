@@ -1,0 +1,59 @@
+<?php
+/**
+ * Nebula NFT — Cancel Order button + confirm dialog (Tier 1 set #9).
+ *
+ * Rendered into the order-view action bar (order.actions.extra). Shown only when
+ * the order is cancellable (Config::canCancel — config gate + order state). The
+ * toggle is a native <dialog>; the form posts the reason to the NFT cancel
+ * controller (nft/order/cancel). No Knockout, no GraphQL. nft-core's nftDialog
+ * opens it through x-htmldialog (Escape and backdrop close).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\OrderCancellationUi\ViewModel\Config $config
+ */
+$config = $block->getViewModel();
+$parent = $block->getParentBlock();
+$order = $parent ? $parent->getOrder() : null;
+if (!$config || !$order) {
+    return;
+}
+$orderId = (int) $order->getEntityId();
+if (!$config->canCancel($orderId)) {
+    return;
+}
+$reasons = $config->getCancellationReasons($orderId);
+$dialogId = 'nft-cancel-' . $orderId;
+?>
+<div x-data="nftDialog" class="cancel-order">
+<button type="button" @click="show"
+        class="btn --danger-outline --sm">
+    <?= $escaper->escapeHtml(__('Cancel Order')) ?>
+</button>
+
+<dialog id="<?= $escaper->escapeHtmlAttr($dialogId) ?>" x-show="open" x-htmldialog.closeby.any="close" @cancel="close">
+    <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('nft/order/cancel')) ?>">
+        <h2><?= $escaper->escapeHtml(__('Cancel order #%1?', $order->getRealOrderId())) ?></h2>
+        <p><?= $escaper->escapeHtml(__('This cannot be undone. Please tell us why you are cancelling.')) ?></p>
+
+        <div class="c-field">
+            <label for="<?= $escaper->escapeHtmlAttr($dialogId) ?>-reason" class="c-label"><?= $escaper->escapeHtml(__('Reason')) ?></label>
+            <select name="reason" id="<?= $escaper->escapeHtmlAttr($dialogId) ?>-reason" required class="c-input">
+                <option value="" disabled selected><?= $escaper->escapeHtml(__('Choose a reason')) ?></option>
+                <?php foreach ($reasons as $reason) : ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($reason) ?>"><?= $escaper->escapeHtml($reason) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <footer>
+            <button type="button" @click="close"
+                    class="btn --tertiary --sm"><?= $escaper->escapeHtml(__('Keep order')) ?></button>
+            <button type="submit"
+                    class="btn --danger --sm"><?= $escaper->escapeHtml(__('Confirm cancellation')) ?></button>
+        </footer>
+        <?= $block->getChildHtml('formkey') ?>
+        <input type="hidden" name="order_id" value="<?= $orderId ?>">
+    </form>
+</dialog>
+</div>

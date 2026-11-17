@@ -1,0 +1,12 @@
+<?php
+
+/**
+ * Nebula NFT — dashboard recent orders with order cancellation.
+ *
+ * Core swaps the recent orders template for its own; this keeps the NFT markup, which reads
+ * the view_model argument for the Cancel link.
+ *
+ * @var \Magento\Sales\Block\Order\Recent $block
+ */
+?>
+<?= /* @noEscape */ $block->fetchView($block->getTemplateFile('Magento_Sales::order/recent.phtml'));

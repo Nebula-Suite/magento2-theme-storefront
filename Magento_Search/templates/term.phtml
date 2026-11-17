@@ -1,0 +1,42 @@
+<?php
+/**
+ * Nebula NFT — popular search terms tag cloud (Tier 1 set #11).
+ *
+ * Each logged term links to its results page, sized by popularity. The legacy
+ * per-term inline font-size (renderStyleAsTag) is replaced by a fixed Tailwind
+ * size scale mapped from getRatio() (0..1), so no <style> tag is injected.
+ * Shows an empty-state when no terms have been logged yet.
+ *
+ * @var \Magento\Search\Block\Term $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$terms = $block->getTerms();
+// getRatio() is 0..1; map to a bounded size scale.
+$sizeBucket = static function (float $ratio): string {
+    return match (true) {
+        $ratio >= 0.8 => 'text-2xl',
+        $ratio >= 0.6 => 'text-xl',
+        $ratio >= 0.4 => 'text-lg',
+        $ratio >= 0.2 => 'text-base',
+        default => 'text-sm',
+    };
+};
+?>
+<div class="container px-(--page-gutter) py-8">
+    <?php if (!count($terms)) : ?>
+        <div class="rounded-lg border border-border bg-muted/10 p-8 text-center">
+            <p class="text-muted"><?= $escaper->escapeHtml(__('No search terms have been recorded yet.')) ?></p>
+        </div>
+    <?php else : ?>
+        <ul role="list" class="flex flex-wrap items-baseline gap-x-5 gap-y-3">
+            <?php foreach ($terms as $term) : ?>
+                <li>
+                    <a href="<?= $escaper->escapeUrl($block->getSearchUrl($term)) ?>"
+                       class="font-medium leading-none text-fg hover:text-accent hover:underline <?= /* @noEscape */ $sizeBucket((float) $term->getRatio()) ?>">
+                        <?= $escaper->escapeHtml($term->getQueryText()) ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>

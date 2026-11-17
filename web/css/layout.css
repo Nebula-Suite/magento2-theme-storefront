@@ -1,0 +1,205 @@
+/* Page shell and named layout components. Plain CSS, no Tailwind or token dependencies. */
+
+@layer base {
+    :root { color-scheme: light; }
+    :root.dark { color-scheme: dark; }
+
+    body {
+        font-family: var(--font-body);
+        background-color: var(--color-bg);
+        color: var(--color-fg);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :where(h1, h2, h3, h4, h5, h6, .c-title) {
+        font-family: var(--font-heading);
+    }
+
+    /* Unset tokens keep the system highlight, so only a skin that sets them changes the look. */
+    ::selection {
+        background-color: var(--selection-bg, Highlight);
+        color: var(--selection-fg, HighlightText);
+    }
+
+    /* Fylgja Base clamps svg like img; an icon in a zero-width context then collapses. */
+    :where(svg) {
+        max-inline-size: none;
+    }
+}
+
+@layer components {
+
+    /* Generic listing grids are <ol>; Fylgja's .auto-grid sets the grid but not the list reset. */
+    ol.auto-grid {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Sticky footer on short pages. */
+    .page-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+    }
+
+    .page-main {
+        flex-grow: 1;
+    }
+
+    /* A page ending in a coloured full-bleed CMS row or banner meets the footer flush. */
+    .page-main:not(:has(.cms-content > :is(.nebula-row, .nebula-banner):not(.max-w-7xl):last-child[style*="background-color"])) {
+        margin-block-end: var(--size-12, 3rem);
+    }
+
+    /*
+     * 2columns-left page layout (catalog filters, customer account). The layout emits main
+     * before the sidebar, so order pulls the sidebar left. Stacks below lg.
+     *
+     * Account pages carry no container of their own, so the shell supplies the gutter below lg,
+     * matching the page title's. Catalog main columns bring theirs, but the stacked sidebar
+     * does not, so it gets the product grid's gutter.
+     */
+    .account.page-layout-2columns-left .columns {
+        padding-inline: var(--page-gutter);
+    }
+    @media (width < 64rem) {
+        .page-layout-2columns-left:not(.account) .columns .sidebar-main {
+            padding-inline: var(--page-gutter);
+        }
+    }
+
+    /*
+     * Layered navigation (layer/view.phtml). The nav opens as a start-side drawer. In the sidebar
+     * presentation the sidebar moves above the grid below lg so the Filter button leads, and from lg
+     * the nav is the sidebar. The off-canvas presentation stays a drawer at every width.
+     */
+    .nft-filters:popover-open {
+        inset-block: 0;
+        inset-inline: 0 auto;
+        inline-size: min(22rem, 100vw - 3rem);
+        block-size: 100dvh;
+        max-block-size: none;
+        margin: 0;
+        padding: 1.5rem;
+        overflow-y: auto;
+        border: 0;
+        border-inline-end: 1px solid var(--color-border);
+        background-color: var(--color-bg);
+        color: var(--color-fg);
+    }
+    .nft-filters::backdrop {
+        background-color: rgb(0 0 0 / 0.4);
+    }
+
+    @media (width < 64rem) {
+        .page-layout-2columns-left .columns:has([data-nft-filters-mode="sidebar"]) {
+            display: flex;
+            flex-direction: column;
+        }
+        .page-layout-2columns-left .columns:has([data-nft-filters-mode="sidebar"]) .sidebar-main {
+            order: -1;
+            padding-block-start: 1.5rem;
+        }
+    }
+
+    @media (width >= 64rem) {
+        .page-layout-2columns-left .columns {
+            display: flex;
+            align-items: flex-start;
+            gap: 2rem;
+            max-inline-size: var(--container-columns);
+            margin-inline: auto;
+            /* Same gutter as the page title container, so the sidebar aligns with it. */
+            padding-inline: var(--page-gutter);
+        }
+        /* A category without products renders no filters, so no sidebar. Main's blocks carry their
+           own container gutter, which would otherwise stack on this one. */
+        .page-layout-2columns-left:not(.account) .columns:not(:has(> .sidebar-main)) {
+            padding-inline: 0;
+        }
+        .page-layout-2columns-left .columns .sidebar-main {
+            order: -1;
+            inline-size: 16rem;
+            flex: none;
+            padding-block-start: 2rem;
+        }
+        .page-layout-2columns-left .columns .column.main {
+            flex: 1 1 0%;
+            min-inline-size: 0;
+        }
+    }
+
+    /* Flag category-bottom=full: the category bottom block runs under the sidebar and the products, on the page title's edges. */
+    @media (width >= 64rem) {
+        :root[data-nft-flag-category-bottom="full"] .page-layout-2columns-left:not(.account) .columns:has(> .sidebar-main) {
+            display: grid;
+            grid-template-columns: 16rem minmax(0, 1fr);
+            column-gap: 2rem;
+            row-gap: 0;
+        }
+        :root[data-nft-flag-category-bottom="full"] .page-layout-2columns-left:not(.account) .columns:has(> .sidebar-main) .column.main {
+            display: contents;
+        }
+        :root[data-nft-flag-category-bottom="full"] .page-layout-2columns-left:not(.account) .columns:has(> .sidebar-main) .column.main > * {
+            grid-column: 2;
+        }
+        :root[data-nft-flag-category-bottom="full"] .page-layout-2columns-left:not(.account) .columns:has(> .sidebar-main) .sidebar-main {
+            grid-column: 1;
+            grid-row: 1 / span 10;
+        }
+        :root[data-nft-flag-category-bottom="full"] .page-layout-2columns-left:not(.account) .columns:has(> .sidebar-main) .column.main > .nft-category-bottom {
+            grid-column: 1 / -1;
+            grid-row: 11;
+        }
+    }
+
+    /* Manifest tokens cannot carry a quoted string, so the glyph is picked by flag. */
+    :root[data-nft-flag-wordmark-ornament="sparkle"] {
+        --wordmark-ornament: "\2727";
+    }
+
+    /* Cart: items and order summary on a 12 track grid at lg, stacked below. */
+    @media (width >= 64rem) {
+        .nft-cart-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 2rem;
+        }
+        .nft-cart-grid > :nth-child(1) { grid-column: span 8; }
+        .nft-cart-grid > :nth-child(2) { grid-column: span 4; }
+    }
+
+    /* Single tone logo: black on a light surface, white on a dark one. */
+    .nft-logo-mono { filter: grayscale(1) brightness(0); }
+    .dark .nft-logo-mono { filter: grayscale(1) brightness(0) invert(1); }
+
+    /* A separate dark logo replaces the light one under .dark. */
+    :root:not(.dark) .nft-logo-dark,
+    .dark .nft-logo-light { display: none; }
+}
+
+/* In utilities: the sidebar presentation overrides the display utilities on the filter head and bar. */
+@layer utilities {
+    @media (width >= 64rem) {
+        .nft-filters-bar:has(+ [data-nft-filters-mode="sidebar"]),
+        [data-nft-filters-mode="sidebar"] .nft-filters-head {
+            display: none;
+        }
+        [data-nft-filters-mode="sidebar"] .nft-filters-head + * {
+            margin-block-start: 0;
+        }
+        .nft-filters[data-nft-filters-mode="sidebar"] {
+            display: block;
+            position: static;
+            inline-size: auto;
+            block-size: auto;
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+            border: 0;
+            background: none;
+            color: inherit;
+        }
+    }
+}

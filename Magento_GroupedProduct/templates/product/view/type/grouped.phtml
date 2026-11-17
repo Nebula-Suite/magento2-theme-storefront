@@ -1,0 +1,78 @@
+<?php
+/**
+ * Nebula NFT — grouped product associated-items table (Tier 1 set #2).
+ *
+ * Rendered as the `product_type_options` child of product.info, inside the PDP
+ * add-to-cart form. Each saleable row posts a qty as super_group[<id>]; the
+ * single qty input is omitted by view.phtml for grouped products. Out-of-stock
+ * rows show a label. No legacy JS (the vendor product-ids-resolver /
+ * groupedProduct x-magento-init and qty validators are dropped; qty inputs post
+ * natively).
+ *
+ * @var \Magento\GroupedProduct\Block\Product\View\Type\Grouped $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$block->setPreconfiguredValue();
+$product = $block->getProduct();
+$items = $block->getAssociatedProducts();
+$showPrice = $block->getCanShowProductPrice($product);
+$saleable = $product->isSaleable();
+// Tier prices per row, from the view model on product.info (the grouped block's parent).
+/** @var \Nebula\NftCore\ViewModel\TierPrices|null $tierPrices */
+$tierPrices = $block->getParentBlock() ? $block->getParentBlock()->getData('tier_prices') : null;
+/** @var \Nebula\NftCore\ViewModel\Qty|null $qtyVm */
+$qtyVm = $block->getParentBlock() ? $block->getParentBlock()->getData('qty_view_model') : null;
+?>
+<div class="grouped-items">
+    <h2><?= $escaper->escapeHtml(__('Items in this set')) ?></h2>
+    <?php if (count($items)) : ?>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Product Name')) ?></th>
+                    <?php if ($showPrice) : ?>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Price')) ?></th>
+                    <?php endif; ?>
+                    <?php if ($saleable) : ?>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                    <?php endif; ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($items as $item) : ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($item->getName()) ?></td>
+                        <?php if ($showPrice) : ?>
+                            <td>
+                                <?php if ($block->getCanShowProductPrice($item)) : ?>
+                                    <?= /* @noEscape */ $block->getProductPrice($item) ?>
+                                    <?php foreach ($tierPrices ? $tierPrices->lines($item) : [] as $line) : ?>
+                                        <p data-tier><?= $escaper->escapeHtml($line) ?></p>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
+                        <?php if ($saleable) : ?>
+                            <td>
+                                <?php if ($item->isSaleable()) : ?>
+                                    <label class="sr-only" for="super-group-<?= (int) $item->getId() ?>">
+                                        <?= $escaper->escapeHtml(__('Qty')) ?>
+                                    </label>
+                                    <input type="number" id="super-group-<?= (int) $item->getId() ?>"
+                                           name="super_group[<?= (int) $item->getId() ?>]"
+                                           value="<?= $escaper->escapeHtmlAttr((string) (float) $item->getQty()) ?>" min="0"
+                                           step="<?= $qtyVm && $qtyVm->isDecimal($item) ? 'any' : '1' ?>"
+                                           class="c-input">
+                                <?php else : ?>
+                                    <span data-stock="out"><?= $escaper->escapeHtml(__('Out of stock')) ?></span>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php else : ?>
+        <p><?= $escaper->escapeHtml(__('No options of this product are available.')) ?></p>
+    <?php endif; ?>
+</div>

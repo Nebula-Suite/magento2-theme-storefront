@@ -1,0 +1,40 @@
+<?php
+/**
+ * Nebula NFT — "Allow remote shopping assistance" opt-in checkbox.
+ *
+ * Replaces the vendor opt-in (text/x-magento-init → opt-in.js) with a JS-free
+ * control. The backend reads a single `assistance_allowed` value (DENIED=1 /
+ * ALLOWED=2). A hidden DENIED field precedes a checkbox of the same name with
+ * ALLOWED: PHP keeps the last value for a same-named field, so checked posts
+ * ALLOWED and unchecked posts DENIED — no JS to sync a separate hidden input.
+ * Rendered by the create/edit account templates, gated on the view model. See
+ * docs/modules/t4-infra.md.
+ *
+ * Data keys (scalars from the caller):
+ *  - title:   checkbox label
+ *  - tooltip: optional helper text
+ *  - allowed: bool, current opt-in state (pre-check)
+ *  - denied_value / allowed_value: the backend int constants
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$title = (string) $block->getData('title');
+$tooltip = (string) $block->getData('tooltip');
+$allowed = (bool) $block->getData('allowed');
+$deniedValue = (int) $block->getData('denied_value');
+$allowedValue = (int) $block->getData('allowed_value');
+?>
+<?php // Not .flow: a nested .flow's own --flow would replace the gap the parent form gives this div. ?>
+<div>
+    <label class="flex items-start gap-2 text-sm text-fg">
+        <input type="hidden" name="assistance_allowed" value="<?= /* @noEscape */ $deniedValue ?>">
+        <input type="checkbox" name="assistance_allowed" value="<?= /* @noEscape */ $allowedValue ?>"
+               <?= $allowed ? 'checked' : '' ?>
+               class="h-4 w-4 rounded focus:ring-accent mbs-0.5">
+        <span><?= $escaper->escapeHtml(__($title)) ?></span>
+    </label>
+    <?php if ($tooltip !== '') : ?>
+        <p class="ps-6 text-xs text-muted mbs-1"><?= $escaper->escapeHtml(__($tooltip)) ?></p>
+    <?php endif; ?>
+</div>

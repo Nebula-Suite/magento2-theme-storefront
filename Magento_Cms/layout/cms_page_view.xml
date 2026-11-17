@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — S-09: CMS page rendering.
+ *
+ * The base layout reset strips the cms_page block from Magento_Cms's
+ * cms_page_view.xml (it strips all blocks). Theme layout files are not reset,
+ * so we re-add the block here. Magento\Cms\Block\Page::_toHtml() renders the
+ * CMS content directly through the filter provider (no template needed), and
+ * its _prepareLayout() sets the page title/meta from the CMS page.
+ *
+ * Applies to every CMS page, including the homepage (cms_index_index also
+ * carries the cms_page_view handle).
+ *
+ * The page title block is re-added too: Page::_prepareLayout() hands the
+ * content heading to page.main.title, and without it the heading is dropped.
+ * It sits inside the content column so it lines up with the copy.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <!--
+              WS4e — wrap the WYSIWYG page content in a named `<section class=".cms-content">` so the
+              engine-neutral prose layer (authored-content.css) styles the classless
+              semantic HTML the Magento editor emits. Safe on the homepage: there the
+              CMS page content is empty (home renders via theme home/* templates), so
+              this is just an empty section; the visible hero/features/promo blocks are
+              separate and unwrapped.
+            -->
+            <block class="Magento\Framework\View\Element\Template" name="cms.content.wrapper" template="Magento_Cms::page/content.phtml">
+                <block class="Magento\Theme\Block\Html\Title" name="page.main.title" template="Magento_Cms::page/title.phtml"/>
+                <block class="Magento\Cms\Block\Page" name="cms_page"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

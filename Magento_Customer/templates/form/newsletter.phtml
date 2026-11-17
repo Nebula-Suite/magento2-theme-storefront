@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * Nebula NFT — manage newsletter subscription (Tier 1 set #6).
+ * The account "Newsletter Subscriptions" form: a single is_subscribed toggle.
+ * Native POST; no JS.
+ *
+ * @var \Magento\Customer\Block\Newsletter $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<form action="<?= $escaper->escapeUrl($block->getAction()) ?>" method="post" id="form-validate" class="max-w-xl flow flow-5">
+    <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+    <label class="flex items-center gap-2 text-sm text-fg">
+        <input type="checkbox" name="is_subscribed" id="subscription" value="1"
+               <?= $block->getIsSubscribed() ? 'checked' : '' ?>
+               class="h-4 w-4 rounded focus:ring-accent">
+        <span><?= $escaper->escapeHtml(__('General Subscription')) ?></span>
+    </label>
+    <?= $block->getChildHtml('customer.form.newsletter.extra') ?>
+    <div class="flex items-center gap-4">
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Save'), 'variant' => 'primary']) ?>
+        <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>" class="text-sm text-muted hover:text-fg hover:underline"><?= $escaper->escapeHtml(__('Back')) ?></a>
+    </div>
+</form>

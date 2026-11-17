@@ -1,0 +1,34 @@
+<?php
+
+/**
+ * Nebula NFT — menu dispatcher.
+ *
+ * The nft.header.navigation block (child of the header). Renders the
+ * admin-selected menu variant inside the header's nftNavigation Alpine scope,
+ * passing the navigation tree and icons. The variant key is validated by
+ * ThemeConfig. A module that ships menu variants hands them its own view models
+ * through the block's `variant_data` argument, added to the variant's data.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+$variant = $themeConfig ? $themeConfig->menuVariant() : 'inline';
+$template = $themeConfig
+    ? $themeConfig->variantTemplate('menu', $variant)
+    : "Magento_Theme::variants/menu/{$variant}.phtml";
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?= /* @noEscape */ $partial->render($template, [
+    'navigation' => $block->getNavigation(),
+    'menu_link' => $block->getMenuLink(),
+    'menu_entry' => $block->getMenuEntry(),
+    'icons' => $block->getIcons(),
+    'theme_config' => $themeConfig,
+    'mobile_slots' => [
+        'heading' => trim($block->getChildHtml('mobile_heading')),
+        'bottom' => trim($block->getChildHtml('mobile_bottom')),
+        'footer' => trim($block->getChildHtml('mobile_footer')),
+    ],
+] + (array) $block->getVariantData());

@@ -1,0 +1,102 @@
+<?php
+
+/**
+ * Nebula NFT — footer variant: columns (logo and newsletter row, a links-only column grid, bottom bar).
+ * Link columns and the legal row come from Siteation StoreInfo Menus when it is configured;
+ * otherwise placeholder columns show. The newsletter row stays out while the newsletter band is on.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$logo = $block->getLogo();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+/** @var \Nebula\NftCore\ViewModel\NewsletterBand|null $newsletterBand */
+$newsletterBand = $block->getNewsletterBand();
+$bandOn = $newsletterBand && $newsletterBand->isEnabled();
+$showSignup = !$bandOn && (!$themeConfig || $themeConfig->newsletterActive());
+/** @var \Nebula\NftCore\ViewModel\FooterMenus|null $footerMenus */
+$footerMenus = $block->getFooterMenus();
+$columns = $footerMenus ? $footerMenus->columns() : [];
+$legal = $footerMenus ? $footerMenus->legal() : [];
+if (!$columns) {
+    foreach (['Shop' => ['New in', 'Best sellers', 'Sale'], 'Help' => ['Contact us', 'Shipping', 'Returns'], 'About' => ['Our story', 'Stores', 'Careers']] as $heading => $labels) {
+        $columns[] = [
+            'heading' => (string) __($heading),
+            'links' => array_map(static fn (string $label): array => ['label' => (string) __($label), 'url' => '', 'external' => false], $labels),
+        ];
+    }
+}
+$copyright = $themeConfig ? $themeConfig->footerCopyright() : '';
+$taglineLines = $themeConfig ? $themeConfig->footerTaglineLines() : [];
+if (!$taglineLines) {
+    $taglineLines = [(string) __('A modern storefront.')];
+}
+?>
+<div class="footer-cols-shell <?= $escaper->escapeHtml($themeConfig ? $themeConfig->footerBgClass() : 'bg-bg') ?>">
+    <div class="container footer-cols-inner">
+        <div class="footer-cols">
+        <div>
+            <div>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/logo.phtml', [
+                    'logo' => $logo,
+                    'context' => 'footer',
+                    'monochrome' => $logo && $logo->footerMonochrome(),
+                ]) ?>
+                <p class="footer-cols-tagline"><?= implode('<br>', array_map([$escaper, 'escapeHtml'], $taglineLines)) ?></p>
+            </div>
+            <?php if ($showSignup) : ?>
+                <section class="footer-cols-signup" aria-labelledby="footer-columns-newsletter-title">
+                    <h2 id="footer-columns-newsletter-title" class="footer-cols-signup-title"><?= $escaper->escapeHtml(__('Newsletter')) ?></h2>
+                    <p class="footer-cols-signup-note"><?= $escaper->escapeHtml(__('Sign up for news and offers.')) ?></p>
+                    <?= /* @noEscape */ $partial->render('Magento_Newsletter::partials/subscribe.phtml', [
+                        'input_id' => 'footer-columns-newsletter',
+                        'show_heading' => false,
+                        'form_class' => 'footer-cols-form',
+                    ]) ?>
+                </section>
+            <?php endif; ?>
+        </div>
+        <nav<?= /* @noEscape */ CustomProperties::attribute(['--n' => count($columns)]) ?> aria-label="<?= $escaper->escapeHtmlAttr(__('Footer')) ?>">
+            <?php foreach ($columns as $column) : ?>
+                <div>
+                    <?php if ($column['heading'] !== '') : ?>
+                        <h2><?= $escaper->escapeHtml($column['heading']) ?></h2>
+                    <?php endif; ?>
+                    <ul role="list" class="flow flow-3">
+                        <?php foreach ($column['links'] as $link) : ?>
+                            <?php if ($link['url'] === '') : ?>
+                                <li><span><?= $escaper->escapeHtml($link['label']) ?></span></li>
+                            <?php else : ?>
+                                <li><a href="<?= $escaper->escapeUrl($link['url']) ?>"<?= $link['external'] ? ' target="_blank" rel="noopener"' : '' ?>><?= $escaper->escapeHtml($link['label']) ?></a></li>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endforeach; ?>
+        </nav>
+        </div>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-wordmark.phtml', ['theme_config' => $themeConfig]) ?>
+        <div class="footer-cols-bottom">
+            <?php if ($copyright !== '') : ?>
+                <p><?= $escaper->escapeHtml($copyright) ?></p>
+            <?php else : ?>
+                <p>&copy; <?= $escaper->escapeHtml(date('Y')) ?> <?= $escaper->escapeHtml(($themeConfig ? $themeConfig->storeName() : '') ?: __('Store')) ?>. <?= $escaper->escapeHtml(__('All rights reserved.')) ?></p>
+            <?php endif; ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-centre-text.phtml', ['theme_config' => $themeConfig]) ?>
+            <?php if ($legal) : ?>
+                <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Legal')) ?>">
+                    <ul role="list" class="footer-cols-legal">
+                        <?php foreach ($legal as $link) : ?>
+                            <li><a href="<?= $escaper->escapeUrl($link['url']) ?>"<?= $link['external'] ? ' target="_blank" rel="noopener"' : '' ?>><?= $escaper->escapeHtml($link['label']) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </nav>
+            <?php endif; ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-back-to-top.phtml', ['theme_config' => $themeConfig]) ?>
+        </div>
+    </div>
+</div>

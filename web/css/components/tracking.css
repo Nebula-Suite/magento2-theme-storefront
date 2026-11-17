@@ -1,0 +1,95 @@
+/* Shipment tracking body (Magento_Shipping::tracking/popup.phtml). */
+.tracking {
+    padding: calc(var(--spacing) * 6);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+
+    & > * + * {
+        margin-block-start: calc(var(--spacing) * 6);
+    }
+
+    & > p {
+        color: var(--color-muted);
+    }
+
+    & > h3 {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-fg);
+    }
+}
+
+.tracking-box {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: calc(var(--spacing) * 4);
+}
+
+.tracking-facts {
+    inline-size: 100%;
+
+    & th,
+    & td {
+        padding-block: calc(var(--spacing) * 2);
+        vertical-align: top;
+    }
+
+    & th {
+        padding-inline-end: calc(var(--spacing) * 4);
+        text-align: start;
+        font-weight: var(--font-weight-medium);
+        color: var(--color-muted);
+    }
+
+    & td {
+        color: var(--color-fg);
+    }
+
+    & a {
+        color: var(--color-accent);
+
+        @media (hover: hover) {
+            &:hover {
+                text-decoration-line: underline;
+            }
+        }
+    }
+}
+
+.tracking-history {
+    overflow-x: auto;
+    margin-block-start: calc(var(--spacing) * 4);
+
+    & table {
+        min-inline-size: 100%;
+    }
+
+    & table > :not(:last-child),
+    & tbody > :not(:last-child) {
+        border-block-end: 1px solid var(--color-border);
+    }
+
+    & thead tr {
+        text-align: start;
+        color: var(--color-muted);
+    }
+
+    & tbody tr {
+        color: var(--color-fg);
+    }
+
+    & th,
+    & td {
+        padding-block: calc(var(--spacing) * 2);
+    }
+
+    & th:not(:last-child),
+    & td:not(:last-child) {
+        padding-inline-end: calc(var(--spacing) * 4);
+    }
+
+    & th {
+        font-weight: var(--font-weight-medium);
+    }
+}

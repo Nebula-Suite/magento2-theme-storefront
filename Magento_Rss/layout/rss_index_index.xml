@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — RSS feeds list (Tier 4 infra).
+ * The reset stripped the rss.feeds block (leaving an empty page). Re-add it with
+ * an NFT Tailwind template in a 1-column shell.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Rss\Block\Feeds" name="rss.feeds" template="Magento_Rss::feeds.phtml"/>
+        </referenceContainer>
+        <referenceBlock name="root">
+            <action method="setHeaderTitle">
+                <argument translate="true" name="title" xsi:type="string">RSS Feeds</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

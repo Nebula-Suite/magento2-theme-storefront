@@ -1,0 +1,15 @@
+{
+  "//": "Performance budgets for the CWV gate (issue #76). Values in ms (lcp) and unitless (cls). Set at the CWV 'good' thresholds after first measurement on the dev store (2026-09-11, mobile emulation, median of 3): plp LCP 1504 / pdp 1203, CLS 0 on both - so 2500/0.1 gates regression with ~1.6x headroom even in developer mode. Paths are the sample-data catalog the other suites already use; override per run with NFT_PLP_PATH / NFT_PDP_PATH.",
+  "pages": {
+    "plp": {
+      "path": "/gear/bags.html",
+      "lcp": 2500,
+      "cls": 0.1
+    },
+    "pdp": {
+      "path": "/joust-duffle-bag.html",
+      "lcp": 2500,
+      "cls": 0.1
+    }
+  }
+}

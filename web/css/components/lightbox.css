@@ -1,0 +1,95 @@
+@layer components {
+
+    /* ---- Lightbox (.lightbox) — native <dialog> full-size image viewer -------- *
+     * Opened by nftGallery.openZoom() via <dialog>.showModal(); closedby="any" and the
+     * command="close" button close it natively. The <dialog>
+     * is display:none until open, so it costs nothing in flow. Full-height sizing uses
+     * dynamic viewport units (dvh/dvi) per the modern-css-units policy so mobile
+     * browser chrome doesn't clip the image. */
+    .lightbox {
+        max-inline-size: min(92dvi, 1100px);
+        max-block-size: 92dvh;
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--color-fg);
+    }
+    .lightbox::backdrop { background: rgb(0 0 0 / 0.8); }
+    .lightbox > div {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: clamp(0.75rem, 3vi, 1.5rem);
+    }
+    .lightbox :is(.lightbox-close, .lightbox-tools) {
+        position: absolute;
+        inset-block-start: 0.75rem;
+        z-index: 1;
+    }
+    .lightbox-close { inset-inline-end: 0.75rem; }
+    .lightbox-tools { inset-inline-start: 0.75rem; display: flex; gap: 0.5rem; }
+    .lightbox :is(.lightbox-close, .lightbox-tools > button) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        padding: 0;
+        color: #fff;
+        background: rgb(0 0 0 / 0.5);
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .lightbox :is(.lightbox-close, .lightbox-tools > button):hover:enabled { background: rgb(0 0 0 / 0.65); }
+    .lightbox :is(.lightbox-close, .lightbox-tools > button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .lightbox-tools > button:disabled { opacity: 0.4; cursor: default; }
+    .lightbox :is(.lightbox-close, .lightbox-tools) svg { inline-size: 1.5rem; block-size: 1.5rem; }
+    /* The enlarged image with its prev/next overlays, and the "N of M" counter. */
+    .lightbox-stage { position: relative; }
+    /* The viewport clips the magnified image to the fitted frame. touch-action: none
+     * hands every touch, pinch included, to the gallery rather than to page zoom. */
+    .lightbox-stage > div {
+        overflow: hidden;
+        border-radius: var(--radius-surface, 0.5rem);
+        touch-action: none;
+    }
+    .lightbox [data-zoomed] { cursor: grab; }
+    .lightbox [data-zoomed][data-gesturing] { cursor: grabbing; }
+    .lightbox-stage img {
+        display: block;
+        inline-size: 100%;
+        max-block-size: 78dvh;
+        object-fit: contain;
+        margin-inline: auto;
+        border-radius: var(--radius-surface);
+        background: color-mix(in oklab, var(--color-muted) 10%, transparent);
+        user-select: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .lightbox-stage img { transition: transform 0.2s ease; }
+        .lightbox-stage > [data-gesturing] img { transition: none; }
+    }
+    .lightbox p {
+        margin: 0;
+        text-align: center;
+        font-size: 0.875rem;
+        color: #fff;
+    }
+    /* Thumbnail strip inside the lightbox — reuses .gallery-thumb, capped so it
+     * stays a compact rail centred under the enlarged image. */
+    .lightbox ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .lightbox li { flex: 0 0 auto; inline-size: 4rem; }
+
+}

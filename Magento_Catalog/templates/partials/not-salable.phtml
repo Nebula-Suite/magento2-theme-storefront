@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * Nebula NFT — the message for a product that cannot be ordered, on the PDP and on a product card.
+ *
+ * Data:
+ *   reason  (array|null) from NotSalableReasons::forProduct(): text, url and variant. Null is plain stock.
+ *   context (string)     `pdp` or `card`; each keeps its own element and stock wording.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Product\NotSalableReasonProviderInterface;
+
+$reason = $block->getData('reason');
+$isPdp = $block->getData('context') === 'pdp';
+$tag = $isPdp ? 'p' : 'span';
+$alertClass = $isPdp ? 'text-sm font-medium text-error mbs-8' : 'inline-block text-sm font-medium text-muted';
+$noticeClass = $isPdp ? 'text-sm font-medium text-fg mbs-8' : 'inline-block text-sm font-medium text-fg';
+
+if (!is_array($reason)) {
+    $reason = [
+        'text' => $isPdp ? (string) __('Out of stock') : (string) __('Out of Stock'),
+        'url' => '',
+        'variant' => NotSalableReasonProviderInterface::VARIANT_ALERT,
+    ];
+}
+$class = $reason['variant'] === NotSalableReasonProviderInterface::VARIANT_ALERT ? $alertClass : $noticeClass;
+?>
+<<?= /* @noEscape */ $tag ?> class="<?= /* @noEscape */ $class ?>"><?php if ($reason['url'] !== '') :
+?><a href="<?= $escaper->escapeUrl($reason['url']) ?>" class="hover:underline"><?= $escaper->escapeHtml($reason['text']) ?></a><?php else :
+?><?= $escaper->escapeHtml($reason['text']) ?><?php endif; ?></<?= /* @noEscape */ $tag ?>>

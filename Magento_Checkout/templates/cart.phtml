@@ -1,0 +1,368 @@
+<?php
+/**
+ * Nebula NFT — shopping cart (S-21, S-22 update, S-23 remove).
+ *
+ * One native form posts qty changes to checkout/cart/updatePost (Update Cart).
+ * Each remove button uses formaction to re-target the same form to
+ * checkout/cart/delete with the item id (no nested forms). Form key is synced
+ * by web/ts/form-key.ts for FPC safety.
+ *
+ * @var \Magento\Checkout\Block\Cart $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$items = $block->getItems();
+$quote = $block->getQuote();
+/** @var \Nebula\NftCore\ViewModel\Price $price */
+$price = $block->getPrice();
+/** @var \Nebula\NftCore\ViewModel\ProductImage $imageVm */
+$imageVm = $block->getProductImage();
+/** @var \Nebula\NftCore\ViewModel\Qty|null $qtyVm */
+$qtyVm = $block->getData('qty_view_model');
+/** @var \Nebula\NftCore\ViewModel\ShippingEstimator $estimator */
+$estimator = $block->getShippingEstimator();
+/** @var \Nebula\NftCore\ViewModel\CartConfig $cartConfig */
+$cartConfig = $block->getCartConfig();
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getIcons();
+$updateUrl = $block->getUrl('checkout/cart/updatePost');
+$deleteUrl = $block->getUrl('checkout/cart/delete');
+$baseUrl = $block->getBaseUrl();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$itemLabelBlocks = $block->getLayout()->getChildBlocks('nft.cart.item.labels');
+// Fixed Product Taxes (Weee). Self-suppresses: getApplied() is empty unless an
+// FPT attribute is set + Weee is enabled, so this renders nothing by default.
+$weeeHelper = $this->helper(\Magento\Weee\Helper\Data::class);
+// Per-line selected options (configurable variant labels, bundle chosen items,
+// downloadable links, custom options). The generic Catalog config helper only
+// covers custom options, so dispatch to the type-specific helper per item type.
+// Bundle/Downloadable ship a config helper; configurable options come from the
+// generic helper (no ConfigurableProduct config-helper class exists).
+$cfgHelperByType = [
+    'bundle' => \Magento\Bundle\Helper\Catalog\Product\Configuration::class,
+    'downloadable' => \Magento\Downloadable\Helper\Catalog\Product\Configuration::class,
+];
+$itemOptions = function ($item) use ($cfgHelperByType): array {
+    // Configurable has no config helper. getOrderOptions() returns empty during
+    // cart render (it is populated at order placement), so read the chosen
+    // variant attributes straight from the item product's `attributes` custom
+    // option via the type instance — the same source Magento's own cart renderer
+    // and the order view resolve, then its custom options. Returns [{label, value}, ...].
+    if ($item->getProductType() === 'configurable') {
+        return array_merge(
+            $item->getProduct()->getTypeInstance()->getSelectedAttributesInfo($item->getProduct()),
+            $this->helper(\Magento\Catalog\Helper\Product\Configuration::class)->getCustomOptions($item)
+        );
+    }
+    $cls = $cfgHelperByType[$item->getProductType()] ?? \Magento\Catalog\Helper\Product\Configuration::class;
+    return $this->helper($cls)->getOptions($item);
+};
+$cleanOptionValue = static fn($value): string =>
+    trim(preg_replace('/\s+/', ' ', strip_tags(is_array($value) ? implode(', ', $value) : (string) $value)));
+?>
+<div class="container cart-page">
+    <?= $block->getChildHtml('cart_header') ?>
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Shopping Cart')) ?></h1>
+
+    <?php if (!count($items)) : ?>
+        <?php $emptyHtml = trim($block->getChildHtml('cart_empty')); ?>
+        <?php if ($emptyHtml !== '') : ?>
+            <?= /* @noEscape */ $emptyHtml ?>
+        <?php else : ?>
+            <div class="cart-notice">
+                <p><?= $escaper->escapeHtml(__('You have no items in your shopping cart.')) ?></p>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Continue shopping'), 'href' => $baseUrl, 'variant' => 'primary', 'size' => 'md']) ?>
+            </div>
+        <?php endif; ?>
+    <?php else : ?>
+        <?php
+        // Order-level gift options (Tier 1 set #8). The Inline block needs its
+        // entity (the quote) before rendering; capture the HTML so the deferred
+        // nft-checkout bundle only ships when the panel is actually present.
+        $giftHtml = '';
+        $giftBlock = $block->getChildBlock('gift_options');
+        if ($giftBlock) {
+            $giftHtml = $giftBlock->setType('onepage_checkout')->setEntity($quote)->toHtml();
+        }
+        ?>
+        <?php // Grid wraps section + aside as a <div>, NOT a <form>: the aside's coupon and
+              // shipping-estimator forms must not be nested inside the items form (browsers drop
+              // nested <form> tags). The items form is scoped to the section only. ?>
+        <div class="nft-cart-grid">
+            <section>
+                <form action="<?= $escaper->escapeUrl($updateUrl) ?>" method="post">
+                    <?= $block->getChildHtml('formkey') ?>
+                <ul role="list" class="cart-lines">
+                    <?php foreach ($items as $item) : ?>
+                        <?php
+                        $product = $item->getProduct();
+                        // For configurable items, prefer the chosen variant's image (matches the
+                        // checkout/cart/configurable_product_image = itself config used by the mini cart).
+                        $thumbProduct = $product;
+                        $simpleOption = $item->getOptionByCode('simple_product');
+                        if ($simpleOption && $simpleOption->getProduct() && $simpleOption->getProduct()->getThumbnail()) {
+                            $thumbProduct = $simpleOption->getProduct();
+                        }
+                        $itemId = (int) $item->getItemId();
+                        // Luma's cart renderer: a grouped line links to its grouped product (the
+                        // child is usually hidden), and Edit is offered whenever the line's own
+                        // product can be shown on its own, whatever its type.
+                        $linkProduct = $item->getOptionByCode('product_type')?->getProduct() ?? $product;
+                        $productUrl = (string) $item->getRedirectUrl()
+                            ?: ($linkProduct->isVisibleInSiteVisibility() ? $linkProduct->getProductUrl() : '');
+                        $canEdit = $product->isVisibleInSiteVisibility();
+                        $qtyDecimal = $qtyVm && $qtyVm->isItemDecimal($item);
+                        $rowTotal = (float) ($item->getRowTotalInclTax() ?: $item->getRowTotal());
+                        $unitPrice = (float) ($item->getPriceInclTax() ?: $item->getPrice());
+                        ?>
+                        <li class="cart-line">
+                            <?php $thumb = '<img src="' . $escaper->escapeUrl($imageVm->url($thumbProduct, 'cart_page_product_thumbnail')) . '"'
+                                . ' alt="' . $escaper->escapeHtmlAttr($item->getName()) . '">'; ?>
+                            <?php if ($productUrl !== '') : ?>
+                                <a href="<?= $escaper->escapeUrl($productUrl) ?>"><?= /* @noEscape */ $thumb ?></a>
+                            <?php else : ?>
+                                <span><?= /* @noEscape */ $thumb ?></span>
+                            <?php endif; ?>
+                            <div>
+                                <div class="cart-line-head">
+                                    <?php if ($productUrl !== '') : ?>
+                                        <a href="<?= $escaper->escapeUrl($productUrl) ?>">
+                                            <?= $escaper->escapeHtml($item->getName()) ?>
+                                        </a>
+                                    <?php else : ?>
+                                        <span><?= $escaper->escapeHtml($item->getName()) ?></span>
+                                    <?php endif; ?>
+                                    <span>
+                                        <?= $escaper->escapeHtml($price->format($rowTotal)) ?>
+                                    </span>
+                                </div>
+                                <?php foreach ($itemLabelBlocks as $itemLabelBlock) : ?>
+                                    <?= $itemLabelBlock->setData('item', $item)->toHtml() ?>
+                                <?php endforeach; ?>
+                                <p class="cart-line-unit">
+                                    <?= $escaper->escapeHtml($price->format($unitPrice)) ?> <?= $escaper->escapeHtml(__('each')) ?>
+                                </p>
+                                <?php $options = $itemOptions($item); ?>
+                                <?php if ($options) : ?>
+                                    <dl class="cart-options">
+                                        <?php foreach ($options as $option) : ?>
+                                            <div>
+                                                <dt><?= $escaper->escapeHtml($option['label']) ?>:</dt>
+                                                <dd><?= $escaper->escapeHtml($cleanOptionValue($option['value'])) ?></dd>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </dl>
+                                <?php endif; ?>
+                                <?php // Fixed Product Tax lines (Weee), per applied FPT attribute. ?>
+                                <?php $weeeApplied = $weeeHelper->getApplied($item); ?>
+                                <?php if ($weeeApplied) : ?>
+                                    <dl class="cart-options">
+                                        <?php foreach ($weeeApplied as $weee) : ?>
+                                            <div>
+                                                <dt><?= $escaper->escapeHtml($weee['title']) ?>:</dt>
+                                                <dd><?= $escaper->escapeHtml($price->format((float) ($weee['amount_incl_tax'] ?? $weee['amount']))) ?></dd>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </dl>
+                                <?php endif; ?>
+                                <div class="cart-line-actions">
+                                    <div>
+                                        <label for="qty-<?= $itemId ?>"><?= $escaper->escapeHtml(__('Qty')) ?></label>
+                                        <?php // qty-stepper (.qty-stepper): native <input type=number> + −/+ buttons.
+                                              // The −/+ are type=button (never submit); web/ts/qty-stepper.ts steps the
+                                              // field, then the user posts via "Update Cart". No-JS: the input is typeable. ?>
+                                        <div class="qty-stepper">
+                                            <button type="button" data-qty-step="-1"
+                                                    aria-label="<?= $escaper->escapeHtmlAttr(__('Decrease quantity')) ?>">&minus;</button>
+                                            <input type="number" id="qty-<?= $itemId ?>"
+                                                   name="cart[<?= $itemId ?>][qty]"
+                                                   value="<?= $escaper->escapeHtmlAttr((string) (float) $item->getQty()) ?>"
+                                                   min="<?= $qtyDecimal ? '0' : '1' ?>" step="<?= $qtyDecimal ? 'any' : '1' ?>"
+                                                   inputmode="<?= $qtyDecimal ? 'decimal' : 'numeric' ?>">
+                                            <button type="button" data-qty-step="1"
+                                                    aria-label="<?= $escaper->escapeHtmlAttr(__('Increase quantity')) ?>">&plus;</button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <?php if ($canEdit) : ?>
+                                            <a href="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/configure', ['id' => $itemId, 'product_id' => $product->getId()])) ?>"
+                                               class="icon-btn icon-btn--labelled"
+                                               aria-label="<?= $escaper->escapeHtmlAttr(__('Edit %1', $item->getName())) ?>">
+                                                <?= /* @noEscape */ $icons->render('pencil', '', 20) ?>
+                                                <span class="icon-btn-label" aria-hidden="true"><?= $escaper->escapeHtml(__('Edit')) ?></span>
+                                            </a>
+                                        <?php endif; ?>
+                                        <button type="submit"
+                                                formaction="<?= $escaper->escapeUrl($deleteUrl) ?>"
+                                                name="id" value="<?= $itemId ?>"
+                                                class="icon-btn icon-btn--labelled --danger"
+                                                aria-label="<?= $escaper->escapeHtmlAttr(__('Remove %1', $item->getName())) ?>">
+                                            <?= /* @noEscape */ $icons->render('trash', '', 20) ?>
+                                            <span class="icon-btn-label" aria-hidden="true"><?= $escaper->escapeHtml(__('Remove')) ?></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+
+                <div class="cart-actions">
+                    <a href="<?= $escaper->escapeUrl($baseUrl) ?>">
+                        <?= $escaper->escapeHtml(__('Continue shopping')) ?>
+                    </a>
+                    <button type="submit"
+                            class="btn --tertiary --md">
+                        <?= $escaper->escapeHtml(__('Update Cart')) ?>
+                    </button>
+                </div>
+                </form>
+            </section>
+
+            <aside class="cart-aside">
+                <div class="cart-summary">
+                    <h2><?= $escaper->escapeHtml(__('Order Summary')) ?></h2>
+                    <?php $totals = $block->getTotals(); ?>
+                    <?php $deliveryBefore = $cartConfig->deliveryRowBefore($quote, array_keys($totals)); ?>
+                    <dl class="cart-totals">
+                        <?php foreach ($totals as $code => $total) : ?>
+                            <?php if ($code === $deliveryBefore) : ?>
+                                <div>
+                                    <dt><?= $escaper->escapeHtml($cartConfig->deliveryRowLabel()) ?></dt>
+                                    <dd><?= $escaper->escapeHtml($cartConfig->deliveryRowValue()) ?></dd>
+                                </div>
+                            <?php endif; ?>
+                            <?php if ($code === 'grand_total') {
+continue; } ?>
+                            <?php if ($code === 'shipping' && !$estimator->showsShippingTotal($quote)) {
+continue; } ?>
+                            <div>
+                                <dt><?= $escaper->escapeHtml($total->getTitle() ?: $code) ?></dt>
+                                <dd><?= $escaper->escapeHtml($price->format((float) $total->getValue())) ?></dd>
+                            </div>
+                        <?php endforeach; ?>
+                        <?php if (isset($totals['grand_total'])) : ?>
+                            <div class="--grand">
+                                <dt><?= $escaper->escapeHtml($totals['grand_total']->getTitle() ?: __('Order Total')) ?></dt>
+                                <dd><?= $escaper->escapeHtml($price->format((float) $totals['grand_total']->getValue())) ?></dd>
+                            </div>
+                        <?php endif; ?>
+                    </dl>
+
+                    <?php // Apply Discount Code (SalesRule) — native (no-JS) POST to couponPost.
+                          // Apply when empty; show the applied code + Remove when set. form_key
+                          // synced by form-key.ts for FPC safety. Server messages surface via the
+                          // cart page's nft-message list on reload. ?>
+                    <?php $appliedCoupon = (string) $quote->getCouponCode(); ?>
+                    <details class="cart-panel" <?= $appliedCoupon !== '' ? 'open' : '' ?>>
+                        <summary><?= $escaper->escapeHtml(__('Apply Discount Code')) ?></summary>
+                        <?php if ($appliedCoupon === '') : ?>
+                            <form action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/couponPost')) ?>" method="post" class="cart-coupon">
+                                <input type="hidden" name="form_key" value="">
+                                <input type="hidden" name="remove" value="0">
+                                <label for="coupon_code" class="sr-only"><?= $escaper->escapeHtml(__('Enter discount code')) ?></label>
+                                <div class="input-group --merge">
+                                    <input type="text" id="coupon_code" name="coupon_code" required
+                                           placeholder="<?= $escaper->escapeHtmlAttr(__('Enter discount code')) ?>"
+                                           class="c-input">
+                                    <button type="submit" class="btn --primary --sm">
+                                        <?= $escaper->escapeHtml(__('Apply')) ?>
+                                    </button>
+                                </div>
+                            </form>
+                        <?php else : ?>
+                            <form action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/couponPost')) ?>" method="post" class="cart-coupon --applied">
+                                <input type="hidden" name="form_key" value="">
+                                <input type="hidden" name="remove" value="1">
+                                <p>
+                                    <?= $escaper->escapeHtml(__('Code applied:')) ?>
+                                    <span><?= $escaper->escapeHtml($appliedCoupon) ?></span>
+                                </p>
+                                <button type="submit" class="btn --tertiary --sm">
+                                    <?= $escaper->escapeHtml(__('Remove')) ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </details>
+
+                    <?php // Estimate Shipping and Tax — native (no-JS): set destination, then pick a rate. ?>
+                    <?php if ($estimator->isApplicable($quote)) : ?>
+                        <?php $estRates = $estimator->getRates($quote); ?>
+                        <?php $estCountry = $estimator->getCountryId($quote); ?>
+                        <details class="cart-panel" <?= $estRates ? 'open' : '' ?>>
+                            <summary><?= $escaper->escapeHtml(__('Estimate Shipping and Tax')) ?></summary>
+                            <form action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/estimatePost')) ?>" method="post" class="cart-estimate">
+                                <?php // form_key stays last so the first visible field takes no top margin. ?>
+                                <div>
+                                    <label for="est-country"><?= $escaper->escapeHtml(__('Country')) ?></label>
+                                    <select id="est-country" name="country_id" required>
+                                        <?php foreach ($estimator->getCountryOptions() as $opt) : ?>
+                                            <?php if (($opt['value'] ?? '') === '') {
+continue; } ?>
+                                            <option value="<?= $escaper->escapeHtmlAttr($opt['value']) ?>" <?= (string) $opt['value'] === $estCountry ? 'selected' : '' ?>>
+                                                <?= $escaper->escapeHtml($opt['label']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="cart-estimate-pair">
+                                    <div>
+                                        <label for="est-region"><?= $escaper->escapeHtml(__('State / Province')) ?></label>
+                                        <input type="text" id="est-region" name="region" value="<?= $escaper->escapeHtmlAttr($estimator->getRegion($quote)) ?>">
+                                    </div>
+                                    <div>
+                                        <label for="est-postcode"><?= $escaper->escapeHtml(__('Zip / Postal Code')) ?></label>
+                                        <input type="text" id="est-postcode" name="estimate_postcode" value="<?= $escaper->escapeHtmlAttr($estimator->getPostcode($quote)) ?>">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn --secondary --sm">
+                                    <?= $escaper->escapeHtml(__('Estimate')) ?>
+                                </button>
+                                <input type="hidden" name="form_key" value="">
+                            </form>
+
+                            <?php if ($estRates) : ?>
+                                <?php $estSelected = $estimator->getSelectedMethod($quote); ?>
+                                <form action="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/estimateUpdatePost')) ?>" method="post" class="cart-rates">
+                                    <?php // form_key stays last so the first visible rate takes no top margin. ?>
+                                    <?php foreach ($estRates as $rate) : ?>
+                                        <label>
+                                            <span>
+                                                <?php if ($rate['error'] === '') : ?>
+                                                    <input type="radio" name="estimate_method" value="<?= $escaper->escapeHtmlAttr($rate['code']) ?>"
+                                                           <?= $rate['code'] === $estSelected ? 'checked' : '' ?>>
+                                                <?php endif; ?>
+                                                <span><?= $escaper->escapeHtml($rate['carrier']) ?> &ndash; <?= $escaper->escapeHtml($rate['method']) ?></span>
+                                            </span>
+                                            <span>
+                                                <?php if ($rate['error'] !== '') : ?>
+                                                    <?= $escaper->escapeHtml($rate['error']) ?>
+                                                <?php else : ?>
+                                                    <?= $escaper->escapeHtml($price->format($rate['price'])) ?>
+                                                <?php endif; ?>
+                                            </span>
+                                        </label>
+                                    <?php endforeach; ?>
+                                    <button type="submit" class="btn --secondary --sm mbs-1">
+                                        <?= $escaper->escapeHtml(__('Update Shipping')) ?>
+                                    </button>
+                                    <input type="hidden" name="form_key" value="">
+                                </form>
+                            <?php elseif ($estCountry !== '') : ?>
+                                <p class="cart-rates-empty"><?= $escaper->escapeHtml(__('No shipping rates available for this destination.')) ?></p>
+                            <?php endif; ?>
+                        </details>
+                    <?php endif; ?>
+
+                    <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Proceed to Checkout'), 'href' => $block->getUrl('checkout'), 'variant' => 'primary', 'size' => 'md', 'full' => true, 'class' => 'mbs-6']) ?>
+                    <?php // Ship-to-multiple-addresses entry link (self-suppresses when unavailable / guest). ?>
+                    <?= $block->getChildHtml('multishipping_link') ?>
+                </div>
+            </aside>
+        </div>
+
+        <?php if ($giftHtml !== '') : ?>
+            <?= /* @noEscape */ $giftHtml ?>
+            <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/cart.ts') ?>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

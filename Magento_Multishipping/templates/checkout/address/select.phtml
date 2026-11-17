@@ -1,0 +1,50 @@
+<?php
+/**
+ * Nebula NFT — Multishipping address selection (Set A).
+ *
+ * Pick a saved address for the current step. Native links only: Edit / Select
+ * per card, "Add New Address" and Back. getAddressAsHtml() is the block's
+ * trusted address-format output (contains <br/>), echoed like the vendor.
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Address\Select $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div class="container address-select">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Select an Address')) ?></h1>
+
+    <div class="address-select-list">
+        <?php foreach ($block->getAddress() as $address) : ?>
+            <div class="address-select-card">
+                <address>
+                    <?= /* @noEscape */ $block->getAddressAsHtml($address) ?>
+                    <?php if ($block->isAddressDefaultBilling($address)) : ?>
+                        <br><strong><?= $escaper->escapeHtml(__('Default Billing')) ?></strong>
+                    <?php endif; ?>
+                    <?php if ($block->isAddressDefaultShipping($address)) : ?>
+                        <br><strong><?= $escaper->escapeHtml(__('Default Shipping')) ?></strong>
+                    <?php endif; ?>
+                </address>
+                <div>
+                    <a href="<?= $escaper->escapeUrl($block->getSetAddressUrl($address)) ?>"
+                       class="btn --primary --sm">
+                        <?= $escaper->escapeHtml(__('Select Address')) ?>
+                    </a>
+                    <a href="<?= $escaper->escapeUrl($block->getEditAddressUrl($address)) ?>">
+                        <?= $escaper->escapeHtml(__('Edit Address')) ?>
+                    </a>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="address-select-footer">
+        <a href="<?= $escaper->escapeUrl($block->getAddNewUrl()) ?>"
+           class="btn --tertiary --md">
+            <?= $escaper->escapeHtml(__('Add New Address')) ?>
+        </a>
+        <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back')) ?>
+        </a>
+    </div>
+</div>

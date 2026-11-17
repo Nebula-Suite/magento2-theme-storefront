@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * Nebula NFT — configurable swatch group for one attribute (shared partial).
+ *
+ * Renders the label plus swatch radios (colour / image / text) or a select for
+ * one configurable attribute. Shared by the PDP (product/view.phtml) and the
+ * interactive listing card (product/list.phtml). The only differences are
+ * sizing and whether the field posts super_attribute natively (PDP form) or via
+ * nftConfigurable JS (card) — both driven by the `size` flag.
+ *
+ * A swatch group is a fieldset of native radios, so the browser owns the tab stop,
+ * arrow keys, disabled skip and required check, and a PDP choice posts without JS.
+ * Native `disabled` means no buyable variant has the option; a swatch that only
+ * clashes with another attribute's choice looks muted, stays enabled and clears
+ * that choice (onChange). Card radios carry a per product name so groups on one
+ * listing stay apart; they sit outside the card form and never post.
+ *
+ * Alpine API (provided by the surrounding nftConfigurable component):
+ *   selectOption(aid, oid), isSelected(aid, oid), isAvailable(aid, oid), isMuted(aid, oid),
+ *   onChange(aid), selectedLabel(aid), optionLabel(aid, oid), selected[aid].
+ *
+ * Data:
+ *   attr (array)  one attribute: id, label, isSwatch, options[]{id,label,swatchType,swatchValue}
+ *   size (string) 'pdp' (view.xml swatch_image size, posts super_attribute natively) | 'card' (compact, JS posts)
+ *   product_id (int) card only: keeps the radio group name unique per product
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$attr = (array) $block->getData('attr');
+$pdp = $block->getData('size') !== 'card';
+$aid = (int) $attr['id'];
+$radioName = $pdp ? 'super_attribute[' . $aid . ']' : 'nft-card-' . (int) $block->getData('product_id') . '-' . $aid;
+$swatchSize = $block->getLayout()->createBlock(\Nebula\NftCore\Block\SwatchSize::class)->properties();
+
+$wrapperClass = $pdp ? '' : 'mt-3';
+$labelClass = $pdp ? 'block text-sm font-medium text-fg' : 'block text-xs font-medium text-muted';
+$groupClass = $pdp ? 'mt-2 flex flex-wrap gap-2' : 'mt-1 flex flex-wrap gap-2';
+$dotShape = $pdp ? 'rounded-full' : '--compact rounded-full';
+$textShape = $pdp ? '--text rounded-md px-3' : '--compact --text rounded px-2';
+$btnText = $pdp ? 'text-sm' : 'text-xs';
+// ps-*, not px-*: an inline-end utility would override the chevron gutter from form.css.
+$selectClass = $pdp
+    ? 'mt-1 w-full max-w-xs rounded-md border border-border ps-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent'
+    : 'mt-1 w-full rounded-md border border-border ps-2 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent';
+?>
+<?php if ($attr['isSwatch']) : ?>
+<fieldset class="c-swatch-group<?= $wrapperClass ? ' ' . /* @noEscape */ $wrapperClass : '' ?>">
+    <legend class="<?= /* @noEscape */ $labelClass ?>"><?= $escaper->escapeHtml($attr['label']) ?><?php if ($pdp) :
+?><span class="font-normal text-muted" aria-hidden="true" x-cloak x-show="selectedLabel('<?= $aid ?>')">: <span x-text="selectedLabel('<?= $aid ?>')"></span></span><?php endif; ?></legend>
+    <div class="<?= /* @noEscape */ $groupClass ?>"<?= /* @noEscape */ CustomProperties::attribute($swatchSize) ?>>
+        <?php foreach ($attr['options'] as $opt) : ?>
+            <?php
+            $oid = $escaper->escapeJs((string) $opt['id']);
+            $shape = $opt['swatchType'] === 'text' ? $textShape : $dotShape;
+            // The tip preview inherits the fill properties from the chip.
+            $fill = CustomProperties::attribute(match ($opt['swatchType']) {
+                'color' => ['--swatch-bg' => (string) $opt['swatchValue']],
+                'image' => ['--swatch-img' => CustomProperties::url((string) $opt['swatchValue'])],
+                default => [],
+            });
+            ?>
+            <label :data-muted="isMuted('<?= $aid ?>','<?= $oid ?>')"
+                   class="c-swatch <?= /* @noEscape */ $btnText ?> text-fg <?= /* @noEscape */ $shape ?>"
+                   <?php if ($fill) :
+?><?= /* @noEscape */ $fill ?><?php else :
+?>title="<?= $escaper->escapeHtmlAttr($opt['label']) ?>"<?php endif; ?>>
+                <input type="radio" name="<?= /* @noEscape */ $radioName ?>"
+                       value="<?= $escaper->escapeHtmlAttr((string) $opt['id']) ?>"
+                       data-swatch-option="<?= $escaper->escapeHtmlAttr((string) $opt['id']) ?>"
+                       aria-label="<?= $escaper->escapeHtmlAttr($opt['label']) ?>"
+                       <?php if ($pdp) :
+?>required <?php endif; ?>@change="selectOption('<?= $aid ?>','<?= $oid ?>')"
+                       :checked="isSelected('<?= $aid ?>','<?= $oid ?>')"
+                       :disabled="!isAvailable('<?= $aid ?>','<?= $oid ?>')">
+                <?php if ($fill) : ?>
+                    <span class="c-swatch-tip" aria-hidden="true"><span></span><?= $escaper->escapeHtml($opt['label']) ?></span>
+                <?php else :
+?><span aria-hidden="true"><?= $escaper->escapeHtml($opt['label']) ?></span><?php endif; ?>
+            </label>
+        <?php endforeach; ?>
+    </div>
+</fieldset>
+<?php else : ?>
+<div<?= $wrapperClass ? ' class="' . /* @noEscape */ $wrapperClass . '"' : '' ?>>
+    <?php if ($pdp) : ?>
+        <label class="<?= /* @noEscape */ $labelClass ?>"><?= $escaper->escapeHtml($attr['label']) ?></label>
+    <?php else : ?>
+        <span class="<?= /* @noEscape */ $labelClass ?>"><?= $escaper->escapeHtml($attr['label']) ?></span>
+    <?php endif; ?>
+    <select <?php if ($pdp) :
+?>name="super_attribute[<?= $aid ?>]" <?php endif; ?>x-model="selected['<?= $aid ?>']"
+            @change="onChange('<?= $aid ?>')"
+            class="<?= /* @noEscape */ $selectClass ?>">
+        <option value=""><?= $escaper->escapeHtml(__('Choose %1...', $attr['label'])) ?></option>
+        <?php foreach ($attr['options'] as $opt) : ?>
+            <option value="<?= $escaper->escapeHtmlAttr($opt['id']) ?>"
+                    :disabled="!isAvailable('<?= $aid ?>','<?= $escaper->escapeJs((string) $opt['id']) ?>')"
+                    x-text="optionLabel('<?= $aid ?>','<?= $escaper->escapeJs((string) $opt['id']) ?>')">
+                <?= $escaper->escapeHtml($opt['label']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+</div>
+<?php endif; ?>

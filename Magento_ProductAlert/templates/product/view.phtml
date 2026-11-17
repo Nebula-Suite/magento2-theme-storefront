@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * Nebula NFT — product alert link (Tier 1 set #3).
+ *
+ * Renders the "Notify me when the price drops" / "...back in stock" action as a
+ * Tailwind button-link to the signup URL. Serves both the Price and Stock alert
+ * blocks (they share this template). Each block self-gates in _toHtml() (price
+ * alerts enabled; stock alerts enabled AND product out of stock), so this only
+ * renders when appropriate. The signup is sign-in gated by the controller; a
+ * plain link is enough (no data-post / JS POST helper).
+ *
+ * @var \Magento\ProductAlert\Block\Product\View\Price|\Magento\ProductAlert\Block\Product\View\Stock $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$url = $block->getSignupUrl();
+if (!$url) {
+    return;
+}
+$label = $block->getSignupLabel();
+if (!$label) {
+    $label = $block instanceof \Magento\ProductAlert\Block\Product\View\Stock
+        ? __('Notify me when back in stock')
+        : __('Notify me when the price drops');
+}
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+echo /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+    'label' => $label,
+    'variant' => 'secondary',
+    'size' => 'sm',
+    'href' => $url,
+]);

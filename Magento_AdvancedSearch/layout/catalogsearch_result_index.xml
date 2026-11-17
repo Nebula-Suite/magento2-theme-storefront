@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — AdvancedSearch related-terms strip (Tier 1 set #11).
+ *
+ * The vendor layout puts these in an `additional` container inside
+ * search_result_list, which the NFT grid template does not render. Re-add them
+ * as children of the NFT-owned search.result block instead; result.phtml renders
+ * them at the top of the results (also on the no-results page, where "did you
+ * mean" is most useful). Both blocks self-suppress when the engine returns no
+ * suggestions/recommendations.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="search.result">
+            <block class="Magento\AdvancedSearch\Block\Suggestions" name="search_suggestions"
+                   template="Magento_AdvancedSearch::search_data.phtml"/>
+            <block class="Magento\AdvancedSearch\Block\Recommendations" name="search_recommendations"
+                   template="Magento_AdvancedSearch::search_data.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

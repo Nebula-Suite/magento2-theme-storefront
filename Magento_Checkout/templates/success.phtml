@@ -1,0 +1,42 @@
+<?php
+/**
+ * Nebula NFT — order success page (S-27).
+ *
+ * Branded confirmation, server side, no legacy JS. Order number shown as plain
+ * text (robust for guest orders, which have no order view URL).
+ *
+ * @var \Magento\Checkout\Block\Onepage\Success $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div class="c-order-success container text-center px-(--page-gutter) py-16 container-size-2xl">
+    <div class="mx-auto">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+        </svg>
+    </div>
+
+    <h1 class="c-title sm:text-3xl mbs-6">
+        <?= $escaper->escapeHtml(__('Thank you for your purchase!')) ?>
+    </h1>
+
+    <?php if ($block->getOrderId()) : ?>
+        <p class="text-muted mbs-4">
+            <?= $escaper->escapeHtml(__('Your order number is:')) ?>
+            <span class="font-semibold text-fg">#<?= $escaper->escapeHtml($block->getOrderId()) ?></span>
+        </p>
+    <?php endif; ?>
+
+    <p class="text-sm text-muted mbs-2">
+        <?= $escaper->escapeHtml(__('We will email you an order confirmation with details and tracking info.')) ?>
+    </p>
+
+    <?= $block->getAdditionalInfoHtml() ?>
+
+    <div class="mbs-8">
+        <a href="<?= $escaper->escapeUrl($block->getContinueUrl() ?: $block->getBaseUrl()) ?>"
+           class="btn --primary --md">
+            <?= $escaper->escapeHtml(__('Continue shopping')) ?>
+        </a>
+    </div>
+</div>

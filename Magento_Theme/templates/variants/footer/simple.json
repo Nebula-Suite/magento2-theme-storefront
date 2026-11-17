@@ -1,0 +1,13 @@
+{
+    "key": "simple",
+    "type": "footer",
+    "label": "Simple — single row",
+    "template": "Magento_Theme::variants/footer/simple.phtml",
+    "default": true,
+    "order": 10,
+    "bundle": "none",
+    "viewModels": [],
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/footer/simple.png"
+}

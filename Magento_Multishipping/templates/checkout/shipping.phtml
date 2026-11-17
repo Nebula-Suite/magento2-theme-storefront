@@ -1,0 +1,112 @@
+<?php
+/**
+ * Nebula NFT — Multishipping "Shipping Method" step (Set B).
+ *
+ * Per shipping address: the destination (with a Change link), a radio group of
+ * available shipping rates (grouped by carrier, pre-selecting the saved method),
+ * and the items going there. One native POST → shippingPost; radios are named
+ * shipping_method[<addressId>]. form_key via form-key.ts.
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Shipping $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$addresses = $block->getAddresses();
+$taxHelper = $this->helper(\Magento\Tax\Helper\Data::class);
+$displayInclTax = $taxHelper->displayShippingPriceIncludingTax();
+?>
+<div class="container px-(--page-gutter) py-8 container-size-3xl">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Select Shipping Method')) ?></h1>
+
+    <form action="<?= $escaper->escapeUrl($block->getPostActionUrl()) ?>" method="post" class="flow mbs-8 flow-8">
+        <?php foreach ($addresses as $index => $address) : ?>
+            <?php $addressId = (int) $address->getId(); ?>
+            <section class="multiship-panel">
+                <p class="multiship-panel-title --eyebrow">
+                    <?= $escaper->escapeHtml(__('Address %1 of %2', $index + 1, $block->getAddressCount())) ?>
+                </p>
+
+                <div class="multiship-dest">
+                    <div>
+                        <p><?= $escaper->escapeHtml(__('Shipping To')) ?></p>
+                        <address><?= /* @noEscape */ $address->format('html') ?></address>
+                    </div>
+                    <a href="<?= $escaper->escapeUrl($block->getAddressEditUrl($address)) ?>"><?= $escaper->escapeHtml(__('Change')) ?></a>
+                </div>
+
+                <div class="multiship-part">
+                    <p><?= $escaper->escapeHtml(__('Shipping Method')) ?></p>
+                    <?php $rateGroups = $block->getShippingRates($address); ?>
+                    <?php if (!$rateGroups) : ?>
+                        <p><?= $escaper->escapeHtml(__('Sorry, no quotes are available for this order right now.')) ?></p>
+                    <?php else : ?>
+                        <?php
+                        $selectedMethod = (string) $block->getAddressShippingMethod($address);
+                        // Pre-select the first available rate when the shopper has not chosen one
+                        // yet, so "Continue" always has a method to post (vendor leaves it blank).
+                        $autoSelect = $selectedMethod === '';
+                        ?>
+                        <div class="flow flow-3">
+                            <?php foreach ($rateGroups as $carrierCode => $rates) : ?>
+                                <fieldset>
+                                    <legend><?= $escaper->escapeHtml($block->getCarrierName($carrierCode)) ?></legend>
+                                    <div class="flow flow-1">
+                                        <?php foreach ($rates as $rate) : ?>
+                                            <?php if ($rate->getErrorMessage()) : ?>
+                                                <p class="text-sm text-red-600"><?= $escaper->escapeHtml($rate->getCarrierTitle()) ?>: <?= $escaper->escapeHtml($rate->getErrorMessage()) ?></p>
+                                            <?php else : ?>
+                                                <?php $rateId = 's_method_' . $addressId . '_' . $rate->getCode(); ?>
+                                                <?php
+                                                $isChecked = $rate->getCode() === $selectedMethod || $autoSelect;
+                                                $autoSelect = false; // only the first valid rate auto-selects
+                                                ?>
+                                                <label for="<?= $escaper->escapeHtmlAttr($rateId) ?>">
+                                                    <span>
+                                                        <input type="radio" id="<?= $escaper->escapeHtmlAttr($rateId) ?>"
+                                                               name="shipping_method[<?= $addressId ?>]"
+                                                               value="<?= $escaper->escapeHtmlAttr($rate->getCode()) ?>"
+                                                               <?= $isChecked ? 'checked' : '' ?>>
+                                                        <span><?= $escaper->escapeHtml($rate->getMethodTitle()) ?></span>
+                                                    </span>
+                                                    <span><?= $escaper->escapeHtml($block->getShippingPrice($address, $rate->getPrice(), $displayInclTax), ['span']) ?></span>
+                                                </label>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </fieldset>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="multiship-part">
+                    <div>
+                        <p><?= $escaper->escapeHtml(__('Items')) ?></p>
+                        <a href="<?= $escaper->escapeUrl($block->getItemsEditUrl()) ?>"><?= $escaper->escapeHtml(__('Edit Items')) ?></a>
+                    </div>
+                    <ul role="list" class="flow flow-1">
+                        <?php foreach ($block->getAddressItems($address) as $item) : ?>
+                            <?php $quoteItem = $item->getQuoteItem(); ?>
+                            <?php if (!$quoteItem) {
+continue; } ?>
+                            <li>
+                                <span><?= $escaper->escapeHtml($quoteItem->getName()) ?></span>
+                                <span><?= $escaper->escapeHtml(__('Qty')) ?>: <?= $escaper->escapeHtml((string) (float) $item->getQty()) ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </section>
+        <?php endforeach; ?>
+
+        <div class="multiship-actions">
+            <button type="submit" class="btn --primary --md">
+                <?= $escaper->escapeHtml(__('Continue to Billing Information')) ?>
+            </button>
+            <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Back to Select Addresses')) ?>
+            </a>
+        </div>
+        <?php // form_key kept LAST so the first VISIBLE section is .flow's :first-child. ?>
+        <input type="hidden" name="form_key" value="">
+    </form>
+</div>

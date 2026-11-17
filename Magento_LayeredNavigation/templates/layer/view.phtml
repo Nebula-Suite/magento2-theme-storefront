@@ -1,0 +1,156 @@
+<?php
+/**
+ * Nebula NFT — layered navigation sidebar (S-17).
+ *
+ * @var \Magento\LayeredNavigation\Block\Navigation $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->canShowBlock()) {
+    return;
+}
+$filters = [];
+foreach ($block->getFilters() as $filter) {
+    if ($filter->getItemsCount()) {
+        $filters[] = $filter;
+    }
+}
+$hasActive = count($block->getLayer()->getState()->getFilters()) > 0;
+
+/** @var \Nebula\NftCore\ViewModel\CatalogConfig $catalogConfig */
+$catalogConfig = $block->getCatalogConfig();
+// All groups collapsed on load; optionally open the first. An active filter
+// group always opens so the shopper sees what is applied.
+$expandFirst = $catalogConfig && $catalogConfig->expandFirstFilter();
+
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel|null $optional */
+$optional = $block->getData('optional');
+/** @var \Nebula\Find\ViewModel\FilterUrls|null $filterUrls */
+$filterUrls = $optional?->get(\Nebula\Find\ViewModel\FilterUrls::class);
+if ($filterUrls && !$filterUrls->isActive()) {
+    $filterUrls = null;
+}
+// Find's clear link also keeps sort order and the search term, and drops the page.
+$clearUrl = $filterUrls ? $filterUrls->getClearUrl() : $block->getClearUrl();
+$resultCount = (int) $block->getLayer()->getProductCollection()->getSize();
+
+// With Find the drawer is one GET form of option check boxes (Siteation/nebula-frontend#892).
+/** @var \Nebula\Find\ViewModel\FilterForm|null $filterForm */
+$filterForm = $filterUrls ? $optional->get(\Nebula\Find\ViewModel\FilterForm::class) : null;
+$formVars = [];
+if ($filterForm) {
+    foreach ($filters as $filter) {
+        if ($filterUrls->isMultiSelect($filter)) {
+            $formVars[] = (string) $filter->getRequestVar();
+        }
+    }
+}
+$presentation = $block->getData('presentation') === 'offcanvas' ? 'offcanvas' : 'sidebar';
+$applyLabel = $resultCount === 1 ? __('Show 1 product') : __('Show %1 products', $resultCount);
+?>
+<?php // Sidebar: below lg the nav is a native popover drawer opened by the bar (zero JS); from lg
+      // layout.css shows it inline and hides the bar. Off-canvas: the drawer at every width, and the
+      // bar sits on the toolbar row instead (Siteation/nebula-frontend#943). ?>
+<?= $block->getChildHtml('bar') ?>
+<?php // data-nft-partial: Find is installed, so web/ts/components/filters.ts reloads the list in place.
+      // data-apply-desktop / -mobile: when a tick applies, at once or on the Apply button (Find's config). ?>
+<nav id="nft-filters" popover class="nft-filters flow flow-6" data-nft-filters data-nft-filters-mode="<?= $presentation ?>"<?= $filterUrls ? ' data-nft-partial' : '' ?>
+     <?php if ($filterForm) :
+?>data-apply-desktop="<?= $escaper->escapeHtmlAttr($filterForm->getApplyModeDesktop()) ?>"
+     data-apply-mobile="<?= $escaper->escapeHtmlAttr($filterForm->getApplyModeMobile()) ?>"<?php endif; ?>
+     aria-label="<?= $escaper->escapeHtmlAttr(__('Shop By')) ?>">
+    <div class="nft-filters-head flex items-center justify-between">
+        <h2 class="text-lg font-semibold"><?= $escaper->escapeHtml(__('Filter')) ?></h2>
+        <button type="button" popovertarget="nft-filters" popovertargetaction="hide"
+                class="btn --tertiary --sm" aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+
+    <?php // data-nft-chips: in Apply button mode filters.ts shows the pending picks here. ?>
+    <div data-nft-chips><?= $block->getChildHtml('state') ?></div>
+
+    <?php if ($hasActive) : ?>
+        <a href="<?= $escaper->escapeUrl($clearUrl) ?>" rel="nofollow" class="nft-filters-clear">
+            <?= $escaper->escapeHtml(__('Clear All')) ?>
+        </a>
+    <?php endif; ?>
+
+    <?php if ($filters) : ?>
+        <?php // autocomplete=off: a reload must not bring back ticks the browser remembered but never applied. ?>
+        <?php if ($filterForm) : ?>
+        <form id="nft-filters-form" method="get" action="<?= $escaper->escapeUrl($filterForm->getAction()) ?>"
+              autocomplete="off" data-nft-filter-form>
+            <?php foreach ($filterForm->getHiddenFields($formVars) as $field) : ?>
+                <input type="hidden" name="<?= $escaper->escapeHtmlAttr($field['name']) ?>" value="<?= $escaper->escapeHtmlAttr($field['value']) ?>">
+            <?php endforeach; ?>
+        <?php endif; ?>
+        <div>
+            <h2 class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+                <?= $escaper->escapeHtml(__('Shop By')) ?>
+            </h2>
+            <div class="divide-y divide-border border-t border-border">
+                <?php foreach ($filters as $i => $filter) : ?>
+                    <?php
+                    // "Selected (N)" in the group button's name, so a collapsed group shows what is active.
+                    // filters.ts keeps it in step with ticks that are not applied yet.
+                    $selectedCount = 0;
+                    if ($filterForm && $filterUrls->isMultiSelect($filter)) {
+                        foreach ($filter->getItems() as $item) {
+                            $selectedCount += $filterUrls->isSelected($filter, (string) $item->getValueString()) ? 1 : 0;
+                        }
+                    }
+                    ?>
+                    <?php /* Native <details> disclosure — zero JS, built-in a11y + CSP-safe.
+                             First group optionally open (admin config); no Alpine needed. */ ?>
+                    <details class="nft-filter-section"<?= $expandFirst && $i === 0 ? ' open' : '' ?>>
+                        <summary>
+                            <span><?= $escaper->escapeHtml(__($filter->getName())) ?>
+                                <?php if ($filterForm && $filterUrls->isMultiSelect($filter)) : ?>
+                                    <span class="text-muted" data-nft-selected
+                                          data-label="<?= $escaper->escapeHtmlAttr(__('Selected (%1)', '%1')) ?>"><?php
+                                        if ($selectedCount > 0) {
+                                            echo $escaper->escapeHtml(__('Selected (%1)', $selectedCount));
+                                        } ?></span>
+                                <?php endif; ?>
+                            </span>
+                            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                            </svg>
+                        </summary>
+                        <div class="mbs-3">
+                            <?= /* @noEscape */ $block->getChildBlock('renderer')->render($filter) ?>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php if ($filterForm) : ?>
+        </form>
+        <?php endif; ?>
+    <?php endif; ?>
+
+    <?php if ($filterForm && $filters) : ?>
+        <?php // The form's submit. Without JS it applies the ticks on every width. With JS, in Instant
+          // mode a tick applies at once and this only closes the phone drawer; in Apply button mode
+          // filters.ts holds the ticks and keeps this label on the count they would give. ?>
+        <div class="nft-filters-apply">
+            <button type="submit" form="nft-filters-form" class="btn --primary --md" data-nft-filters-apply data-count="<?= $resultCount ?>"
+                    data-empty="<?= $escaper->escapeHtmlAttr(__('No products match')) ?>"
+                    data-undo="<?= $escaper->escapeHtmlAttr(__('Undo last')) ?>">
+                <?= $escaper->escapeHtml($applyLabel) ?>
+            </button>
+        </div>
+    <?php else : ?>
+        <?php // The drawer only (hidden in the lg sidebar). Each filter link already applies on its own,
+          // so without JS this closes the drawer onto the filtered list. With the partial reload the
+          // list is already updated and this label carries the new count. ?>
+        <div class="nft-filters-apply">
+            <button type="button" popovertarget="nft-filters" popovertargetaction="hide"
+                    class="btn --primary --md" data-nft-filters-apply>
+                <?= $escaper->escapeHtml($applyLabel) ?>
+            </button>
+        </div>
+    <?php endif; ?>
+</nav>

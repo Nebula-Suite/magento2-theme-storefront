@@ -1,0 +1,107 @@
+<?php
+/**
+ * Nebula NFT — cart gift options (Tier 1 set #8), order-level only.
+ *
+ * A native "Add Gift Options" disclosure (From / To / Message) that posts to the
+ * NFT gift-message endpoint (nft/cart/giftMessage) and saves on the quote. The
+ * toggle is a plain <details>/<summary>, so it needs no JavaScript at all and
+ * works with JS disabled; maxlength enforces the limit natively. The only JS is
+ * a tiny vanilla live character count (ts/checkout.ts), a pure enhancement.
+ *
+ * The legacy Knockout shell (giftOptionsCart, x-magento-init, getTemplate,
+ * giftOptionsConfig) is gone. The parent cart block sets the entity (quote) and
+ * type before rendering. Per-item gift messages are out of scope for this surface.
+ *
+ * @var \Magento\GiftMessage\Block\Message\Inline $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->getEntity() || !$block->isMessagesAvailable()) {
+    return;
+}
+
+$quoteId = (int) $block->getEntity()->getId();
+$message = $block->getMessage();
+$fromValue = $message && $message->getSender() ? $message->getSender() : $block->getDefaultFrom();
+$toValue = $message && $message->getRecipient() ? $message->getRecipient() : $block->getDefaultTo();
+$messageValue = $message ? (string) $message->getMessage() : '';
+$hasMessage = (bool) $block->getEntityHasMessage();
+$maxLength = 500;
+
+$field = fn(string $name, string $label, string $value): string =>
+    $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)
+        ->render('Magento_Theme::partials/form-field.phtml', ['name' => $name, 'label' => $label, 'value' => $value]);
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+
+$base = 'giftmessage[quote][' . $quoteId . ']';
+$messageField = $base . '[message]';
+?>
+<details class="gift-options"<?= $hasMessage ? ' open' : '' ?>>
+    <summary>
+        <?= $escaper->escapeHtml(__('Add Gift Options')) ?>
+    </summary>
+
+    <form action="<?= $escaper->escapeUrl($block->getUrl('nft/cart/giftMessage')) ?>" method="post"
+          data-nft-gift-message>
+        <p><?= $escaper->escapeHtml(__('Leave this blank if you don\'t want a gift message for the whole order.')) ?></p>
+
+        <div class="gift-fields">
+            <?= /* @noEscape */ $field($base . '[from]', (string) __('From'), (string) $fromValue) ?>
+            <?= /* @noEscape */ $field($base . '[to]', (string) __('To'), (string) $toValue) ?>
+        </div>
+
+        <div>
+            <label for="<?= $escaper->escapeHtmlAttr($messageField) ?>">
+                <?= $escaper->escapeHtml(__('Message')) ?>
+            </label>
+            <textarea name="<?= $escaper->escapeHtmlAttr($messageField) ?>"
+                      id="<?= $escaper->escapeHtmlAttr($messageField) ?>"
+                      maxlength="<?= (int) $maxLength ?>" rows="3" data-nft-gift-count-input><?= $escaper->escapeHtml($messageValue) ?></textarea>
+            <p><span data-nft-gift-count><?= (int) mb_strlen($messageValue) ?></span> / <?= (int) $maxLength ?></p>
+        </div>
+
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Save gift options'), 'variant' => 'tertiary', 'size' => 'sm']) ?>
+        <?php // formkey relocated to LAST child (Fylgja .flow: a leading hidden input would
+              // give the first visible child a stray margin-block-start). ?>
+        <?= $block->getChildHtml('formkey') ?>
+    </form>
+</details>
+
+<?php
+// Per-item gift messages (sales/gift_options/allow_items). Each item gets its own
+// self-contained <details> form posting giftmessage[quote_item][<itemId>][...].
+$giftItems = array_filter($block->getItems(), fn($i) => $block->isItemMessagesAvailable($i));
+?>
+<?php if ($giftItems) : ?>
+    <div class="gift-items">
+        <h3><?= $escaper->escapeHtml(__('Gift options for individual items')) ?></h3>
+        <?php foreach ($giftItems as $item) : ?>
+            <?php
+            $iid = (int) $item->getId();
+            $ibase = 'giftmessage[quote_item][' . $iid . ']';
+            $iMsg = $block->getMessage($item);
+            $iFrom = $iMsg && $iMsg->getSender() ? $iMsg->getSender() : $fromValue;
+            $iTo = $iMsg && $iMsg->getRecipient() ? $iMsg->getRecipient() : $toValue;
+            $iText = $iMsg ? (string) $iMsg->getMessage() : '';
+            ?>
+            <details class="gift-options gift-options--item"<?= $iText !== '' ? ' open' : '' ?>>
+                <summary>
+                    <?= $escaper->escapeHtml(__('Gift message for "%1"', $item->getName())) ?>
+                </summary>
+                <form action="<?= $escaper->escapeUrl($block->getUrl('nft/cart/giftMessage')) ?>" method="post">
+                    <div class="gift-fields">
+                        <?= /* @noEscape */ $field($ibase . '[from]', (string) __('From'), (string) $iFrom) ?>
+                        <?= /* @noEscape */ $field($ibase . '[to]', (string) __('To'), (string) $iTo) ?>
+                    </div>
+                    <div>
+                        <label for="<?= $escaper->escapeHtmlAttr($ibase) ?>[message]"><?= $escaper->escapeHtml(__('Message')) ?></label>
+                        <textarea name="<?= $escaper->escapeHtmlAttr($ibase) ?>[message]" id="<?= $escaper->escapeHtmlAttr($ibase) ?>[message]"
+                                  maxlength="<?= (int) $maxLength ?>" rows="3"><?= $escaper->escapeHtml($iText) ?></textarea>
+                    </div>
+                    <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Save'), 'variant' => 'tertiary', 'size' => 'sm']) ?>
+                    <?php // formkey relocated to LAST child (Fylgja .flow leading-hidden-input fix). ?>
+                    <?= $block->getChildHtml('formkey') ?>
+                </form>
+            </details>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>

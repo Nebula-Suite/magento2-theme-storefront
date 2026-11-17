@@ -1,0 +1,133 @@
+<?php
+
+/**
+ * Nebula NFT — product list / grid (S-15, interactive cards S-32).
+ *
+ * Card modes (admin config: Stores > Configuration > Nebula NFT > Catalog):
+ *  - Swatches + buy button on (Magento default): configurable cards show
+ *    interactive swatches, swap the card image on swatch selection, and add to
+ *    cart from the grid via AJAX (nftConfigurable + addToCart), staying on the
+ *    page; simple cards add to cart via AJAX. Only the image and name link to
+ *    the PDP.
+ *  - Buy button without swatches: configurable cards link to the PDP (Choose
+ *    Options); simple cards add to cart.
+ *  - Swatches without buy button: non-interactive colour/size chips.
+ *  - Both off: the whole card is a single link (original behaviour).
+ *
+ * Each card is rendered by the cacheable Nebula\NftCore\Block\Product\ListItem
+ * child block (see list/card.phtml) so the per-card configurable/swatch/price
+ * work is cached per product on a full-page-cache miss and reused across pages.
+ *
+ * Layout: every card is an equal-height flex column (the grid stretches the row).
+ * The name reserves two lines and the buy button is pinned to the bottom by an
+ * auto block-start margin, so swatches and buttons align across a row regardless
+ * of name length.
+ * The image sits in a fixed 4:5 box (object-cover) so a variant swap never
+ * resizes the card.
+ *
+ * Grid promo (#565, Pro): on category pages the `grid_promo_block` child's view model may name a CMS block that
+ * renders as a full width row after row N of the first page, whatever the column count (the grid
+ * is auto-fill, so the band is pinned to grid row N+1 and the cards flow around it). It sits in the
+ * DOM after card N, and shows only when the page has more than N cards. An empty block renders nothing.
+ *
+ * Editorial tile (#591, #630, Pro): the `grid_tile_block` child's view model may name CMS blocks shown as one full width
+ * row tile pinned to grid row R of the first page (one lower when the promo band has row R), styled by
+ * nft-core's module.css. Row 1 puts it above the first card. Several blocks rotate: all are rendered,
+ * the first visible, the rest in <template> elements that nft-core's module.js swaps in at random per
+ * page view. A listing too short to fill the rows above gets the
+ * tile after its last row instead.
+ *
+ * nft-pro adds both child blocks, each with its `view_model`, in its own layout. Free has neither,
+ * so the grid renders cards only.
+ *
+ * @var \Magento\Catalog\Block\Product\ListProduct $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$collection = $block->getLoadedProductCollection();
+/** @var \Nebula\NftCore\Block\Product\ListItem $itemBlock */
+$itemBlock = $block->getChildBlock('nft_product_list_item');
+/** @var \Magento\Cms\Block\Block|false $promoBlock */
+$promoBlock = $block->getChildBlock('grid_promo_block');
+/** @var \Nebula\NftPro\ViewModel\GridPromo|null $gridPromo */
+$gridPromo = $promoBlock ? $promoBlock->getData('view_model') : null;
+$promoSlot = $gridPromo ? $gridPromo->slot() : null;
+$promoHtml = '';
+if ($promoSlot && $collection->count() > $promoSlot['position']) {
+    $promoHtml = trim((string) $promoBlock->setBlockId($promoSlot['identifier'])->toHtml());
+}
+/** @var \Nebula\NftPro\Block\GridTileBlock|false $tileBlock */
+$tileBlock = $block->getChildBlock('grid_tile_block');
+/** @var \Nebula\NftPro\ViewModel\GridTile|null $gridTile */
+$gridTile = $tileBlock ? $tileBlock->getData('view_model') : null;
+$tileSlot = $gridTile ? $gridTile->slot() : null;
+$tileHtml = [];
+if ($tileSlot) {
+    $tileBlock->setData('identities', $tileSlot['identities']);
+    foreach ($tileSlot['identifiers'] as $tileIdentifier) {
+        $html = trim((string) $tileBlock->setBlockId($tileIdentifier)->toHtml());
+        if ($html !== '') {
+            $tileHtml[] = $html;
+        }
+    }
+}
+// The column count is not known here (1 to 5). The tile can sit on its row only when even the widest
+// grid fills every row above it; a shorter listing gets the tile as the last child, after the last row.
+// Tab order follows the DOM, so a pinned tile sits after the cards of a typical four column grid.
+$promoRow = $promoHtml !== '' ? $promoSlot['position'] + 1 : null;
+$tilePlacement = $tileHtml !== []
+    ? $gridTile->placement($tileSlot['position'], $promoRow, $collection->count())
+    : null;
+$tileRowPinned = $tilePlacement !== null && $tilePlacement['pinned'];
+$tileAfterCard = $tilePlacement['afterCard'] ?? 0;
+$renderTile = static function () use ($tileHtml, $tileSlot, $tileRowPinned, $tilePlacement): string {
+    $rotate = $tileSlot['rotate'] && count($tileHtml) > 1;
+    $row = CustomProperties::attribute(['--grid-row' => $tileRowPinned ? (int) $tilePlacement['row'] : null]);
+    $attributes = $rotate ? ' x-data="nftGridTile"' : '';
+    $class = $rotate ? 'nft-grid-tile nft-grid-tile--stack' : 'nft-grid-tile';
+    $html = '<li class="' . $class . '"' . $row . $attributes . '>';
+    foreach ($rotate ? $tileHtml : array_slice($tileHtml, 0, 1) as $index => $variant) {
+        $html .= '<div' . ($index === 0 ? ' data-active' : '') . '>' . $variant . '</div>';
+    }
+
+    return $html . '</li>';
+};
+?>
+<?php if (!$collection->count()) : ?>
+    <div class="container px-(--page-gutter) py-12" data-nft-products>
+        <?php // No toolbar here, but an off-canvas Filter button must stay reachable to clear the filters. ?>
+        <?= $block->getToolbarBlock()->getChildHtml('filters_bar') ?>
+        <p class="text-muted"><?= $escaper->escapeHtml(__('We could not find any products in this category.')) ?></p>
+    </div>
+<?php else : ?>
+    <?php // data-nft-products: the region the filter partial reload swaps (web/ts/components/filters.ts). ?>
+    <div class="container px-(--page-gutter) py-8" data-nft-products>
+        <h2 class="sr-only" tabindex="-1" data-nft-list-heading><?= $escaper->escapeHtml(__('Products')) ?></h2>
+        <?= $block->getToolbarHtml() ?>
+
+        <ol role="list" class="auto-grid mbs-6 gap-y-10 gap-x-6 max-col-size-42">
+            <?php $cardIndex = 0; ?>
+            <?php if ($tileRowPinned && $tileAfterCard === 0) : ?>
+                <?= /* @noEscape */ $renderTile() ?>
+            <?php endif; ?>
+            <?php foreach ($collection as $_product) : ?>
+                <?= /* @noEscape */ $itemBlock->setProduct($_product)->setCardIndex($cardIndex)->toHtml() ?>
+                <?php $cardIndex++; ?>
+                <?php if ($promoHtml !== '' && $cardIndex === $promoSlot['position']) : ?>
+                    <li class="col-span-full nft-grid-promo"<?= /* @noEscape */ CustomProperties::attribute(['--grid-row' => (int) $promoSlot['position'] + 1]) ?>><?= /* @noEscape */ $promoHtml ?></li>
+                <?php endif; ?>
+                <?php if ($tileRowPinned && $cardIndex === $tileAfterCard) : ?>
+                    <?= /* @noEscape */ $renderTile() ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
+            <?php if ($tileHtml !== [] && !$tileRowPinned) : ?>
+                <?= /* @noEscape */ $renderTile() ?>
+            <?php endif; ?>
+        </ol>
+
+        <?= $block->getToolbarBlock()->getPagerHtml() ?>
+    </div>
+    <?php // Catalog JS (toolbar, swatch select, AJAX add to cart) only on grid pages. ?>
+    <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/catalog.ts') ?>
+<?php endif; ?>

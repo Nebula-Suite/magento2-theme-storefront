@@ -1,0 +1,223 @@
+<?php
+/**
+ * Nebula NFT — product custom options (all ten Magento option types).
+ *
+ * The `custom_options` child of product.info, rendered inside the add-to-cart
+ * form by product/view.phtml. Plain form controls posting Magento's own names,
+ * so the native POST works with no JS: options[<id>] for single values,
+ * options[<id>][] for checkbox and multiple select, options[<id>][month|day|
+ * year|hour|minute|day_part] for dates (accepted with and without
+ * catalog/custom_options/use_calendar), options_<id>_file for uploads.
+ * Required uses native `required`; nftCustomOptions adds what native validation
+ * cannot express (at least one checkbox, file size) and the live price.
+ *
+ * `nested` is set by product/view.phtml when a product type component (bundle,
+ * configurable, downloadable) already owns the price display: this block then
+ * carries its own nftCustomOptions scope, which hands its surcharge to that
+ * component. Otherwise nftCustomOptions is the info column's component.
+ *
+ * @var \Magento\Catalog\Block\Product\View\Options $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\CustomOptions $vm */
+$vm = $block->getData('custom_options_data');
+if (!$vm || !$block->hasOptions()) {
+    return;
+}
+$nested = (bool) $block->getData('nested');
+$options = $vm->options($block);
+/** @var \Nebula\NftCore\ViewModel\CatalogConfig|null $catalogConfig */
+$catalogConfig = $block->getData('catalog_config');
+$disclosure = $catalogConfig && $catalogConfig->optionsDisclosure();
+// A closed <details> hides required controls from native validation, and edit-from-cart values would be buried.
+$disclosureOpen = !$disclosure || !$catalogConfig->optionsDisclosureCollapsed();
+foreach ($options as $opt) {
+    if ($opt['required'] || ($opt['value'] !== null && $opt['value'] !== '' && $opt['value'] !== [])) {
+        $disclosureOpen = true;
+        break;
+    }
+}
+$months = [];
+for ($m = 1; $m <= 12; $m++) {
+    $months[$m] = sprintf('%02d', $m);
+}
+
+/**
+ * A `<select>` of date or time parts, preselected from the edit-from-cart value.
+ *
+ * @param array<int|string, string> $choices value => label
+ */
+$partSelect = static function (int $id, string $name, string $label, array $choices, mixed $current, bool $required) use ($escaper): string {
+    $html = '<select name="options[' . $id . '][' . $name . ']" class="c-input"'
+        . ' aria-label="' . $escaper->escapeHtmlAttr($label) . '"' . ($required ? ' required' : '') . '>'
+        . '<option value="">' . $escaper->escapeHtml($label) . '</option>';
+    foreach ($choices as $value => $text) {
+        $selected = $current !== null && $current !== '' && (string) $current === (string) $value ? ' selected' : '';
+        $html .= '<option value="' . $escaper->escapeHtmlAttr((string) $value) . '"' . $selected . '>' . $escaper->escapeHtml($text) . '</option>';
+    }
+
+    return $html . '</select>';
+};
+?>
+<?php if ($disclosure) : ?>
+<details class="custom-options-disclosure" data-nft-options-disclosure<?= $disclosureOpen ? ' open' : '' ?>>
+    <summary>
+        <?= $escaper->escapeHtml($catalogConfig->optionsDisclosureLabel()) ?>
+    </summary>
+    <div>
+<?php endif; ?>
+<div class="custom-options"<?php if ($nested) :
+?> x-data="nftCustomOptions"<?php endif; ?>>
+    <?php if ($nested) : ?>
+        <script type="application/json"><?= /* @noEscape */ json_encode($vm->config($block), JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <?php endif; ?>
+    <?php foreach ($options as $opt) : ?>
+        <?php
+        $id = (int) $opt['id'];
+        $type = $opt['type'];
+        $fieldId = 'options_' . $id . '_' . ($type === 'file' ? 'file' : 'text');
+        $required = $opt['required'];
+        $current = $opt['value'];
+        $isGroup = in_array($type, ['radio', 'checkbox', 'date', 'date_time', 'time'], true);
+        $hintId = 'options-' . $id . '-hint';
+        ?>
+        <<?= $isGroup ? 'fieldset' : 'div' ?> data-option-id="<?= $id ?>" data-option-type="<?= $escaper->escapeHtmlAttr($type) ?>"<?php if ($required) :
+?> data-required<?php endif; ?>>
+            <<?= $isGroup ? 'legend' : 'label' ?><?php if (!$isGroup) :
+?> for="<?= $escaper->escapeHtmlAttr($type === 'drop_down' || $type === 'multiple' ? 'select_' . $id : $fieldId) ?>"<?php endif; ?>>
+                <?= $escaper->escapeHtml($opt['title']) ?>
+                <?php if ($required) :
+?><span aria-hidden="true">*</span><?php endif; ?>
+                <?php if (!empty($opt['price'])) :
+?><span><?= $escaper->escapeHtml($opt['price']) ?></span><?php endif; ?>
+            </<?= $isGroup ? 'legend' : 'label' ?>>
+
+            <?php if ($type === 'field') : ?>
+                <input type="text" id="<?= $escaper->escapeHtmlAttr($fieldId) ?>" name="options[<?= $id ?>]"
+                       value="<?= $escaper->escapeHtmlAttr(is_scalar($current) ? (string) $current : '') ?>"
+                       <?php if ($opt['maxCharacters'] > 0) :
+?>maxlength="<?= (int) $opt['maxCharacters'] ?>" aria-describedby="<?= $hintId ?>"<?php endif; ?>
+                       <?= $required ? 'required' : '' ?> class="c-input">
+            <?php elseif ($type === 'area') : ?>
+                <textarea id="<?= $escaper->escapeHtmlAttr($fieldId) ?>" name="options[<?= $id ?>]" rows="4"
+                          <?php if ($opt['maxCharacters'] > 0) :
+?>maxlength="<?= (int) $opt['maxCharacters'] ?>" aria-describedby="<?= $hintId ?>"<?php endif; ?>
+                          <?= $required ? 'required' : '' ?> class="c-input"><?= $escaper->escapeHtml(is_scalar($current) ? (string) $current : '') ?></textarea>
+            <?php elseif ($type === 'file') : ?>
+                <?php
+                $accept = implode(',', array_map(static fn (string $e): string => '.' . $e, $opt['extensions']));
+                $hasFile = is_array($current) && !empty($current['title']);
+                ?>
+                <?php if ($hasFile) : ?>
+                    <?php // Edit from cart: keep the uploaded file unless the shopper replaces it. ?>
+                    <div class="custom-options-choices">
+                        <label>
+                            <input type="radio" name="options_<?= $id ?>_file_action" value="save_old" checked>
+                            <span><?= $escaper->escapeHtml(__('Keep %1', (string) $current['title'])) ?></span>
+                        </label>
+                        <label>
+                            <input type="radio" name="options_<?= $id ?>_file_action" value="save_new">
+                            <span><?= $escaper->escapeHtml(__('Upload a new file')) ?></span>
+                        </label>
+                    </div>
+                <?php else : ?>
+                    <input type="hidden" name="options_<?= $id ?>_file_action" value="save_new">
+                <?php endif; ?>
+                <input type="file" id="<?= $escaper->escapeHtmlAttr($fieldId) ?>" name="options_<?= $id ?>_file"
+                       <?php if ($accept !== '') :
+?>accept="<?= $escaper->escapeHtmlAttr($accept) ?>"<?php endif; ?>
+                       aria-describedby="<?= $hintId ?>"
+                       <?= $required && !$hasFile ? 'required' : '' ?>>
+            <?php elseif ($type === 'drop_down' || $type === 'multiple') : ?>
+                <?php $multi = $type === 'multiple';
+$chosen = array_map('strval', (array) $current); ?>
+                <select id="select_<?= $id ?>" name="options[<?= $id ?>]<?= $multi ? '[]' : '' ?>"
+                        <?= $multi ? 'multiple size="' . min(6, count($opt['values'])) . '"' : '' ?>
+                        <?= $required ? 'required' : '' ?> class="c-input">
+                    <?php if (!$multi) : ?>
+                        <option value=""><?= $escaper->escapeHtml(__('-- Please Select --')) ?></option>
+                    <?php endif; ?>
+                    <?php foreach ($opt['values'] as $value) : ?>
+                        <option value="<?= (int) $value['id'] ?>"<?= in_array((string) $value['id'], $chosen, true) ? ' selected' : '' ?>>
+                            <?= $escaper->escapeHtml($value['title'] . ($value['price'] !== '' ? '  ' . $value['price'] : '')) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            <?php elseif ($type === 'radio' || $type === 'checkbox') : ?>
+                <?php $radio = $type === 'radio';
+$chosen = array_map('strval', (array) $current); ?>
+                <div class="custom-options-choices">
+                    <?php if ($radio && !$required) : ?>
+                        <label>
+                            <input type="radio" name="options[<?= $id ?>]" value="" <?= $chosen === [] || $chosen === [''] ? 'checked' : '' ?>>
+                            <span><?= $escaper->escapeHtml(__('None')) ?></span>
+                        </label>
+                    <?php endif; ?>
+                    <?php foreach ($opt['values'] as $value) : ?>
+                        <label>
+                            <input type="<?= $radio ? 'radio' : 'checkbox' ?>" name="options[<?= $id ?>]<?= $radio ? '' : '[]' ?>"
+                                   value="<?= (int) $value['id'] ?>"
+                                   <?= in_array((string) $value['id'], $chosen, true) ? 'checked' : '' ?>
+                                   <?= $radio && $required ? 'required' : '' ?>>
+                            <span>
+                                <?= $escaper->escapeHtml($value['title']) ?>
+                                <?php if ($value['price'] !== '') :
+?><span><?= $escaper->escapeHtml($value['price']) ?></span><?php endif; ?>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            <?php else : ?>
+                <?php $date = is_array($current) ? $current : []; ?>
+                <div class="custom-options-date">
+                    <?php if ($opt['hasDate']) : ?>
+                        <?php foreach ($opt['fieldsOrder'] as $f) : ?>
+                            <?php if ($f === 'm') : ?>
+                                <?= /* @noEscape */ $partSelect($id, 'month', (string) __('Month'), $months, $date['month'] ?? null, $required) ?>
+                            <?php elseif ($f === 'd') : ?>
+                                <?= /* @noEscape */ $partSelect($id, 'day', (string) __('Day'), array_combine(range(1, 31), array_map(static fn (int $d): string => sprintf('%02d', $d), range(1, 31))), $date['day'] ?? null, $required) ?>
+                            <?php else : ?>
+                                <?= /* @noEscape */ $partSelect($id, 'year', (string) __('Year'), array_combine($opt['years'], array_map('strval', $opt['years'])), $date['year'] ?? null, $required) ?>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                    <?php if ($opt['hasTime']) : ?>
+                        <?php
+                        $hours = $opt['is24h'] ? range(0, 23) : range(1, 12);
+                        $minutes = range(0, 59);
+                        ?>
+                        <?= /* @noEscape */ $partSelect($id, 'hour', (string) __('Hour'), array_combine($hours, array_map(static fn (int $h): string => sprintf('%02d', $h), $hours)), $date['hour'] ?? null, $required) ?>
+                        <span aria-hidden="true">:</span>
+                        <?= /* @noEscape */ $partSelect($id, 'minute', (string) __('Minute'), array_combine($minutes, array_map(static fn (int $mi): string => sprintf('%02d', $mi), $minutes)), $date['minute'] ?? null, $required) ?>
+                        <?php if (!$opt['is24h']) : ?>
+                            <?= /* @noEscape */ $partSelect($id, 'day_part', (string) __('AM/PM'), ['am' => (string) __('AM'), 'pm' => (string) __('PM')], $date['day_part'] ?? null, $required) ?>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if (($type === 'field' || $type === 'area') && $opt['maxCharacters'] > 0) : ?>
+                <p id="<?= $hintId ?>" class="custom-options-hint">
+                    <?= $escaper->escapeHtml(__('Maximum %1 characters', (int) $opt['maxCharacters'])) ?>
+                </p>
+            <?php elseif ($type === 'file') : ?>
+                <p id="<?= $hintId ?>" class="custom-options-hint">
+                    <?php if ($opt['extensions']) : ?>
+                        <?= $escaper->escapeHtml(__('Compatible file extensions to upload: %1', implode(', ', $opt['extensions']))) ?><br>
+                    <?php endif; ?>
+                    <?php if ($opt['maxWidth'] > 0) : ?>
+                        <?= $escaper->escapeHtml(__('Maximum image width: %1 px', $opt['maxWidth'])) ?><br>
+                    <?php endif; ?>
+                    <?php if ($opt['maxHeight'] > 0) : ?>
+                        <?= $escaper->escapeHtml(__('Maximum image height: %1 px', $opt['maxHeight'])) ?><br>
+                    <?php endif; ?>
+                    <?= $escaper->escapeHtml(__('Maximum file size: %1 MB', $opt['maxFileSizeMb'])) ?>
+                </p>
+            <?php endif; ?>
+        </<?= $isGroup ? 'fieldset' : 'div' ?>>
+    <?php endforeach; ?>
+</div>
+<?php if ($disclosure) : ?>
+    </div>
+</details>
+<?php endif; ?>

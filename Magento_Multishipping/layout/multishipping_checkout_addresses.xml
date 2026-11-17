@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Multishipping "Addresses" step (Set A).
+ *
+ * The base-layout reset stripped the vendor block declarations from every
+ * multishipping_checkout_* handle. This re-adds the Addresses block with an NFT
+ * Tailwind template that reuses the vendor block (item list, address options,
+ * post/remove URLs). Native POST forms — no RequireJS/Knockout, so the vendor
+ * js/components.phtml bootstrap is intentionally NOT re-added. Forced to
+ * 1column like every other NFT page (the base handle sets the legacy `checkout`
+ * page layout).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Multishipping\Block\Checkout\Addresses" name="checkout_addresses" template="Magento_Multishipping::checkout/addresses.phtml" cacheable="false">
+                <arguments>
+                    <argument name="price" xsi:type="object">Nebula\NftCore\ViewModel\Price</argument>
+                    <argument name="product_image" xsi:type="object">Nebula\NftCore\ViewModel\ProductImage</argument>
+                    <argument name="qty_view_model" xsi:type="object">Nebula\NftCore\ViewModel\Qty</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

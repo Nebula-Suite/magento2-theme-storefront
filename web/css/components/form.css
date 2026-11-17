@@ -1,0 +1,61 @@
+/* Stacked field: owns the label to control gap. */
+:where(.c-field) > * + * { margin-block-start: 0.25rem; }
+
+:where(.c-input) {
+    inline-size: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-fg);
+}
+/* Fylgja reserves the chevron gutter in base; restate it so a padding shorthand cannot remove it. */
+:where(select:not([multiple], [size]:not([size="1"]))) {
+    padding-inline-end: calc(var(--icon-size, 1.25em) + var(--icon-offset, 0.8rem) + 0.5ch);
+    text-overflow: ellipsis;
+}
+/* Bare fields too: most templates render an input without .c-input. The qty stepper sizes its own box. */
+:where(
+    input:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="number"], [type="tel"], [type="url"], [type="date"]):not(.qty-stepper > input),
+    select:not([multiple], [size]:not([size="1"]))
+) {
+    min-block-size: var(--control-height, auto);
+}
+:where(.c-input):focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+:where(.c-label) {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--color-fg);
+}
+
+.field-required {
+    color: var(--color-error);
+}
+/* Always visible inline error text, shown by x-show. */
+.field-error-text {
+    color: var(--color-error);
+}
+:where(.c-input):user-invalid {
+    border-color: var(--color-error);
+}
+:where(.c-input):user-invalid:focus {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 1px var(--color-error);
+}
+
+/*
+ * A control boundary needs 3:1 against the page (WCAG 1.4.11), which the decorative border token
+ * does not reach; muted holds text contrast in every skin.
+ */
+:where(input[type="checkbox"], input[type="radio"]) {
+    --form-stroke: var(--color-muted);
+}

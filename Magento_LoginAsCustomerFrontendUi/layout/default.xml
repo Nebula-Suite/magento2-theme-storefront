@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — "Login as Customer" impersonation notice bar (Tier 4 infra).
+ *
+ * The base-layout reset stripped LoginAsCustomerFrontendUi's Knockout notice.
+ * Re-add a server-rendered Tailwind bar into after.body.start (the same
+ * container the cookie banner uses). It renders only during an active admin
+ * impersonation session (ViewModel\LoginAsCustomer::isActive()), so it is
+ * cache-safe and self-suppresses for normal/anonymous visitors. No RequireJS/KO.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="after.body.start">
+            <block class="Magento\Framework\View\Element\Template" name="login-as-customer-notice"
+                   template="Magento_LoginAsCustomerFrontendUi::html/notices.phtml">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Nebula\NftCore\ViewModel\LoginAsCustomer</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

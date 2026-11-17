@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — grouped product (Tier 1 set #2).
+ *
+ * The reset stripped the associated-products table block from this type handle.
+ * Re-add it as the `product_type_options` child of the PDP `product.info`
+ * block; Magento_Catalog::product/view.phtml renders it inside the add-to-cart
+ * form (above the button) and omits the single qty input for grouped products.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="product.info">
+            <block class="Magento\GroupedProduct\Block\Product\View\Type\Grouped"
+                   name="product.info.grouped" as="product_type_options"
+                   template="Magento_GroupedProduct::product/view/type/grouped.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

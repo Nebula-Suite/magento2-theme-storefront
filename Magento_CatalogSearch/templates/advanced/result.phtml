@@ -1,0 +1,56 @@
+<?php
+/**
+ * Nebula NFT — advanced search results wrapper.
+ *
+ * A summary of the search criteria with a link back to the form, then the
+ * search_result_list child, which reuses the catalog product list template.
+ *
+ * @var \Magento\CatalogSearch\Block\Advanced\Result $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+// Render the list first: it applies the filters and toolbar to the collection
+// before the result count and criteria are read.
+$productList = $block->getProductListHtml();
+$resultCount = (int) $block->getResultCount();
+$searchCriterias = $block->getSearchCriterias();
+$criteria = [];
+foreach (array_merge($searchCriterias['left'] ?? [], $searchCriterias['right'] ?? []) as $item) {
+    $value = $item['value'];
+    // Core only turns a range into text when both from and to are sent, so a hand edited
+    // URL (price[currency] alone, or only one end) leaves the raw array here.
+    if (is_array($value)) {
+        $from = is_scalar($value['from'] ?? null) ? trim((string) $value['from']) : '';
+        $to = is_scalar($value['to'] ?? null) ? trim((string) $value['to']) : '';
+        $value = match (true) {
+            $from !== '' && $to !== '' => $from . ' - ' . $to,
+            $from !== '' => __('%1 and greater', $from),
+            $to !== '' => __('up to %1', $to),
+            default => '',
+        };
+    }
+    $value = (string) $value;
+    if ($value !== '') {
+        $criteria[] = ['name' => $item['name'], 'value' => $value];
+    }
+}
+?>
+<div class="container px-(--page-gutter) pbs-6">
+    <p class="text-muted">
+        <?php if ($resultCount) : ?>
+            <?= $escaper->escapeHtml(__('%1 item(s) were found using the following search criteria', $resultCount)) ?>
+        <?php else : ?>
+            <?= $escaper->escapeHtml(__('We can\'t find any items matching these search criteria.')) ?>
+        <?php endif; ?>
+        <a class="font-medium text-accent hover:underline" href="<?= $escaper->escapeUrl($block->getFormUrl()) ?>"><?= $escaper->escapeHtml(__('Modify your search.')) ?></a>
+    </p>
+    <?php if ($criteria) : ?>
+        <ul role="list" class="flex flex-wrap gap-2 mbs-4">
+            <?php foreach ($criteria as $item) : ?>
+                <li class="text-sm text-muted"><strong class="font-medium text-fg"><?= $escaper->escapeHtml(__($item['name'])) ?>:</strong> <?= $escaper->escapeHtml($item['value']) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>
+<?php if ($resultCount) : ?>
+    <?= /* @noEscape */ $productList ?>
+<?php endif; ?>

@@ -1,0 +1,17 @@
+/* Header count bubble: a fixed 1.25rem circle rather than Fylgja's uppercase pill. */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 1.25rem;
+    min-inline-size: 1.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    text-transform: none;
+    --badge-py: 0;
+    --badge-px: 0.25rem;
+    --badge-radius: calc(infinity * 1px);
+    --badge-bg: var(--color-primary);
+    --badge-color: var(--color-on-primary);
+}

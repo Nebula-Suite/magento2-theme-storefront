@@ -1,0 +1,19 @@
+{
+    "key": "classic",
+    "type": "header",
+    "label": "Classic — logo left, inline menu",
+    "template": "Magento_Theme::variants/header/classic.phtml",
+    "default": true,
+    "order": 10,
+    "bundle": "core",
+    "viewModels": ["navigation", "icons", "themeConfig"],
+    "classes": {
+        "header": "header-classic",
+        "band": "header-classic-band",
+        "start": "header-classic-start",
+        "brand": "header-classic-brand"
+    },
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/header/classic.png"
+}

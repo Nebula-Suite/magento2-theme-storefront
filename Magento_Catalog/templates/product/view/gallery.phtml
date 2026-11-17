@@ -1,0 +1,142 @@
+<?php
+/**
+ * Nebula NFT — product image gallery (S-19).
+ *
+ * A scroll-snap track of slides plus thumbnails, driven by the nftGallery Alpine
+ * component: swipe, prev/next, thumbnails and arrow keys. The slides and the
+ * thumbnails are server rendered so there is no flash or shift before Alpine
+ * hydrates; the bindings then take over.
+ *
+ * Data comes from the GalleryData view model (Option A JSON contract), so this
+ * template only emits JSON for the nftGallery component. Slides, thumbnails, the
+ * video iframe and the lightbox are partials in product/view/gallery/, so a
+ * layout template only arranges them. A layout whose manifest names a `template` (NftPro's
+ * showcase) renders that instead, with this block.
+ *
+ * @var \Magento\Catalog\Block\Product\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Nebula\NftCore\ViewModel\GalleryData $galleryData
+ */
+$galleryData = $block->getGalleryData();
+$product = $block->getProduct();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$galleryVariant = $themeConfig ? $themeConfig->galleryVariant($product) : '';
+$layout = $themeConfig ? $themeConfig->galleryLayout($product) : [];
+// The registry gives every manifest a default `template`, so only a file that exists replaces this one.
+$variantFile = $themeConfig ? $block->getTemplateFile($themeConfig->variantTemplate('gallery', $galleryVariant)) : false;
+if ($variantFile) {
+    echo /* @noEscape */ $block->fetchView($variantFile);
+    return;
+}
+$images = ($galleryData && $product) ? $galleryData->forProduct($product) : [];
+if ($images === []) {
+    ?>
+    <div class="gallery-empty">
+        <?= $escaper->escapeHtml(__('No image available')) ?>
+    </div>
+    <?php
+    return;
+}
+$productName = (string) $product->getName();
+// Per layout settings from the manifest: `stacked` lays every slide out at two-column width,
+// `mobile: slider` drops the thumb row below it for a counter, `index` keeps the thumbs as a sticky
+// scroll spy index beside the stack, `sizes` sets the slide sizes.
+$modifiers = ($galleryVariant !== '' ? ' gallery--' . $galleryVariant : '')
+    . (!empty($layout['stacked']) ? ' gallery--stacked' : '')
+    . (($layout['mobile'] ?? '') === 'slider' ? ' gallery--mobile-slider' : '')
+    . (!empty($layout['index']) ? ' gallery--indexed' : '');
+$sizes = is_string($layout['sizes'] ?? null) && $layout['sizes'] !== ''
+    ? $layout['sizes']
+    : '(min-width: 64rem) 40vw, 100vw';
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$count = count($images);
+$many = $count > 1;
+$frameId = 'nft-gallery-' . (int) $product->getId();
+?>
+<div x-data="nftGallery"
+     @nft-variant-images.window="setVariant"
+     @nft-variant-images-reset.window="resetVariant"
+     data-thumb-label="<?= $escaper->escapeHtmlAttr(__('View image %1')) ?>"
+     data-counter-label="<?= $escaper->escapeHtmlAttr(__('%1 of %2')) ?>"
+     data-slide-label="<?= $escaper->escapeHtmlAttr(__('Image %1 of %2')) ?>"
+     data-image-alt="<?= $escaper->escapeHtmlAttr(__('Product image %1')) ?>"
+     data-product-name="<?= $escaper->escapeHtmlAttr($productName) ?>"
+     data-zoom-label="<?= $escaper->escapeHtmlAttr(__('View full size image')) ?>"
+     data-play-label="<?= $escaper->escapeHtmlAttr(__('Play video')) ?>"
+     <?= !empty($layout['index']) ? 'data-scroll-spy' : '' ?>
+     role="region"
+     aria-roledescription="<?= $escaper->escapeHtmlAttr(__('carousel')) ?>"
+     aria-label="<?= $escaper->escapeHtmlAttr(__('Product images')) ?>"
+     <?php // `gallery--rail-start`: at PDP two-column width the thumb rail stands
+           // vertical on the media column's inline-start (authored in
+           // authored-content.css, gated to the .c-pdp 2-col breakpoint). ?>
+     class="gallery gallery--rail-start<?= $escaper->escapeHtmlAttr($modifiers) ?>">
+    <?php // CSP build: x-data is a bare name; the image set is read from this JSON island (first child of the x-data element). ?>
+    <script type="application/json"><?= /* @noEscape */ json_encode($images, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <?php // Structural sizing (square frame, absolute-fill media, thumb-rail + rings) is authored in
+          // web/css/source/authored-content.css (.gallery*), NOT `.phtml`-only Tailwind utilities — the served
+          // default skin doesn't scan .phtml, so `aspect-square` never compiled and the frame collapsed. ?>
+    <div id="<?= $escaper->escapeHtmlAttr($frameId) ?>" class="gallery-frame">
+        <?php // Rendered first so the poster <img> in the stage stacks over the (initially src-less) iframe until
+              // a video plays. ?>
+        <?= /* @noEscape */ $partial->render('Magento_Catalog::product/view/gallery/video.phtml') ?>
+        <?php // The stage: one slide per item in a scroll-snap track, so swipe is native scrolling. Hidden while a
+              // video plays, revealing the iframe underneath. A click zooms an image or plays a video. The first
+              // slide is the LCP element: eager, high priority, sized; the rest are lazy. sizes comes from the
+              // layout manifest. Stacked, the page scrolls the slides, so the track is no tab stop and a video
+              // plays in its own slide instead of hiding the track. ?>
+        <div x-ref="track" class="gallery-track" tabindex="0" :tabindex="stacked ? null : 0"
+             x-show="stacked || !(isVideo && playing)"
+             @scroll.debounce.100ms="syncFromScroll()"
+             @pointerdown="releaseScroll()"
+             @wheel.passive="releaseScroll()"
+             @keydown="onKeydown"
+             @click="onStageClick">
+            <?= /* @noEscape */ $partial->render('Magento_Catalog::product/view/gallery/slides.phtml', [
+                'images' => $images,
+                'product_name' => $productName,
+                'sizes' => $sizes,
+            ]) ?>
+        </div>
+        <?php // ProductVideo: play affordance over the poster, swaps to an iframe on click. ?>
+        <button type="button" x-show="isVideo && !playing" x-cloak @click="playVideo()"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Play video')) ?>"
+                class="gallery-play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <?php // Image items: the keyboard route to the lightbox (a click anywhere on the stage also opens it).
+              // Hidden for video items (the play button owns them). ?>
+        <button type="button" x-show="!isVideo" @click="openZoom()"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('View full size image')) ?>"
+                class="gallery-zoom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>
+            </svg>
+        </button>
+        <button type="button" x-show="displayed.length > 1"<?= $many ? '' : ' x-cloak' ?> @click="prev()"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Previous image')) ?>"
+                class="gallery-nav gallery-nav--prev">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <button type="button" x-show="displayed.length > 1"<?= $many ? '' : ' x-cloak' ?> @click="next()"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Next image')) ?>"
+                class="gallery-nav gallery-nav--next">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <?php // Only `mobile: slider` layouts show it, below the two-column width; the live region announces. ?>
+        <p class="gallery-counter" aria-hidden="true" x-show="displayed.length > 1"<?= $many ? '' : ' x-cloak' ?>
+           x-text="counter"><?= $escaper->escapeHtml(__('%1 of %2', 1, $count)) ?></p>
+        <?php // Overlay slot (Hyvä's name, e.g. product labels). It stays on the frame, outside any per-slide
+              // element, so it does not scroll away with a slide; last in the frame so it paints over the media. ?>
+        <?= $block->getChildHtml('gallery.additional') ?>
+    </div>
+
+    <?= /* @noEscape */ $partial->render('Magento_Catalog::product/view/gallery/thumbs.phtml', ['images' => $images]) ?>
+    <?= /* @noEscape */ $partial->render('Magento_Catalog::product/view/gallery/pager.phtml', ['images' => $images]) ?>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" x-text="announcement"></p>
+
+    <?= /* @noEscape */ $partial->render('Magento_Catalog::product/view/gallery/lightbox.phtml', [
+        'dialog_id' => $frameId . '-lightbox',
+    ]) ?>
+</div>

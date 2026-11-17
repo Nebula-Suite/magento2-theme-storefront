@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * NFT theme integration for Siteation StoreInfo USPs.
+ *
+ * The StoreInfo USPs module's own frontend layouts target stock Hyvä containers
+ * that don't exist in the NFT theme (and are stripped by the base-layout reset).
+ * This theme-level layout (reset-safe) re-adds a top bar above the NFT header (group
+ * Header Usps) and a USP strip into the NFT footer, consuming the module's ViewModel
+ * as a block argument (NFT uses no Hyvä ViewModelRegistry).
+ * Only active when Siteation_StoreInfoUsps is installed.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="header.container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.header.storeinfo.usps"
+                   before="nft.header"
+                   template="Siteation_StoreInfoUsps::header-usps.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    <argument name="announcement_bar" xsi:type="object">Nebula\NftCore\ViewModel\AnnouncementBar</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <referenceContainer name="footer-container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.footer.storeinfo.usps"
+                   before="nft.footer"
+                   template="Siteation_StoreInfoUsps::footer-usps.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    <argument name="footer_usps" xsi:type="object">Nebula\NftCore\ViewModel\FooterUsps</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

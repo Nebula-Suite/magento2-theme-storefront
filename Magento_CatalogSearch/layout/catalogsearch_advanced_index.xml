@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — advanced search form.
+ *
+ * The reset stripped core's form block. Re-add it with a themed template; core's
+ * page_calendar handle and html_calendar block are left out, the date ranges
+ * use native date inputs.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <head>
+        <title>Advanced Search</title>
+    </head>
+    <body>
+        <referenceContainer name="columns.top">
+            <block class="Magento\Theme\Block\Html\Title" name="page.main.title" template="Magento_Theme::html/title.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="content">
+            <block class="Magento\CatalogSearch\Block\Advanced\Form" name="catalogsearch_advanced_form" template="Magento_CatalogSearch::advanced/form.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

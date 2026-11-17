@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * Nebula NFT — "Track your order" link + tracking dialog host (set #9).
+ *
+ * The href is the real tracking popup URL, so with JS off the link opens the
+ * standalone popup page in a new tab. With JS, nft-orders' nftTracking intercepts
+ * it, fetches the popup body and shows it in the native <dialog> rendered here once. Shown
+ * only when the order actually has tracking numbers. Replaces the legacy
+ * popupWindow RequireJS widget.
+ *
+ * @var \Magento\Shipping\Block\Tracking\Link $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$parent = $block->getParentBlock();
+$order = $parent ? $parent->getOrder() : null;
+if (!$order || !$order->getTracksCollection()->getSize()) {
+    return;
+}
+$url = $block->getWindowUrl($order);
+?>
+<div x-data="nftTracking" class="contents">
+<a href="<?= $escaper->escapeUrl($url) ?>" target="_blank" rel="noopener" @click="load"
+   class="btn --tertiary --sm">
+    <?= $escaper->escapeHtml($block->getLabel() ?: __('Track your order')) ?>
+</a>
+
+<dialog x-show="open" x-htmldialog.closeby.any="close" class="w-full max-w-lg rounded-lg border border-border p-0 text-fg backdrop:bg-black/40">
+    <div class="flex items-center justify-between border-b border-border px-4 py-3">
+        <h2 class="text-sm font-semibold"><?= $escaper->escapeHtml(__('Tracking Information')) ?></h2>
+        <button type="button" @click="close" aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"
+                class="rounded p-1 text-muted hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">&times;</button>
+    </div>
+    <div x-ref="body"></div>
+</dialog>
+</div>

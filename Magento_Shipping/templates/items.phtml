@@ -1,0 +1,60 @@
+<?php
+/**
+ * Nebula NFT — Items Shipped + tracking, per shipment (Phase C).
+ *
+ * Server-rendered per-shipment table of shipped items, the tracking number(s)
+ * (custom tracks as text, carrier tracks as a link to the tracking popup in a
+ * new tab), and a Print Shipment action. No popupWindow widget.
+ *
+ * @var \Magento\Shipping\Block\Items $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$order = $block->getOrder();
+$shippingHelper = $this->helper(\Magento\Shipping\Helper\Data::class);
+?>
+<?php foreach ($order->getShipmentsCollection() as $shipment) : ?>
+    <?php // Not .flow: a nested .flow's own --flow would replace the gap shipment.phtml's .flow gives it. ?>
+    <section>
+        <div class="shipment-head">
+            <h3><?= $escaper->escapeHtml(__('Shipment #%1', $shipment->getIncrementId())) ?></h3>
+            <a href="<?= $escaper->escapeUrl($block->getPrintShipmentUrl($shipment)) ?>" target="_blank" rel="noopener" class="shipment-link"><?= $escaper->escapeHtml(__('Print Shipment')) ?></a>
+        </div>
+
+        <div tabindex="0" role="region" class="shipment-scroll" aria-label="<?= $escaper->escapeHtmlAttr(__('Items of shipment #%1', $shipment->getIncrementId())) ?>">
+            <table class="shipment-items">
+                <thead>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Item')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Qty Shipped')) ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($shipment->getAllItems() as $item) : ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($item->getName()) ?></td>
+                            <td><?= $escaper->escapeHtml($item->getSku()) ?></td>
+                            <td><?= $escaper->escapeHtml((string) (float) $item->getQty()) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <?php $tracks = $shipment->getTracksCollection(); ?>
+        <?php if ($tracks->count()) : ?>
+            <p class="shipment-tracking">
+                <span><?= $escaper->escapeHtml(__('Tracking Number(s):')) ?></span>
+                <?php $parts = []; ?>
+                <?php foreach ($tracks as $track) : ?>
+                    <?php if ($track->isCustom()) : ?>
+                        <?php $parts[] = $escaper->escapeHtml($track->getNumber()); ?>
+                    <?php else : ?>
+                        <?php $parts[] = '<a href="' . $escaper->escapeUrl($shippingHelper->getTrackingPopupUrlBySalesModel($track)) . '" target="_blank" rel="noopener" class="shipment-link">' . $escaper->escapeHtml($track->getNumber()) . '</a>'; ?>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <?= /* @noEscape */ implode(', ', $parts) ?>
+            </p>
+        <?php endif; ?>
+    </section>
+<?php endforeach; ?>

@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NFT footer store-info band — Siteation StoreInfo (address / contact / socials).
+ *
+ * Styled by css/components/footer-info.css.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+/** @var \Nebula\NftCore\ViewModel\FooterBands|null $footerBands */
+$footerBands = $block->getFooterBands();
+if ($themeConfig && $footerBands && $footerBands->owns($footerBands::INFO, $themeConfig->footerVariant())) {
+    return;
+}
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfo\ViewModel\StoreInfo|null $info */
+$info = $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfo::class);
+/** @var \Siteation\StoreInfo\ViewModel\StoreInfoSocials|null $socials */
+$socials = $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfoSocials::class);
+if (!$info || !$socials) {
+    return;
+}
+$socialList = $socials->getList();
+
+$hasAddress = $info->getStreetLine1() !== '' || $info->getCity() !== '';
+$hasContact = $info->getPhone() !== '' || $info->getEmail() !== '';
+if (!$hasAddress && !$hasContact && !$socialList) {
+    return;
+}
+?>
+<div class="footer-info">
+    <div class="container">
+        <div>
+            <?php if ($hasAddress || $hasContact) : ?>
+                <div>
+                    <h2>
+                        <?= $escaper->escapeHtml($info->getStoreName() ?: __('Contact')) ?>
+                    </h2>
+                    <?php if ($hasAddress) : ?>
+                        <address>
+                            <?php if ($line1 = $info->getStreetLine1()) :
+?><?= $escaper->escapeHtml($line1) ?><br><?php endif; ?>
+                            <?php if ($info->getPostcode() || $info->getCity()) : ?>
+                                <?= $escaper->escapeHtml(trim($info->getPostcode() . ' ' . $info->getCity())) ?><br>
+                            <?php endif; ?>
+                            <?php if ($country = $info->getCountry()) :
+?><?= $escaper->escapeHtml($country) ?><?php endif; ?>
+                        </address>
+                    <?php endif; ?>
+                    <?php if ($info->getPhone()) : ?>
+                        <p><a href="tel:<?= $escaper->escapeHtmlAttr($info->formatPhoneNumber($info->getPhone())) ?>"><?= $escaper->escapeHtml($info->getPhone()) ?></a></p>
+                    <?php endif; ?>
+                    <?php if ($info->getEmail()) : ?>
+                        <p><a href="mailto:<?= $escaper->escapeHtmlAttr($info->getEmail()) ?>"><?= $escaper->escapeHtml($info->getEmail()) ?></a></p>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($socialList) : ?>
+                <div>
+                    <h2><?= $escaper->escapeHtml(__('Follow us')) ?></h2>
+                    <ul role="list">
+                        <?php foreach ($socialList as $social) : ?>
+                            <li>
+                                <a href="<?= $escaper->escapeUrl($social['link']) ?>" target="_blank" rel="noopener">
+                                    <?= $escaper->escapeHtml($social['title']) ?>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>

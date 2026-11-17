@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Multishipping "Review Order" step (Set C).
+ *
+ * Re-add the reset-stripped Overview block. The NFT template renders items,
+ * per-address totals and the payment method directly (from the block's data), so
+ * the vendor renderer-list / totals / payment_info children are not re-added.
+ * Native POST -> overviewPost places N orders. Agreements are off on this store;
+ * active-agreement support is a follow-up.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Multishipping\Block\Checkout\Overview" name="checkout_overview" template="Magento_Multishipping::checkout/overview.phtml" cacheable="false">
+                <arguments>
+                    <argument name="checkout_data" xsi:type="object">Magento\Multishipping\Block\DataProviders\Overview</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

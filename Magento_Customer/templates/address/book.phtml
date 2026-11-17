@@ -1,0 +1,59 @@
+<?php
+/**
+ * Nebula NFT — address book (gap fill).
+ *
+ * @var \Magento\Customer\Block\Address\Book $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$defaultBilling = $block->getDefaultBilling();
+$defaultShipping = $block->getDefaultShipping();
+$additional = $block->getAdditionalAddresses();
+?>
+<div class="address-book">
+    <a href="<?= $escaper->escapeUrl($block->getAddAddressUrl()) ?>"
+       class="btn --primary --md">
+        <?= $escaper->escapeHtml(__('Add New Address')) ?>
+    </a>
+
+    <div data-cards>
+        <div>
+            <h2><?= $escaper->escapeHtml(__('Default Billing Address')) ?></h2>
+            <?php if ($defaultBilling) : ?>
+                <address><?= /* @noEscape */ $block->getAddressHtml($block->getAddressById($defaultBilling)) ?></address>
+                <a href="<?= $escaper->escapeUrl($block->getAddressEditUrl($defaultBilling)) ?>"><?= $escaper->escapeHtml(__('Edit')) ?></a>
+            <?php else : ?>
+                <p><?= $escaper->escapeHtml(__('You have no default billing address.')) ?></p>
+            <?php endif; ?>
+        </div>
+        <div>
+            <h2><?= $escaper->escapeHtml(__('Default Shipping Address')) ?></h2>
+            <?php if ($defaultShipping) : ?>
+                <address><?= /* @noEscape */ $block->getAddressHtml($block->getAddressById($defaultShipping)) ?></address>
+                <a href="<?= $escaper->escapeUrl($block->getAddressEditUrl($defaultShipping)) ?>"><?= $escaper->escapeHtml(__('Edit')) ?></a>
+            <?php else : ?>
+                <p><?= $escaper->escapeHtml(__('You have no default shipping address.')) ?></p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <?php if (is_array($additional) && count($additional)) : ?>
+        <div data-additional>
+            <h2><?= $escaper->escapeHtml(__('Additional Addresses')) ?></h2>
+            <div data-cards>
+                <?php foreach ($additional as $address) : ?>
+                    <div>
+                        <address><?= /* @noEscape */ $block->getAddressHtml($address) ?></address>
+                        <div>
+                            <a href="<?= $escaper->escapeUrl($block->getAddressEditUrl($address->getId())) ?>"><?= $escaper->escapeHtml(__('Edit')) ?></a>
+                            <form action="<?= $escaper->escapeUrl($block->getUrl('customer/address/delete')) ?>" method="post">
+                                <input type="hidden" name="form_key" value="">
+                                <input type="hidden" name="id" value="<?= (int) $address->getId() ?>">
+                                <button type="submit"><?= $escaper->escapeHtml(__('Delete')) ?></button>
+                            </form>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>

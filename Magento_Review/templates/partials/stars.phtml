@@ -1,0 +1,25 @@
+<?php
+
+/**
+ * Nebula NFT — read-only star rating (Fylgja-UI `rating` component).
+ *
+ * WS4d Phase 4 (Session A · Display): formalised onto the `.rating` component
+ * (web/css/source/components/rating.css). Single element, no JS, no images: the
+ * five ★ glyphs are painted by a token-driven hard-stop gradient clipped to the
+ * text, filled to `--rating-value`% (accent) over the track (border). Shared by
+ * the summary renderer, the PDP review list, and the account reviews list.
+ *
+ * Data: percent (0-100), label (optional, for title/aria).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$percent = max(0.0, min(100.0, (float) $block->getData('percent')));
+$label = (string) ($block->getData('label') ?? '');
+$value = rtrim(rtrim(number_format($percent, 2, '.', ''), '0'), '.');
+?>
+<span class="rating"
+      title="<?= $escaper->escapeHtmlAttr($label) ?>"
+      role="img" aria-label="<?= $escaper->escapeHtmlAttr($label) ?>"<?= /* @noEscape */ CustomProperties::attribute(['--rating-value' => $value . '%']) ?>>&#9733;&#9733;&#9733;&#9733;&#9733;</span>

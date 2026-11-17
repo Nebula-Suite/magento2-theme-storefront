@@ -1,0 +1,257 @@
+<?php
+/**
+ * Nebula NFT — one-row menu bar with flyout panels and the mobile panel, shared by the inline
+ * and left menu variants. Lives inside the header's nftNavigation Alpine scope.
+ *
+ * Styled via the `.nft-nav-*` Fylgja-UI component. A Nebula Menu Manager item can also carry a
+ * layout, an image and a badge (NebulaMenuMapper); those render with the `.nft-menu-*` classes
+ * of Nebula_NftPro's module.css, which only a shop with Menu Manager loads. NFT's own category
+ * tree has none of the three, so on it the bar renders exactly as before.
+ *
+ * A top-level item's layout picks its panel:
+ *  - '' (theme default): the flat dropdown, or the grouped panel (child as heading, its own
+ *    list beneath, wrapping into columns) when any child has children, because a flat list has
+ *    nowhere to put a third level.
+ *  - dropdown: always the flat list; a third level is indented under its parent.
+ *  - mega: always the grouped panel, spanning the whole bar.
+ *  - cards: one image card per child, spanning the whole bar. On mobile the children render as
+ *    a two column card grid in the accordion.
+ *
+ * The list and grouped panels and the mobile panel are popovers (nav.css anchors them). Mega
+ * and cards stay in the page, shown by `isOpen()`: a full width panel keeps the header visible
+ * and uncovered, so it stays out of the top layer.
+ *
+ * Data keys:
+ *  - navigation:   Nebula\NftCore\ViewModel\Navigation
+ *  - icons:        Nebula\NftCore\ViewModel\Icons
+ *  - menu_link:    Nebula\NftCore\ViewModel\MenuLink
+ *  - menu_entry:   Nebula\NftCore\ViewModel\MenuEntry
+ *  - theme_config: passed on to the mobile header controls
+ *  - mobile_slots: array{heading?: string, bottom?: string, footer?: string}
+ *  - caps:         true for left-aligned uppercase links (the left variant)
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$navigation = $block->getData('navigation');
+/** @var array{heading?: string, bottom?: string, footer?: string} $mobile_slots */
+$mobile_slots = (array) $block->getData('mobile_slots');
+$caps = (bool) $block->getData('caps');
+$linkClass = $caps ? 'nft-nav-link --caps' : 'nft-nav-link';
+$tree = $navigation ? $navigation->getMenuTree(2) : [];
+/** @var \Nebula\NftCore\ViewModel\MenuEntry $entry */
+$entry = $block->getData('menu_entry');
+/**
+ * Whether a node needs a third level drawn, i.e. any of its children has children.
+ *
+ * Asked once per top-level item and reused by both the desktop panel and the mobile
+ * accordion, so the two never disagree about how deep the item is. A menu that stops at
+ * two levels takes the same branch it always took and renders unchanged.
+ *
+ * @param array<string, mixed> $node
+ */
+$hasThirdLevel = static function (array $node): bool {
+    foreach ($node['children'] ?? [] as $child) {
+        if (!empty($child['children'])) {
+            return true;
+        }
+    }
+
+    return false;
+};
+/**
+ * The panel a top-level item opens: none, list, grouped, mega or cards.
+ *
+ * @param array<string, mixed> $node
+ * @return string
+ */
+$panelOf = static function (array $node) use ($hasThirdLevel): string {
+    if (empty($node['hasChildren'])) {
+        return 'none';
+    }
+
+    return match ((string) ($node['layout'] ?? '')) {
+        'dropdown' => 'list',
+        'mega' => 'mega',
+        'cards' => 'cards',
+        default => $hasThirdLevel($node) ? 'grouped' : 'list',
+    };
+};
+$menuLinkPartial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+/**
+ * The configured extra link as a list item, or '' when none is set.
+ *
+ * @param string $class the variant's link class
+ * @return string
+ */
+$menuLinkHtml = static function (string $class) use ($menuLinkPartial, $block): string {
+    return $menuLinkPartial->render('Magento_Theme::partials/menu-link.phtml', [
+        'menu_link' => $block->getData('menu_link'),
+        'class' => $class,
+    ]);
+};
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getData('icons');
+$moreHtml = $menuLinkPartial->render('Magento_Theme::partials/menu-more.phtml', [
+    'tree' => $tree,
+    'link_class' => $linkClass,
+    'icons' => $icons,
+]);
+?>
+<?php if ($tree !== []) : ?>
+<nav class="nft-nav-bar" x-data="nftNavOverflow"
+     aria-label="<?= $escaper->escapeHtmlAttr(__('Main navigation')) ?>">
+    <ul class="nft-nav-list<?= $caps ? ' --start' : '' ?>" data-nav-list>
+        <?php foreach ($tree as $item) : ?>
+            <?php
+            $id = (int) $item['id'];
+            $panel = $panelOf($item);
+            $wide = $panel === 'mega' || $panel === 'cards';
+            ?>
+            <li data-nav-item
+                <?php if ($item['hasChildren']) : ?>
+                    @mouseenter="open(<?= $id ?>)" @mouseleave="close()"
+                    @focusin="open(<?= $id ?>)" @focusout="focusOut()"
+                <?php endif; ?>>
+                <?= /* @noEscape */ $entry->open($item, $linkClass, true, $panel === 'list' || $panel === 'grouped' ? "nft-nav-panel-$id" : '') ?>
+                    <?= /* @noEscape */ $entry->label($item) ?>
+                    <?php if ($item['hasChildren']) : ?>
+                        <?= /* @noEscape */ $icons->render('chevron-down', 'nft-nav-chevron') ?>
+                    <?php endif; ?>
+                <?= /* @noEscape */ $entry->close($item, true) ?>
+                <?php if ($panel === 'cards') : ?>
+                    <div id="nft-nav-panel-<?= $id ?>" x-show="isOpen(<?= $id ?>)" x-cloak
+                         x-transition.opacity.duration.150ms
+                         class="card --popover nft-menu-panel">
+                        <div class="nft-menu-cards">
+                            <?php foreach ($item['children'] as $child) : ?>
+                                <?= /* @noEscape */ $entry->card($child) ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php elseif ($panel === 'grouped' || $panel === 'mega') : ?>
+                    <?php if ($wide) : ?>
+                    <div id="nft-nav-panel-<?= $id ?>" x-show="isOpen(<?= $id ?>)" x-cloak
+                         x-transition.opacity.duration.150ms
+                         class="card --popover nft-menu-panel">
+                    <?php else : ?>
+                    <div id="nft-nav-panel-<?= $id ?>" popover data-nav-panel @toggle="panelToggled"
+                         class="nft-nav-flyout">
+                    <?php endif; ?>
+                        <div class="<?= $wide ? 'nft-menu-mega' : 'nft-nav-dropdown-grid' ?>">
+                            <?php foreach ($item['children'] as $child) : ?>
+                                <div>
+                                    <?php if ($wide) : ?>
+                                        <?= /* @noEscape */ $entry->media($child, 'nft-menu-mega-media') ?>
+                                    <?php endif; ?>
+                                    <?= /* @noEscape */ $entry->open($child, $entry->entryClass($child, 'nft-nav-col-link')) ?>
+                                        <?= /* @noEscape */ $entry->label($child, !$wide) ?>
+                                    <?= /* @noEscape */ $entry->close($child) ?>
+                                    <?php if (!empty($child['children'])) : ?>
+                                        <ul class="nft-nav-col-list">
+                                            <?php foreach ($child['children'] as $grandchild) : ?>
+                                                <li>
+                                                    <?= /* @noEscape */ $entry->open($grandchild, $entry->entryClass($grandchild, 'nft-nav-col-sublink')) ?>
+                                                        <?= /* @noEscape */ $entry->label($grandchild, true) ?>
+                                                    <?= /* @noEscape */ $entry->close($grandchild) ?>
+                                                </li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php elseif ($panel === 'list') : ?>
+                    <div id="nft-nav-panel-<?= $id ?>" popover data-nav-panel @toggle="panelToggled"
+                         class="nft-nav-flyout --list">
+                        <?php foreach ($item['children'] as $child) : ?>
+                            <?= /* @noEscape */ $entry->open($child, $entry->entryClass($child, 'nft-nav-menu-link')) ?>
+                                <?= /* @noEscape */ $entry->label($child, true) ?>
+                            <?= /* @noEscape */ $entry->close($child) ?>
+                            <?php foreach (($child['children'] ?? []) as $grandchild) : ?>
+                                <?= /* @noEscape */ $entry->open($grandchild, $entry->entryClass($grandchild, 'nft-nav-menu-link nft-menu-sublink')) ?>
+                                    <?= /* @noEscape */ $entry->label($grandchild, true) ?>
+                                <?= /* @noEscape */ $entry->close($grandchild) ?>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+        <?= /* @noEscape */ $moreHtml ?>
+        <?= /* @noEscape */ $menuLinkHtml($linkClass) ?>
+    </ul>
+</nav>
+<?php endif; ?>
+
+<?php $bare = $tree === [] && !array_filter([$mobile_slots['heading'] ?? '', $mobile_slots['bottom'] ?? '', $mobile_slots['footer'] ?? '']); ?>
+<div id="nft-nav-mobile" popover data-nav-mobile @toggle="mobileToggled"
+     class="nft-nav-mobile<?= $bare ? ' --bare' : '' ?>">
+  <div class="nft-nav-mobile-scroll">
+    <?php if (!empty($mobile_slots['heading'])) : ?>
+        <div class="nft-nav-mobile-slot" x-show="slotsVisible()"><?= /* @noEscape */ $mobile_slots['heading'] ?></div>
+    <?php endif; ?>
+    <?php if ($tree !== []) : ?>
+    <ul role="list" class="nft-nav-mobile-list">
+        <?php foreach ($tree as $item) : ?>
+            <?php $id = (int) $item['id']; ?>
+            <li>
+                <?php if ($item['hasChildren']) : ?>
+                    <button type="button" @click="toggleExpand(<?= $id ?>)"
+                            :aria-expanded="isExpanded(<?= $id ?>) ? 'true' : 'false'"
+                            class="nft-nav-mobile-trigger">
+                        <span><?= /* @noEscape */ $entry->label($item) ?></span>
+                        <?= /* @noEscape */ $icons->render('chevron-down', 'nft-nav-chevron') ?>
+                    </button>
+                    <?php $deep = $hasThirdLevel($item); ?>
+                    <div x-show="isExpanded(<?= $id ?>)" x-cloak class="nft-nav-mobile-panel">
+                        <?php if ($entry->hasTarget($item)) : ?>
+                            <?= /* @noEscape */ $entry->open($item, 'nft-nav-mobile-link') ?>
+                                <?= $escaper->escapeHtml(__('All %1', $item['name'])) ?>
+                            <?= /* @noEscape */ $entry->close($item) ?>
+                        <?php endif; ?>
+                        <?php if ($panelOf($item) === 'cards') : ?>
+                            <div class="nft-menu-cards --mobile">
+                                <?php foreach ($item['children'] as $child) : ?>
+                                    <?= /* @noEscape */ $entry->card($child) ?>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php else : ?>
+                            <?php foreach ($item['children'] as $child) : ?>
+                                <?= /* @noEscape */ $entry->open($child, $entry->entryClass($child, $deep ? 'nft-nav-mobile-link' : 'nft-nav-mobile-link --muted')) ?>
+                                    <?= /* @noEscape */ $entry->label($child, true) ?>
+                                <?= /* @noEscape */ $entry->close($child) ?>
+                                <?php foreach (($child['children'] ?? []) as $grandchild) : ?>
+                                    <?= /* @noEscape */ $entry->open($grandchild, $entry->entryClass($grandchild, 'nft-nav-mobile-link --muted --deep')) ?>
+                                        <?= /* @noEscape */ $entry->label($grandchild, true) ?>
+                                    <?= /* @noEscape */ $entry->close($grandchild) ?>
+                                <?php endforeach; ?>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                <?php else : ?>
+                    <?= /* @noEscape */ $entry->open($item, 'nft-nav-mobile-trigger') ?>
+                        <span><?= /* @noEscape */ $entry->label($item) ?></span>
+                    <?= /* @noEscape */ $entry->close($item) ?>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+        <?= /* @noEscape */ $menuLinkHtml('nft-nav-mobile-trigger') ?>
+    </ul>
+    <?php endif; ?>
+    <?php if (!empty($mobile_slots['bottom'])) : ?>
+        <div class="nft-nav-mobile-slot" x-show="slotsVisible()"><?= /* @noEscape */ $mobile_slots['bottom'] ?></div>
+    <?php endif; ?>
+    <?php // Below md the header row drops these controls; the drawer carries them (#369, #1020). ?>
+    <div class="nft-nav-mobile-footer">
+        <?= /* @noEscape */ $menuLinkPartial->render('Magento_Theme::partials/header-secondary.phtml', [
+            'icons' => $icons,
+            'theme_config' => $block->getData('theme_config'),
+        ]) ?>
+    </div>
+  </div>
+    <?php if (!empty($mobile_slots['footer'])) : ?>
+        <div class="nft-nav-mobile-pinned"><?= /* @noEscape */ $mobile_slots['footer'] ?></div>
+    <?php endif; ?>
+</div>

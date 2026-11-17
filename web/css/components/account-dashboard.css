@@ -1,0 +1,79 @@
+/* Account dashboard blocks (Magento_Customer::account/dashboard/info.phtml and address.phtml). */
+.account-dashboard {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(var(--spacing) * 6);
+
+    @media (width >= 40rem) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.account-block {
+    padding: calc(var(--spacing) * 6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-fg);
+
+    & > :is(.account-head, h3) + *,
+    & > a:last-child {
+        margin-block-start: calc(var(--spacing) * 3);
+    }
+
+    & > h3 {
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    & address {
+        font-style: normal;
+        line-height: var(--leading-relaxed);
+    }
+
+    & > a:last-child {
+        display: inline-block;
+        font-weight: var(--font-weight-medium);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    & [data-muted] {
+        color: var(--color-muted);
+    }
+}
+
+.account-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    & > :where(h2, h3) {
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-fg);
+    }
+
+    & > h2 {
+        font-size: var(--text-lg);
+        line-height: var(--text-lg--line-height);
+    }
+
+    & > h3 {
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+    }
+
+    & > a {
+        font-weight: var(--font-weight-medium);
+        color: var(--color-muted);
+
+        &:hover {
+            color: var(--color-fg);
+            text-decoration: underline;
+        }
+    }
+}

@@ -1,0 +1,35 @@
+<?php
+/**
+ * Nebula NFT — product page brand spotlight (nebula_nft/catalog/brand_spotlight).
+ *
+ * @var \Nebula\NftCore\Block\Product\BrandSpotlight $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$brand = $block->getBrandLabel();
+$range = $block->getRangeLabel();
+$image = $block->getSpotlightImage();
+$category = $block->getCategory();
+$linkUrl = $block->getLinkUrl();
+?>
+<aside class="c-brand-spotlight" aria-label="<?= $escaper->escapeHtmlAttr(__('From %1', $brand)) ?>">
+    <?php if ($image) : ?>
+        <img src="<?= $escaper->escapeUrl($image['url']) ?>"
+             alt="<?= $escaper->escapeHtmlAttr($image['alt']) ?>"
+             <?php if ($image['width'] && $image['height']) :
+?>width="<?= (int) $image['width'] ?>" height="<?= (int) $image['height'] ?>"<?php endif; ?>
+             loading="lazy" decoding="async">
+    <?php endif; ?>
+    <div>
+        <p class="brand-spotlight-eyebrow"><?= $escaper->escapeHtml(__('In the spotlight')) ?></p>
+        <h2><?= $escaper->escapeHtml($brand) ?></h2>
+        <?php if ($range !== '') : ?>
+            <p class="brand-spotlight-range"><?= $escaper->escapeHtml(__('The %1 collection', $range)) ?></p>
+        <?php endif; ?>
+        <?php if ($category) : ?>
+            <p><?= $escaper->escapeHtml(__('A little more to discover in %1.', $category->getName())) ?></p>
+        <?php endif; ?>
+        <?php if ($linkUrl !== '') : ?>
+            <a href="<?= $escaper->escapeUrl($linkUrl) ?>"><?= $escaper->escapeHtml(__('Explore %1', $brand)) ?><span aria-hidden="true">↗</span></a>
+        <?php endif; ?>
+    </div>
+</aside>

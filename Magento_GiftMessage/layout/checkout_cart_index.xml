@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — cart gift options (Tier 1 set #8).
+ *
+ * The base-layout reset stripped the Knockout `checkout.cart.order.actions
+ * .gift_options` block. Re-add the order-level gift message as a child of the
+ * NFT cart block, using the legacy non-KO Inline block (which exposes the
+ * availability gate, the saved message and the default From/To) with an NFT
+ * Tailwind template. cart.phtml sets its entity (the quote) and renders it.
+ * The KO `jsLayout`, `giftOptionsConfig` global and per-item path are dropped.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="checkout.cart">
+            <block class="Magento\GiftMessage\Block\Message\Inline"
+                   name="nft.cart.gift_options" as="gift_options"
+                   template="Magento_GiftMessage::cart/gift_options.phtml"
+                   cacheable="false">
+                <block class="Magento\Framework\View\Element\FormKey" name="nft.cart.gift_options.formkey" as="formkey"/>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

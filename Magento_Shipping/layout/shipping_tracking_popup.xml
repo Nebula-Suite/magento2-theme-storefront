@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — standalone tracking popup page (Tier 1 set #9).
+ *
+ * layout="empty": the bare tracking view, used both as the no-JS fallback page
+ * (opened in a new tab from the order-view link) and as the body fetched into
+ * the in-page tracking <dialog>. cacheable=false (per-customer shipment data).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="empty"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Shipping\Block\Tracking\Popup" name="shipping.tracking.popup"
+                   template="Magento_Shipping::tracking/popup.phtml" cacheable="false">
+                <arguments>
+                    <argument name="delivery_date_title" xsi:type="object">Magento\Shipping\Block\DataProviders\Tracking\DeliveryDateTitle</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

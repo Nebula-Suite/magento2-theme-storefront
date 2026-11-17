@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * Nebula NFT — "Check Out with Multiple Addresses" cart entry link.
+ *
+ * Reuses the vendor Link block: its _toHtml() already suppresses the link when
+ * multishipping is unavailable (disabled, decimal qty, over the max-qty cap, or
+ * no shippable items). Shown to guests too — the multishipping login/register
+ * gate (Set D) sends a guest to sign in / register, then straight into the flow.
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Link $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<a href="<?= $escaper->escapeUrl($block->getCheckoutUrl()) ?>"
+   class="btn --tertiary --md w-full mbs-3">
+    <?= $escaper->escapeHtml(__('Check Out with Multiple Addresses')) ?>
+</a>

@@ -1,0 +1,36 @@
+/* Heading row of a linked product strip with an eyebrow or category link (Magento_Catalog::product/list/linked.phtml). */
+.linked-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+.linked-head p {
+    margin-block-end: 0.5rem;
+    font-family: var(--font-accent, inherit);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: var(--eyebrow-letter-spacing, 0.1em);
+    text-transform: uppercase;
+    color: var(--color-primary, currentColor);
+}
+.linked-head h2 {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--color-fg, currentColor);
+}
+.linked-head[data-section] h2 {
+    font-family: var(--font-heading, inherit);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.2;
+    font-weight: 700;
+}
+.linked-head > a {
+    display: inline-flex;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: var(--color-accent, currentColor);
+    text-underline-offset: 0.2em;
+}

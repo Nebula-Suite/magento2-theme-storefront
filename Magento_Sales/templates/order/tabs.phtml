@@ -1,0 +1,28 @@
+<?php
+/**
+ * Nebula NFT — the tabs between an order and its invoices, shipments and refunds (shared partial).
+ *
+ * Data:
+ *   tabs (list<array{label: string, url: string, current: bool}>) from OrderPages::tabs()
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$tabs = (array) $block->getData('tabs');
+if (!$tabs) {
+    return;
+}
+?>
+<nav aria-label="<?= $escaper->escapeHtmlAttr(__('Order documents')) ?>">
+    <ul class="flex flex-wrap gap-2 text-sm">
+        <?php foreach ($tabs as $tab) : ?>
+            <li>
+                <?php if ($tab['current']) : ?>
+                    <span aria-current="page" class="btn --secondary --sm"><?= $escaper->escapeHtml($tab['label']) ?></span>
+                <?php else : ?>
+                    <a href="<?= $escaper->escapeUrl($tab['url']) ?>" class="btn --tertiary --sm"><?= $escaper->escapeHtml($tab['label']) ?></a>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</nav>

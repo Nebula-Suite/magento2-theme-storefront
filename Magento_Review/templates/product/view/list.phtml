@@ -1,0 +1,54 @@
+<?php
+/**
+ * Nebula NFT — PDP customer reviews list (Tier 1 set #5).
+ *
+ * Server-rendered list from the ListView collection (no AJAX / no
+ * process-reviews widget). Each review: title, per-dimension rating stars,
+ * body, author, date. Optional pager via the toolbar child.
+ *
+ * @var \Magento\Review\Block\Product\View\ListView $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$items = $block->getReviewsCollection()->getItems();
+$format = $block->getDateFormat() ?: \IntlDateFormatter::SHORT;
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<div id="reviews" class="review-list">
+    <h2 class="review-list-title"><?= $escaper->escapeHtml(__('Customer Reviews')) ?></h2>
+    <?php if (count($items)) : ?>
+        <?php if ($block->getChildHtml('toolbar')) : ?>
+            <div class="review-list-toolbar"><?= $block->getChildHtml('toolbar') ?></div>
+        <?php endif; ?>
+        <ol role="list" class="flow flow-6 review-list-items">
+            <?php foreach ($items as $review) : ?>
+                <li class="review-list-item">
+                    <div class="review-list-name"><?= $escaper->escapeHtml($review->getTitle()) ?></div>
+                    <?php if (count($review->getRatingVotes())) : ?>
+                        <div class="flow flow-0.5 review-list-votes">
+                            <?php foreach ($review->getRatingVotes() as $vote) : ?>
+                                <div class="review-list-vote">
+                                    <span class="review-list-vote-label"><?= $escaper->escapeHtml($vote->getRatingCode()) ?></span>
+                                    <?= /* @noEscape */ $partial->render('Magento_Review::partials/stars.phtml', [
+                                        'percent' => (float) $vote->getPercent(),
+                                        'label'   => __('%1% of 100', (int) $vote->getPercent()),
+                                    ]) ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                    <div class="review-list-detail"><?= /* @noEscape */ nl2br($escaper->escapeHtml($review->getDetail())) ?></div>
+                    <p class="review-list-meta">
+                        <?= $escaper->escapeHtml(__('Review by %1', $review->getNickname())) ?>
+                        &middot;
+                        <?= $escaper->escapeHtml($block->formatDate($review->getCreatedAt(), $format)) ?>
+                    </p>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+        <?php if ($block->getChildHtml('toolbar')) : ?>
+            <div class="review-list-toolbar"><?= $block->getChildHtml('toolbar') ?></div>
+        <?php endif; ?>
+    <?php else : ?>
+        <p class="review-list-empty"><?= $escaper->escapeHtml(__('No reviews yet.')) ?></p>
+    <?php endif; ?>
+</div>

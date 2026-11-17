@@ -1,0 +1,62 @@
+/* The row of header controls. */
+.c-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+@media (width >= 30rem) {
+    .c-header-actions {
+        gap: 0.75rem;
+    }
+}
+
+/* The search disclosure; `--sheet` anchors its card to the icon from sm. */
+@media (width >= 30rem) {
+    .c-search-toggle.--sheet {
+        position: relative;
+    }
+}
+
+/* header-secondary.phtml from md up; below it the controls sit in the nav drawer. */
+.c-header-secondary {
+    display: none;
+}
+@media (width >= 48rem) {
+    .c-header-secondary {
+        display: contents;
+    }
+}
+
+/*
+ * An icon control in the header row: search, account, wishlist and cart. The markup carries the
+ * accessible name. --disclosure is a <summary>, so it also drops the disclosure marker.
+ */
+.header-action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border-radius: var(--radius-md, 0.375rem);
+    color: var(--color-fg);
+}
+.header-action:hover {
+    background: color-mix(in oklab, var(--color-muted) 10%, transparent);
+}
+.header-action.--disclosure {
+    display: flex;
+    cursor: pointer;
+    list-style: none;
+}
+@media (width >= 30rem) {
+    .header-action {
+        padding: 0.5rem;
+    }
+}
+
+.header-action > .badge {
+    position: absolute;
+    inset-inline-end: -0.125rem;
+    inset-block-start: -0.125rem;
+}

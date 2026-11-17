@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — order cancellation on the order view (Tier 1 set #9).
+ *
+ * Adds the Cancel button + native <dialog> confirm into the NFT order-view
+ * action bar (the order.actions.extra child slot). The Config view model gates
+ * the button (canCancel) and feeds the reason list. The vendor KO modal +
+ * GraphQL submit are not re-added; confirm posts to the NFT cancel controller.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="sales.order.view">
+            <block class="Magento\Framework\View\Element\Template" name="nft.order.cancel" as="order.action.cancel"
+                   template="Magento_OrderCancellationUi::order/cancel.phtml" cacheable="false">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Magento\OrderCancellationUi\ViewModel\Config</argument>
+                </arguments>
+                <block class="Magento\Framework\View\Element\FormKey" name="nft.order.cancel.formkey" as="formkey"/>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

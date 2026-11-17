@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — My Wish List page (Tier 1 set #7).
+ * Re-adds the wishlist block (per-customer, cacheable="false") in the NFT account
+ * shell (customer_account: 2columns-left, nav sidebar, page title), as core does.
+ * ProductImage view model bound for the item thumbnails.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Wishlist\Block\Customer\Wishlist" name="customer.wishlist"
+                   template="Magento_Wishlist::view.phtml" cacheable="false">
+                <arguments>
+                    <argument name="product_image" xsi:type="object">Nebula\NftCore\ViewModel\ProductImage</argument>
+                </arguments>
+                <!-- Required: Wishlist::_prepareLayout() calls getChildBlock('wishlist_item_pager')
+                     ->setUseContainer(); without this child the page fatals. -->
+                <block class="Magento\Theme\Block\Html\Pager" name="wishlist_item_pager" as="wishlist_item_pager"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

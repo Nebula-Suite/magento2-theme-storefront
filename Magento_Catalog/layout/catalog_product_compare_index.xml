@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Compare Products page (Product Compare set).
+ * The base-layout reset strips the core compare block, so re-add it here with
+ * the NFT template. Reuses the core ListCompare block (cacheable="false", it is
+ * per-visitor); the ProductImage view model supplies plain <img> URLs.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Catalog\Block\Product\Compare\ListCompare" name="catalog.compare.list"
+                   template="Magento_Catalog::product/compare/list.phtml" cacheable="false">
+                <arguments>
+                    <argument name="product_image" xsi:type="object">Nebula\NftCore\ViewModel\ProductImage</argument>
+                    <argument name="product_strip" xsi:type="object">Nebula\NftCore\ViewModel\ProductStrip</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,10 @@
+{
+    "key": "slider",
+    "type": "gallery",
+    "label": "Slider — full width image, prev/next and dots, no thumbnails",
+    "default": false,
+    "order": 30,
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/gallery/slider.png"
+}

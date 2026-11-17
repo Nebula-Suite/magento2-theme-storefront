@@ -1,0 +1,219 @@
+<?php
+/**
+ * Nebula NFT — address add/edit (gap fill).
+ *
+ * Native POST to customer/address/formPost (getSaveUrl). Region is a text input
+ * (no-JS fallback); the country select comes from the block. Form key synced by
+ * form-key.ts.
+ *
+ * @var \Magento\Customer\Block\Address\Edit $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$address = $block->getAddress();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$field = static fn(array $data): string => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+$regionProvider = $block->getRegionProvider();
+$regionJson = $regionProvider ? $regionProvider->getRegionJson() : '{}';
+$currentRegionId = (string) ($block->getRegionId() ?: '');
+$currentCountry = (string) $block->getCountryId();
+$countryOptions = $block->getCountryCollection()->toOptionArray(false);
+
+/** @var \Magento\Customer\ViewModel\Address|null $addressConfig */
+$addressConfig = $block->getData('address_config');
+$optionalZip = $addressConfig ? (array) $addressConfig->dataGetCountriesWithOptionalZip(false) : [];
+$streetLines = $addressConfig ? max(1, min(4, (int) $addressConfig->addressGetStreetLines())) : 2;
+
+// One island for the whole form: the region provider's JSON already carries
+// `config.regions_required` (general/region/state_required), so the optional-postcode
+// list and the street-line count join it there rather than opening a second channel.
+$island = json_decode($regionJson, true);
+$island = is_array($island) ? $island : [];
+$island['config'] = (array) ($island['config'] ?? []);
+$island['config']['optional_postcodes'] = array_values($optionalZip);
+$island['config']['street_lines'] = $streetLines;
+
+// Server-rendered requiredness for the CURRENT country, so the no-JS form starts
+// right; the Alpine bindings take over when the country changes.
+$stateRequired = array_map('strval', (array) ($island['config']['regions_required'] ?? []));
+$regionRequired = in_array($currentCountry, $stateRequired, true);
+$postcodeRequired = !in_array($currentCountry, $optionalZip, true);
+
+// customer/address/*_show (hidden, optional, required) reaches the form through core's address
+// widgets, as core's own address/edit.phtml reads it; VAT through the address view model.
+$layout = $block->getLayout();
+/** @var \Magento\Customer\Block\Widget\Name $nameWidget */
+$nameWidget = $layout->createBlock(\Magento\Customer\Block\Widget\Name::class);
+$nameWidget->setData('object', $address);
+/** @var \Magento\Customer\Block\Widget\Company $companyWidget */
+$companyWidget = $layout->createBlock(\Magento\Customer\Block\Widget\Company::class);
+/** @var \Magento\Customer\Block\Widget\Telephone $telephoneWidget */
+$telephoneWidget = $layout->createBlock(\Magento\Customer\Block\Widget\Telephone::class);
+/** @var \Magento\Customer\Block\Widget\Fax $faxWidget */
+$faxWidget = $layout->createBlock(\Magento\Customer\Block\Widget\Fax::class);
+$vatVisible = $addressConfig && $addressConfig->addressIsVatAttributeVisible();
+$vatRequired = $vatVisible
+    && str_contains((string) $addressConfig->addressGetAttributeValidationClass('vat_id'), 'required-entry');
+
+// Name parts in core's order: [shown, required, options]. Options (customer/address/prefix_options,
+// suffix_options) turn the part into a select, as core's name widget does.
+$nameParts = [
+    'prefix' => [$nameWidget->showPrefix(), $nameWidget->isPrefixRequired(), $nameWidget->getPrefixOptions()],
+    'firstname' => [true, true, false],
+    'middlename' => [$nameWidget->showMiddlename(), $nameWidget->isMiddlenameRequired(), false],
+    'lastname' => [true, true, false],
+    'suffix' => [$nameWidget->showSuffix(), $nameWidget->isSuffixRequired(), $nameWidget->getSuffixOptions()],
+];
+?>
+<?php // The base-layout reset strips core's page.main.title and customer_account re-adds it.
+      // Hosts that don't (Multishipping new/edit address) would be headless without this. ?>
+<?php if (!$layout->getBlock('page.main.title')) : ?>
+    <h1 class="mb-6 c-title"><?= $escaper->escapeHtml($block->getTitle()) ?></h1>
+<?php endif; ?>
+<form action="<?= $escaper->escapeUrl($block->getSaveUrl()) ?>" method="post" class="address-form flow flow-4"
+      x-data="nftAddress" data-region-id="<?= $escaper->escapeHtmlAttr($currentRegionId) ?>">
+    <div data-row>
+        <?php foreach ($nameParts as $code => [$show, $required, $options]) : ?>
+            <?php if (!$show) {
+                continue;
+            }
+            $value = $address ? (string) $address->{'get' . ucfirst($code)}() : '';
+            $label = $nameWidget->getStoreLabel($code); ?>
+            <?php if ($options) : ?>
+                <div class="c-field">
+                    <label for="<?= $escaper->escapeHtmlAttr($code) ?>" class="c-label"><?= $escaper->escapeHtml($label) ?></label>
+                    <select name="<?= $escaper->escapeHtmlAttr($code) ?>" id="<?= $escaper->escapeHtmlAttr($code) ?>" <?= $required ? 'required' : '' ?> class="c-input">
+                        <?php foreach ($options as $option) : ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($option) ?>"<?= (string) $option === $value ? ' selected' : '' ?>><?= $escaper->escapeHtml(__($option)) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php else : ?>
+                <?= /* @noEscape */ $field(['name' => $code, 'label' => $label, 'required' => $required, 'value' => $value]) ?>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </div>
+    <?php if ($companyWidget->isEnabled()) : ?>
+        <?= /* @noEscape */ $field(['name' => 'company', 'label' => $companyWidget->getStoreLabel('company'), 'required' => $companyWidget->isRequired(), 'value' => $address ? $address->getCompany() : '', 'autocomplete' => 'organization']) ?>
+    <?php endif; ?>
+    <?php if ($telephoneWidget->isEnabled()) : ?>
+        <?= /* @noEscape */ $field(['name' => 'telephone', 'label' => $telephoneWidget->getStoreLabel('telephone'), 'required' => $telephoneWidget->isRequired(), 'value' => $address ? $address->getTelephone() : '', 'input_type' => 'tel', 'autocomplete' => 'tel']) ?>
+    <?php endif; ?>
+    <?php if ($faxWidget->isEnabled()) : ?>
+        <?= /* @noEscape */ $field(['name' => 'fax', 'label' => $faxWidget->getStoreLabel('fax'), 'required' => $faxWidget->isRequired(), 'value' => $address ? $address->getFax() : '', 'input_type' => 'tel']) ?>
+    <?php endif; ?>
+    <div class="c-field" data-street>
+        <label for="street_1" class="c-label"><?= $escaper->escapeHtml(__('Street Address')) ?></label>
+        <?php // customer/address/street_lines many inputs, not always two. Only the first is
+              // required (that is the street attribute's own contract; the rest are extra lines). ?>
+        <?php for ($line = 1; $line <= $streetLines; $line++) : ?>
+            <input type="text" name="street[<?= (int) ($line - 1) ?>]" id="street_<?= (int) $line ?>"
+                   <?= $line === 1 ? 'required' : '' ?>
+                   <?php if ($line > 1) :
+?>aria-label="<?= $escaper->escapeHtmlAttr(__('Street Address: Line %1', $line)) ?>"<?php endif; ?>
+                   value="<?= $escaper->escapeHtmlAttr($block->getStreetLine($line)) ?>"
+                   class="c-input">
+        <?php endfor; ?>
+    </div>
+    <?php if ($vatVisible) : ?>
+        <?= /* @noEscape */ $field(['name' => 'vat_id', 'label' => $block->getAttributeData()->getFrontendLabel('vat_id'), 'required' => $vatRequired, 'value' => $address ? $address->getVatId() : '']) ?>
+    <?php endif; ?>
+    <div data-row>
+        <?= /* @noEscape */ $field(['name' => 'city', 'label' => __('City'), 'required' => true, 'value' => $address ? $address->getCity() : '']) ?>
+        <?php // Two labelled blocks, each x-shown (the checkout pattern): the label always
+              // targets the VISIBLE control. One label with for="region" pointed at the text
+              // input while the active control was the region_id select. The select block is
+              // x-cloak so the text input stays the no-JS fallback. ?>
+        <div>
+            <div class="c-field" x-show="hasRegions" x-cloak>
+                <div data-hint>
+                    <label for="region_id" class="c-label"><?= $escaper->escapeHtml(__('State / Province')) ?></label>
+                    <span class="tooltip --end">
+                        <button type="button"
+                                aria-describedby="region-tip"
+                                aria-label="<?= $escaper->escapeHtmlAttr(__('About State / Province')) ?>">
+                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                            </svg>
+                        </button>
+                        <span role="tooltip" id="region-tip">
+                            <?= $escaper->escapeHtml(__('Please select a region, state or province.')) ?>
+                        </span>
+                    </span>
+                </div>
+                <select name="region_id" id="region_id" x-model="regionId" :disabled="!hasRegions" :required="regionRequired" class="c-input">
+                    <option value=""><?= $escaper->escapeHtml(__('Select a region')) ?></option>
+                    <template x-for="r in currentRegions" :key="r.id">
+                        <option :value="r.id" x-text="r.name"></option>
+                    </template>
+                </select>
+            </div>
+            <div class="c-field" x-show="!hasRegions">
+                <label for="region" class="c-label"><?= $escaper->escapeHtml(__('State / Province')) ?></label>
+                <input type="text" name="region" id="region" :disabled="hasRegions" :required="regionRequired"
+                       <?= $regionRequired ? 'required' : '' ?>
+                       value="<?= $escaper->escapeHtmlAttr($block->getRegion()) ?>" class="c-input">
+            </div>
+        </div>
+    </div>
+    <div data-row>
+        <?php // Required only where Magento says so: the optional-postcode country list
+              // (general/country/optional_zip_countries) is the authority, server-side for the
+              // rendered country and via :required once the country changes. ?>
+        <?= /* @noEscape */ $field([
+            'name' => 'postcode',
+            'id' => 'zip',
+            'label' => __('Zip / Postal Code'),
+            'required' => $postcodeRequired,
+            'value' => $address ? $address->getPostcode() : '',
+            'attributes' => [':required' => 'postcodeRequired'],
+        ]) ?>
+        <div class="c-field">
+            <label for="country" class="c-label"><?= $escaper->escapeHtml(__('Country')) ?></label>
+            <select name="country_id" id="country" required class="c-input">
+                <?php foreach ($countryOptions as $option) : ?>
+                    <?php if (($option['value'] ?? '') === '') {
+continue; } ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($option['value']) ?>"
+                        <?= (string) $option['value'] === $currentCountry ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($option['label']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    </div>
+
+    <?php // Not .flow: a nested .flow's own --flow would replace the gap the parent form gives this div. ?>
+    <div data-defaults>
+        <label>
+            <input type="checkbox" name="default_billing" value="1">
+            <?= $escaper->escapeHtml(__('Use as my default billing address')) ?>
+        </label>
+        <label>
+            <input type="checkbox" name="default_shipping" value="1">
+            <?= $escaper->escapeHtml(__('Use as my default shipping address')) ?>
+        </label>
+    </div>
+
+    <div data-actions>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Save Address'), 'variant' => 'primary', 'size' => 'lg']) ?>
+        <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back')) ?>
+        </a>
+    </div>
+
+    <?php // The Alpine JSON island (region data plus the form config bag — read by nftAddress
+          // via readConfig → :scope > script, position-independent) and the hidden inputs are
+          // kept LAST so the first VISIBLE child is .flow's :first-child (no spurious top margin). ?>
+    <script type="application/json"><?= /* @noEscape */ json_encode($island, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <input type="hidden" name="form_key" value="">
+    <?php // success_url/error_url let a host flow (e.g. Multishipping "add new address")
+          // steer the post-save redirect back into its wizard. Empty in the plain
+          // account flow → customer/address/formPost falls back to its own default. ?>
+    <input type="hidden" name="success_url" value="<?= $escaper->escapeUrl($block->getSuccessUrl()) ?>">
+    <input type="hidden" name="error_url" value="<?= $escaper->escapeUrl($block->getErrorUrl()) ?>">
+    <?php if ($address && $address->getId()) : ?>
+        <input type="hidden" name="address_id" value="<?= (int) $address->getId() ?>">
+    <?php endif; ?>
+</form>
+<?php // Customer JS (country-dependent region field) only on the address form. ?>
+<?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/customer.ts') ?>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — address add/edit form (gap fill). Uses the customer_account shell.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Address\Edit" name="customer_address_edit" template="Magento_Customer::address/edit.phtml" cacheable="false">
+                <arguments>
+                    <argument name="region_provider" xsi:type="object">Magento\Customer\ViewModel\Address\RegionProvider</argument>
+                    <!-- The configured form rules (street line count, optional-postcode countries),
+                         so the template renders what Magento is set to rather than assuming. -->
+                    <argument name="address_config" xsi:type="object">Magento\Customer\ViewModel\Address</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

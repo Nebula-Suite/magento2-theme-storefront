@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * Nebula NFT — "Remember Me" checkbox (verification-backlog, Persistent).
+ *
+ * Plain native checkbox that rides the existing native login/register POST. The
+ * block self-suppresses (_toHtml) unless persistent + remember-me are enabled,
+ * so this only renders when the feature is on. The legacy "What's this?" tooltip
+ * widget is dropped (a plain helper line / title is enough).
+ *
+ * @var \Magento\Persistent\Block\Form\Remember $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div class="flex items-center gap-2">
+    <input type="checkbox" id="remember-me" name="persistent_remember_me" value="1"
+           <?= $block->isRememberMeChecked() ? 'checked' : '' ?>
+           class="h-4 w-4 rounded focus:ring-accent focus:ring-offset-0">
+    <label for="remember-me" class="text-sm text-fg"><?= $escaper->escapeHtml(__('Remember Me')) ?></label>
+</div>

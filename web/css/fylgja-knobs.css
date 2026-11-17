@@ -1,0 +1,20 @@
+/*
+ * Fylgja's shared knobs, bound once to the token contract so every Fylgja component
+ * follows the skin and dark mode without per-component overrides.
+ */
+:root {
+    --root-bg: var(--color-bg);
+    --root-fg: var(--color-fg);
+    --brand: var(--color-primary);
+    --on-brand: var(--color-on-primary);
+    --surface-color: var(--color-surface);
+    --form-color: var(--color-fg);
+    --form-bg: transparent;
+    --form-active-color: var(--color-accent);
+    --form-error-color: var(--color-error);
+    --line-height: 1.5;
+    /* 0px, not 0: `.container` computes `100% - var(--container-gap) * 2`, which a unitless 0 invalidates. */
+    --container-gap: 0px;
+    /* Fylgja defaults `.container` to 1280px; tie it to the skin's page width so every band shares one edge. */
+    --container-size: var(--container-page);
+}

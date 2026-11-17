@@ -1,0 +1,44 @@
+<?php
+/**
+ * Nebula NFT — newsletter band above the footer (opt-in, nebula_nft/newsletter_band).
+ *
+ * Eyebrow, heading and blurb beside the shared subscribe form, with an optional consent note.
+ * Renders nothing while the band is off.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Nebula\NftCore\ViewModel\NewsletterBand $band
+ */
+$band = $block->getData('newsletter_band');
+if (!$band || !$band->isEnabled()) {
+    return;
+}
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$eyebrow = $band->eyebrow();
+$heading = $band->heading() ?: (string) __('Join our newsletter');
+$text = $band->text() ?: (string) __('Be the first to hear about new arrivals, offers and stories.');
+$consent = $band->consent();
+?>
+<section class="newsletter-band" aria-labelledby="newsletter-band-heading">
+    <div class="container px-(--page-gutter)">
+        <div>
+            <?php if ($eyebrow !== '') : ?>
+                <p><?= $escaper->escapeHtml($eyebrow) ?></p>
+            <?php endif; ?>
+            <h2 id="newsletter-band-heading"><?= $escaper->escapeHtml($heading) ?></h2>
+            <p><?= $escaper->escapeHtml($text) ?></p>
+        </div>
+        <div class="newsletter-band-form">
+            <?= /* @noEscape */ $partial->render('Magento_Newsletter::partials/subscribe.phtml', [
+                'input_id' => 'newsletter-band-email',
+                'show_heading' => false,
+                'form_class' => 'w-full',
+                'button_text' => $band->buttonText(),
+                'placeholder' => $band->placeholder(),
+            ]) ?>
+            <?php if ($consent !== '') : ?>
+                <p><?= $escaper->escapeHtml($consent, ['a', 'strong', 'em']) ?></p>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>

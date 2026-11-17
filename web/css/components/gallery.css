@@ -1,0 +1,283 @@
+@layer components {
+
+    /* ---- Product media gallery (.gallery) ------------------------------------ *
+     * Not `.cms-content` scoped. PDP gallery (Magento_Catalog/templates/product/view/
+     * gallery.phtml, `nftGallery`): an aspect-locked scroll-snap stage, a thumbnail rail
+     * that drives it, and in-place external video playback. */
+    .gallery { display: flex; flex-direction: column; gap: 1rem; }
+
+    /* Aspect-locked media frame (was `relative aspect-square overflow-hidden
+     * rounded-lg bg-muted/10`). `aspect-ratio` reserves the square box before/without
+     * JS, so the server-rendered poster is visible with no layout shift. */
+    .gallery-frame,
+    .gallery-empty {
+        aspect-ratio: 1;
+        border-radius: var(--radius-surface);
+        background: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    }
+    .gallery-frame { position: relative; overflow: hidden; }
+    /* The video iframe and the stage track fill the frame; the track stacks above the iframe. */
+    .gallery-frame > :is(iframe, .gallery-track) {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+    /* Swipe is native scrolling. The overlays below stay small so a touch that starts
+     * almost anywhere on the image lands on the track. */
+    .gallery-track {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        cursor: zoom-in;
+    }
+    .gallery-track::-webkit-scrollbar { display: none; }
+    .gallery-track:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+    @media (prefers-reduced-motion: no-preference) {
+        .gallery-track { scroll-behavior: smooth; }
+    }
+    .gallery-slide {
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+    .gallery-media {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        object-position: var(--focus, 50% 50%);
+    }
+
+    /* Packshots on a white ground: show the whole product and let the white take the tinted
+     * media box. Multiply would turn a white ground near black on a dark page, so dark only fits. */
+    :root[data-nft-flag-product-media="packshot"] :is(.nft-card-media > img, .gallery-media) { object-fit: contain; }
+    :root[data-nft-flag-product-media="packshot"]:not(.dark) :is(.nft-card-media > img, .gallery-media) { mix-blend-mode: multiply; }
+
+    /* Listing to PDP view transition (#496 step 7b): the followed card image morphs
+     * into the first slide, the one a PDP opens on. A name must be unique, so the
+     * other slides stay unnamed. ts/components/product-transition.ts names the card
+     * at pageswap and unnames this image there, so a PDP is never the outgoing side.
+     * Every other same-origin navigation also becomes a view transition once opted
+     * in, so the root swaps instantly and only the product image animates. */
+    @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        .gallery-slide:first-child .gallery-media { view-transition-name: nft-product-image; }
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation: none; }
+        ::view-transition-old(nft-product-image),
+        ::view-transition-new(nft-product-image) {
+            block-size: 100%;
+            object-fit: cover;
+        }
+        /* Arriving at a PDP from a page with no named card (cart, home,
+         * account) leaves the image unpaired: show it at once. */
+        ::view-transition-new(nft-product-image):only-child { animation: none; }
+    }
+
+    /* Keyboard route to the lightbox; the zoom-in glyph in the inline-end/block-end corner. */
+    .gallery-zoom {
+        position: absolute;
+        inset-block-end: 0.75rem;
+        inset-inline-end: 0.75rem;
+        inline-size: 2rem;
+        block-size: 2rem;
+        padding: 0.375rem;
+        color: #fff;
+        background: rgb(0 0 0 / 0.4);
+        border: 0;
+        border-radius: var(--radius-control);
+        cursor: zoom-in;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+    }
+    .gallery-zoom svg { display: block; inline-size: 100%; block-size: 100%; }
+    .gallery-zoom:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .gallery-play {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        translate: -50% -50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 5rem;
+        block-size: 5rem;
+        padding: 0;
+        color: #fff;
+        background: rgb(0 0 0 / 0.4);
+        border: 0;
+        border-radius: 999px;
+        transition: background-color 0.15s ease;
+        cursor: pointer;
+    }
+    .gallery-play:hover { background: rgb(0 0 0 / 0.55); }
+    .gallery-play:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .gallery-play svg { inline-size: 3rem; block-size: 3rem; }
+
+    /* Prev/next, on the stage and in the lightbox. */
+    .gallery-nav {
+        position: absolute;
+        inset-block-start: 50%;
+        translate: 0 -50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        padding: 0;
+        color: #fff;
+        background: rgb(0 0 0 / 0.4);
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .gallery-frame .gallery-nav { opacity: 0; }
+    .gallery-nav--prev { inset-inline-start: 0.75rem; }
+    .gallery-nav--next { inset-inline-end: 0.75rem; }
+    .gallery-nav:hover { background: rgb(0 0 0 / 0.6); }
+    .gallery-nav:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .gallery-nav svg { inline-size: 1.5rem; block-size: 1.5rem; }
+    .gallery-nav:dir(rtl) svg { scale: -1 1; }
+    /* Reveal the overlays on hover/focus; keep them visible on touch (no hover) so the
+     * affordances are still discoverable. */
+    .gallery-frame:hover :is(.gallery-zoom, .gallery-nav),
+    .gallery-frame:focus-within :is(.gallery-zoom, .gallery-nav) { opacity: 1; }
+    @media (hover: none) {
+        .gallery-frame :is(.gallery-zoom, .gallery-nav) { opacity: 1; }
+    }
+
+    /* Empty state (no media) — same square frame, centred label. */
+    .gallery-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        color: var(--color-muted);
+    }
+
+    /* Flex-wrap instead of a fixed column count, so a product with few images leaves
+     * no empty tracks and the rail wraps to its own width. */
+    .gallery-thumbs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .gallery-thumbs > li {
+        flex: 1 1 4rem;          /* grow to fill the row… */
+        max-inline-size: 6rem;   /* …but never balloon when there are only a few thumbs */
+    }
+    .gallery-thumb {
+        position: relative;
+        display: block;
+        inline-size: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        padding: 0;
+        border: 0;
+        background: none;
+        /* box-shadow ring (not `outline`) so it hugs the rounded corner; the active
+         * state thickens + recolours it — mirrors the old `ring-1 → ring-2 ring-accent`. */
+        box-shadow: 0 0 0 1px var(--color-border);
+    }
+    .gallery-thumb:hover { box-shadow: 0 0 0 1px var(--color-muted); }
+    .gallery-thumb:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+    .gallery-thumb[data-active] { box-shadow: 0 0 0 2px var(--color-accent); }
+    .gallery-thumb img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+    /* Video badge over a thumbnail. */
+    .gallery-thumb > span {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: rgb(0 0 0 / 0.3);
+    }
+    .gallery-thumb > span svg { inline-size: 1.5rem; block-size: 1.5rem; }
+
+    /* Pager: a dot per item, or an "N of M" counter past eight items. Only layouts
+     * without thumbnails show it. */
+    .gallery-pager { display: none; }
+    .gallery-pager > ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    /* The button is a 1.5rem target around a 0.625rem dot. */
+    .gallery-pager button {
+        display: grid;
+        place-items: center;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+    .gallery-pager button::before {
+        content: "";
+        inline-size: 0.625rem;
+        block-size: 0.625rem;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--color-muted, #4b5563) 70%, transparent);
+        transition: background-color 0.15s ease, scale 0.15s ease;
+    }
+    .gallery-pager button:hover::before { background: var(--color-muted, #4b5563); }
+    .gallery-pager button[data-active]::before { background: var(--color-accent, #1e3a8a); scale: 1.2; }
+    .gallery-pager button:focus-visible { outline: 2px solid var(--color-accent, #1e3a8a); outline-offset: -2px; border-radius: 999px; }
+    @media (forced-colors: active) {
+        .gallery-pager button::before { background: ButtonText; }
+        .gallery-pager button[data-active]::before { background: Highlight; }
+    }
+    .gallery-counter {
+        display: none;
+        margin: 0;
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-muted, #4b5563);
+    }
+
+    /* `slider` gallery layout: the stage alone, with the pager under it. The arrows stay
+     * visible because nothing else on the page shows there is more than one image. */
+    .gallery--slider .gallery-thumbs { display: none; }
+    .gallery--slider .gallery-pager { display: flex; justify-content: center; }
+    .gallery--slider .gallery-frame .gallery-nav { opacity: 1; }
+    .gallery--slider .gallery-pager[data-many] > ul { display: none; }
+    .gallery--slider .gallery-pager[data-many] .gallery-counter { display: block; }
+    @media (scripting: none) {
+        .gallery--slider .gallery-pager { display: none; }
+    }
+
+    /* Counter and per slide buttons are rendered for every layout; only Pro's stacked
+     * and mobile slider layouts show them. */
+    .gallery-frame > .gallery-counter {
+        display: none;
+        position: absolute;
+        inset-block-end: 0.75rem;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        margin: 0;
+        padding: 0.125rem 0.625rem;
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: #fff;
+        background: rgb(0 0 0 / 0.4);
+        border-radius: 999px;
+        pointer-events: none;
+    }
+    .gallery-slide > button { display: none; }
+
+}

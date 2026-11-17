@@ -1,0 +1,40 @@
+<?php
+/**
+ * Nebula NFT — price amount render sub-template (WS4d Phase 4, Session A).
+ *
+ * Theme override of Magento_Catalog's price/amount/default.phtml. Structurally
+ * verbatim to core (every renderAmount() call — regular, special-inner,
+ * old-inner, minimal-inner, bundle from/to — goes through this ONE wrapper), with
+ * a single change: the `.price-container` gains the `.nft-price` class so the
+ * Fylgja-UI `price` component (web/css/source/components/price.css) styles every
+ * price surface (PLP / PDP / wishlist / compare / grouped / downloadable) without
+ * touching product/view.phtml or cart.phtml. final_price.phtml (unoverridden)
+ * still supplies the `.special-price` / `.old-price` / `.minimal-price-link`
+ * ancestor wrappers the component keys its --was/--now/--min variants off.
+ *
+ * @var $block \Magento\Framework\Pricing\Render\Amount
+ */
+// product.info carries the PDP microdata switch (schema_microdata, default on).
+$pdp = $block->getLayout()->getBlock('product.info');
+$schema = $block->getSchema() && !($pdp && $pdp->getData('schema_microdata') === false);
+?>
+<span class="nft-price price-container <?= $block->escapeHtmlAttr($block->getAdjustmentCssClasses()) ?>"
+        <?= $schema ? ' itemprop="offers" itemscope itemtype="https://schema.org/Offer"' : '' ?>>
+    <?php if ($block->getDisplayLabel()) :?>
+        <span class="price-label"><?= $block->escapeHtml($block->getDisplayLabel()) ?></span>
+    <?php endif; ?>
+    <span <?php if ($block->getPriceId()) :
+?> id="<?= $block->escapeHtmlAttr($block->getPriceId()) ?>"<?php endif;?>
+        <?= ($block->getPriceDisplayLabel()) ? 'data-label="' . $block->escapeHtmlAttr($block->getPriceDisplayLabel() . $block->getPriceDisplayInclExclTaxes()) . '"' : '' ?>
+        data-price-amount="<?= $block->escapeHtmlAttr($block->getDisplayValue()) ?>"
+        data-price-type="<?= $block->escapeHtmlAttr($block->getPriceType()) ?>"
+        class="price-wrapper <?= $block->escapeHtmlAttr($block->getPriceWrapperCss()) ?>"
+    ><?= $block->escapeHtml($block->formatCurrency($block->getDisplayValue(), (bool)$block->getIncludeContainer()), ['span']) ?></span>
+    <?php if ($block->hasAdjustmentsHtml()) :?>
+        <?= $block->getAdjustmentsHtml() ?>
+    <?php endif; ?>
+    <?php if ($schema) :?>
+        <meta itemprop="price" content="<?= $block->escapeHtmlAttr($block->getDisplayValue()) ?>" />
+        <meta itemprop="priceCurrency" content="<?= $block->escapeHtmlAttr($block->getDisplayCurrencyCode()) ?>" />
+    <?php endif; ?>
+</span>

@@ -1,0 +1,31 @@
+<?php
+/**
+ * Nebula NFT — account dashboard (S-30).
+ *
+ * @var \Magento\Customer\Block\Account\Dashboard $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$customer = $block->getCustomer();
+$name = $customer ? trim($customer->getFirstname() . ' ' . $customer->getLastname()) : '';
+// Fylgja-UI `avatar` component demo (WS4d Phase 4, Session A): initials circle
+// beside the greeting. Decorative — the name is shown as adjacent text — so the
+// avatar is aria-hidden. First letter of first + last name, else the first char.
+$initials = '';
+if ($customer) {
+    $fi = mb_substr((string) $customer->getFirstname(), 0, 1);
+    $li = mb_substr((string) $customer->getLastname(), 0, 1);
+    $initials = trim($fi . $li) !== '' ? $fi . $li : mb_substr($name, 0, 1);
+}
+?>
+<div class="flow flow-6">
+    <p class="flex items-center gap-3 text-fg">
+        <?php if ($initials !== '') : ?>
+            <span class="avatar --md" aria-hidden="true"><?= $escaper->escapeHtml($initials) ?></span>
+        <?php endif; ?>
+        <span><?= $escaper->escapeHtml(__('Hello, %1!', $name)) ?></span>
+    </p>
+
+    <?= $block->getChildHtml('info') ?>
+    <?= $block->getChildHtml('address') ?>
+    <?= $block->getChildHtml('recent_orders') ?>
+</div>

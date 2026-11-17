@@ -1,0 +1,70 @@
+<?php
+
+/**
+ * Nebula NFT — My Downloadable Products account list (Tier 1 set #2).
+ *
+ * Tailwind table of purchased downloadable links. The download link uses a
+ * plain target="_blank" (the vendor secureRenderer onclick is dropped). No JS.
+ *
+ * @var \Magento\Downloadable\Block\Customer\Products\ListProducts $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Magento\Downloadable\Model\Link\Purchased\Item;
+
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$items = $block->getItems();
+?>
+<?php if (count($items)) : ?>
+    <div tabindex="0" role="region" class="account-scroll" aria-label="<?= $escaper->escapeHtmlAttr(__('Downloadable products')) ?>">
+        <table class="account-table" data-variant="downloads">
+            <thead>
+                <tr>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Order #')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Date')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Title')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Remaining Downloads')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($items as $item) : ?>
+                    <?php $purchased = $item->getPurchased(); ?>
+                    <tr>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl($block->getOrderViewUrl($purchased->getOrderId())) ?>">
+                                <?= $escaper->escapeHtml($purchased->getOrderIncrementId()) ?>
+                            </a>
+                        </td>
+                        <td>
+                            <?= $escaper->escapeHtml($block->formatDate($purchased->getCreatedAt())) ?>
+                        </td>
+                        <td>
+                            <span><?= $escaper->escapeHtml($purchased->getProductName()) ?></span>
+                            <?php if ($item->getStatus() === Item::LINK_STATUS_AVAILABLE) : ?>
+                                <a href="<?= $escaper->escapeUrl($block->getDownloadUrl($item)) ?>"
+                                   <?= $block->getIsOpenInNewWindow() ? 'target="_blank" rel="noopener"' : '' ?>>
+                                    <?= $escaper->escapeHtml($item->getLinkTitle()) ?>
+                                </a>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml(__(ucfirst($item->getStatus()))) ?></td>
+                        <td><?= $escaper->escapeHtml($block->getRemainingDownloads($item)) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($block->getChildHtml('pager')) : ?>
+        <div class="account-pager"><?= $block->getChildHtml('pager') ?></div>
+    <?php endif; ?>
+<?php else : ?>
+    <p class="account-empty"><?= $escaper->escapeHtml(__('You have not purchased any downloadable products yet.')) ?></p>
+<?php endif; ?>
+
+<div class="account-actions">
+    <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+        'label' => __('Back'),
+        'variant' => 'secondary',
+        'href' => $block->getBackUrl(),
+    ]) ?>
+</div>

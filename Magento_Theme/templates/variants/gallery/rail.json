@@ -1,0 +1,10 @@
+{
+    "key": "rail",
+    "type": "gallery",
+    "label": "Rail — main image with a thumbnail rail",
+    "default": true,
+    "order": 10,
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/gallery/rail.png"
+}

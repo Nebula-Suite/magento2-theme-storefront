@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Multishipping billing-address selection (Set A).
+ *
+ * The `selectBilling` action (STEP_BILLING) is the only route that renders the
+ * Address\Select block; the standalone `_select` handle is dead (no controller).
+ * The reset stripped the block, so re-add it with the NFT select template.
+ * Reachable once the billing step lands (Set B), but the block/template are
+ * ready now. Native links only.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Multishipping\Block\Checkout\Address\Select" name="checkout_address_select" template="Magento_Multishipping::checkout/address/select.phtml" cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>

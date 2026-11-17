@@ -1,0 +1,80 @@
+<?php
+/**
+ * Nebula NFT gallery partial: the full-size lightbox with pinch and pan zoom.
+ *
+ * Data keys:
+ *  - dialog_id: id of the <dialog>, the target of its close command
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$dialogId = (string) $block->getData('dialog_id');
+?>
+<?php // Full-size lightbox — native <dialog> (top-layer + Escape + focus trap for free). Opened
+      // imperatively from openZoom() via x-ref; closedby="any" closes it on a backdrop click (the
+      // dialog-light-dismiss shim covers browsers without it) and the close button is an invoker
+      // command. Reuses displayed/active/select so the thumbnail strip switches the enlarged image in
+      // place. Closed = display:none (no layout). ?>
+<dialog x-ref="zoomDialog" id="<?= $escaper->escapeHtmlAttr($dialogId) ?>" class="lightbox" closedby="any"
+        @keydown="onKeydown" @close="resetScale()"
+        aria-label="<?= $escaper->escapeHtmlAttr(__('Product image viewer')) ?>">
+    <div>
+        <button type="button" class="lightbox-close"
+                commandfor="<?= $escaper->escapeHtmlAttr($dialogId) ?>" command="close"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="lightbox-tools">
+            <button type="button" @click="zoomOut()" :disabled="!canZoomOut"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Zoom out')) ?>" aria-keyshortcuts="-">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 12h12"/></svg>
+            </button>
+            <button type="button" @click="zoomIn()" :disabled="!canZoomIn"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Zoom in')) ?>" aria-keyshortcuts="+">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+            </button>
+        </div>
+        <div class="lightbox-stage">
+            <?php // Pinch, drag, ctrl+wheel and double click magnify and pan the image by transform only,
+                  // so the viewport keeps its size and nothing around it moves. ?>
+            <div x-ref="zoomViewport" :data-zoomed="scale > 1" :data-gesturing="gesturing"
+                 @pointerdown="onPointerDown" @pointermove="onPointerMove"
+                 @pointerup="onPointerUp" @pointercancel="onPointerUp"
+                 @wheel="onWheel" @dblclick="onDoubleClick">
+                <?php // Rendered on first open, so a closed lightbox has no img without a src. ?>
+                <template x-if="zoomOpened">
+                    <img :src="lightboxSrc" :alt="mainAlt" :style="zoomStyle" draggable="false">
+                </template>
+            </div>
+            <button type="button" x-show="displayed.length > 1" @click="prev()"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Previous image')) ?>"
+                    class="gallery-nav gallery-nav--prev">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <button type="button" x-show="displayed.length > 1" @click="next()"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Next image')) ?>"
+                    class="gallery-nav gallery-nav--next">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+        </div>
+        <?php // The page behind a modal dialog is inert, so the gallery's live region is silent here;
+              // the counter announces instead. ?>
+        <p x-show="displayed.length > 1" x-text="counter"
+           aria-live="polite" aria-atomic="true"></p>
+        <ul x-show="displayed.length > 1" role="list">
+            <template x-for="(image, i) in displayed" :key="i">
+                <li>
+                    <button type="button"
+                            @click="select(i)"
+                            class="gallery-thumb"
+                            :data-active="isActive(i)"
+                            :aria-current="isActive(i) ? 'true' : null"
+                            :aria-label="thumbLabel(i)">
+                        <img :src="image.thumb" :alt="image.caption" loading="lazy"
+                             :width="image.thumb_width" :height="image.thumb_height">
+                    </button>
+                </li>
+            </template>
+        </ul>
+    </div>
+</dialog>

@@ -1,0 +1,39 @@
+<?php
+/**
+ * Nebula NFT — RSS feeds list (Tier 4 infra).
+ *
+ * List of the configured RSS feeds (the reset stripped the vendor
+ * table). Server-rendered, no JS. getFeeds() returns flat `['label','link']`
+ * entries and/or `['group','feeds'=>[...]]` groups.
+ *
+ * @var \Magento\Rss\Block\Feeds $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$feeds = $block->getFeeds();
+?>
+<div class="container px-4 py-10 sm:px-6 container-size-3xl">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('RSS Feeds')) ?></h1>
+
+    <?php if (empty($feeds)) : ?>
+        <p class="rss-feeds-empty"><?= $escaper->escapeHtml(__('There are no feeds available.')) ?></p>
+    <?php else : ?>
+        <ul role="list" class="rss-feeds">
+            <?php foreach ($feeds as $feed) : ?>
+                <?php if (!isset($feed['group'])) : ?>
+                    <li>
+                        <span><?= $escaper->escapeHtml($feed['label']) ?></span>
+                        <a href="<?= $escaper->escapeUrl($feed['link']) ?>"><?= $escaper->escapeHtml(__('Get Feed')) ?></a>
+                    </li>
+                <?php else : ?>
+                    <li class="--group"><?= $escaper->escapeHtml($feed['group']) ?></li>
+                    <?php foreach ($feed['feeds'] as $item) : ?>
+                        <li>
+                            <span><?= $escaper->escapeHtml($item['label']) ?></span>
+                            <a href="<?= $escaper->escapeUrl($item['link']) ?>"><?= $escaper->escapeHtml(__('Get Feed')) ?></a>
+                        </li>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>

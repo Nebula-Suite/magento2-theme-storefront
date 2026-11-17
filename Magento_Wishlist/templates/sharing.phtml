@@ -1,0 +1,55 @@
+<?php
+/**
+ * Nebula NFT — Share Wish List form (Tier 4 reCAPTCHA cluster).
+ *
+ * Native POST to getSendUrl() with comma-separated emails + an optional message.
+ * Replaces the legacy data-mage-init validation / data-validate widgets with
+ * HTML5 required + type=email. reCAPTCHA (when enabled) re-added via the shared
+ * field partial; see docs/modules/t4-cluster-captcha.md.
+ *
+ * @var \Magento\Wishlist\Block\Customer\Sharing $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+
+/** @var \Nebula\NftCore\ViewModel\ReCaptcha|null $recaptcha */
+$recaptcha = $block->getData('recaptcha');
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_WISHLIST;
+$rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
+$rcAttr = $rcOn
+    ? ' data-nft-recaptcha data-recaptcha-sitekey="' . $escaper->escapeHtmlAttr($recaptcha->getSiteKey($rcFormId))
+        . '" data-recaptcha-action="' . $escaper->escapeHtmlAttr($rcFormId) . '"'
+    : '';
+?>
+<div class="wishlist-share">
+    <form action="<?= $escaper->escapeUrl($block->getSendUrl()) ?>" method="post" id="form-validate"<?= /* @noEscape */ $rcAttr ?>>
+        <div class="c-field">
+            <label for="email_address" class="c-label">
+                <?= $escaper->escapeHtml(__('Email addresses, separated by commas')) ?> <span class="field-required">*</span>
+            </label>
+            <textarea name="emails" id="email_address" rows="4" required
+                      class="c-input"><?= /* @noEscape */ $escaper->escapeHtml((string) $block->getEnteredData('emails')) ?></textarea>
+        </div>
+        <div class="c-field">
+            <label for="message" class="c-label"><?= $escaper->escapeHtml(__('Message')) ?></label>
+            <textarea name="message" id="message" rows="4"
+                      class="c-input"><?= /* @noEscape */ $escaper->escapeHtml((string) $block->getEnteredData('message')) ?></textarea>
+        </div>
+        <?php if ($this->helper(\Magento\Wishlist\Helper\Rss::class)->isRssAllow()) : ?>
+            <label>
+                <input type="checkbox" name="rss_url" id="rss_url" value="1">
+                <span><?= $escaper->escapeHtml(__('Check here to link an RSS feed to your Wish List.')) ?></span>
+            </label>
+        <?php endif; ?>
+
+        <?php if ($rcOn) : ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+        <?php endif; ?>
+
+        <div>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Share Wish List'), 'variant' => 'primary', 'size' => 'md']) ?>
+            <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"><?= $escaper->escapeHtml(__('Back')) ?></a>
+        </div>
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+    </form>
+</div>

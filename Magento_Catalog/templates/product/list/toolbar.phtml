@@ -1,0 +1,91 @@
+<?php
+/**
+ * Nebula NFT — product list toolbar (S-16).
+ *
+ * Replaces Magento's JS widget toolbar. Sort and page size are <select>s whose
+ * option values are full server generated URLs (getPagerUrl). One delegated change
+ * listener on [data-nft-reload] (components/toolbar.ts) navigates to the chosen URL. Pagination is server side links
+ * via getPagerHtml(). Sort and page size param names are the stable Magento GET
+ * parameters.
+ *
+ * @var \Magento\Catalog\Block\Product\ProductList\Toolbar $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$orders = $block->getAvailableOrders();
+$currentOrder = $block->getCurrentOrder();
+$currentDir = $block->getCurrentDirection();
+$limits = $block->getAvailableLimit();
+$currentLimit = $block->getLimit();
+$total = (int) $block->getTotalNum();
+
+$orderParam = 'product_list_order';
+$dirParam = 'product_list_dir';
+$limitParam = 'product_list_limit';
+
+// Every link keeps the query (filters, search term) and drops the page number, as core's
+// toolbar widget does: a new sort or page size starts at page 1.
+$pageParam = 'p';
+// Search defaults to descending, which suits relevance and would sort price from high to low on
+// the first pick. Each sort option names its direction: relevance descending, anything else keeps
+// the shopper's direction, or ascending when they come from relevance.
+$orderDir = static fn (string $code): string => $code === 'relevance' ? 'desc' : ($currentOrder === 'relevance' ? 'asc' : $currentDir);
+$dirToggleUrl = $block->getPagerUrl([$dirParam => $currentDir === 'asc' ? 'desc' : 'asc', $pageParam => null]);
+$filtersBar = $block->getChildHtml('filters_bar');
+?>
+<div class="toolbar" data-nft-reload>
+    <?php // filters_bar: the off-canvas Filter button, moved here by nft_filters_offcanvas_* (Siteation/nebula-frontend#943). ?>
+    <?php if ($filtersBar !== '') : ?>
+        <div data-filters>
+            <?= /* @noEscape */ $filtersBar ?>
+    <?php endif; ?>
+    <?php if ($total > 0) : ?>
+        <p>
+            <?= $escaper->escapeHtml(__('%1 to %2 of %3', $block->getFirstNum(), $block->getLastNum(), $total)) ?>
+        </p>
+    <?php endif; ?>
+    <?php if ($filtersBar !== '') : ?>
+        </div>
+    <?php endif; ?>
+
+    <div data-controls>
+        <?php if ($orders) : ?>
+            <div data-sort>
+                <label>
+                    <span><?= $escaper->escapeHtml(__('Sort by')) ?></span>
+                    <select>
+                    <?php foreach ($orders as $code => $label) : ?>
+                        <option value="<?= $escaper->escapeUrl($block->getPagerUrl([$orderParam => $code, $dirParam => $orderDir($code), $pageParam => null])) ?>"
+                            <?= $code === $currentOrder ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml(__($label)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                    </select>
+                </label>
+                <?php // Relevance has one useful direction; the toggle would list the worst matches first. ?>
+                <?php if ($currentOrder !== 'relevance') : ?>
+                <a href="<?= $escaper->escapeUrl($dirToggleUrl) ?>"
+                   data-dir-toggle
+                   aria-label="<?= $escaper->escapeHtmlAttr($currentDir === 'asc' ? __('Sort descending') : __('Sort ascending')) ?>">
+                    <svg data-dir="<?= $currentDir === 'asc' ? 'asc' : 'desc' ?>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h13.5m-13.5 7h9m-9 7h6m4-4 3 3m0 0 3-3m-3 3v-12"/>
+                    </svg>
+                </a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (is_array($limits) && count($limits) > 1) : ?>
+            <label>
+                <span><?= $escaper->escapeHtml(__('Show')) ?></span>
+                <select>
+                    <?php foreach ($limits as $limit => $label) : ?>
+                        <option value="<?= $escaper->escapeUrl($block->getPagerUrl([$limitParam => $limit, $pageParam => null])) ?>"
+                            <?= (string) $limit === (string) $currentLimit ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+        <?php endif; ?>
+    </div>
+</div>

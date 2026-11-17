@@ -1,0 +1,93 @@
+<?php
+/**
+ * Nebula NFT — sign in form (S-28).
+ *
+ * Native POST to customer/account/loginPost. Form key synced by form-key.ts.
+ * HTML5 required attributes handle basic client validation, no JS needed. Eyebrow, heading and
+ * lead come from the Sign In Page settings; the button keeps its own "Sign In".
+ *
+ * @var \Magento\Customer\Block\Form\Login $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$field = static fn(array $data): string => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+
+/** @var \Nebula\NftCore\ViewModel\ReCaptcha|null $recaptcha */
+$recaptcha = $block->getData('recaptcha');
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_CUSTOMER_LOGIN;
+$rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
+$rcAttr = $rcOn ? $recaptcha->formAttributes($rcFormId) : '';
+$story = trim($block->getChildHtml('login_story'));
+
+/** @var \Nebula\NftCore\ViewModel\LoginForm|null $loginForm */
+$loginForm = $block->getData('login_form');
+$eyebrow = $loginForm ? $loginForm->eyebrow() : '';
+$heading = $loginForm ? $loginForm->heading() : (string) __('Sign In');
+$lead = $loginForm ? $loginForm->lead() : '';
+
+/** @var \Nebula\NftCore\ViewModel\CreateAccountLink|null $createAccount */
+$createAccount = $block->getData('create_account');
+$showCreate = $createAccount
+    ? $createAccount->isVisible($block->getData('create_account_visible'))
+    : true;
+$createUrl = $createAccount
+    ? $createAccount->url($block->getData('create_account_route'))
+    : $block->getUrl('customer/account/create');
+?>
+<?php // The split runs full bleed, so it drops the page container. See components/login.css. ?>
+<div class="login-layout<?= $story !== '' ? ' --split' : ' container px-(--page-gutter) py-12' ?>">
+    <div>
+        <?php // Standard "Customer Login Container" region (widgets / CMS blocks). Reparented under
+              // this block via layout <move as="login_extra">, rendered here as a card above the form
+              // so merchant content sits inside the centered column. Empty on stores with none. ?>
+        <?php $loginExtra = trim($block->getChildHtml('login_extra')); ?>
+        <?php if ($loginExtra !== '') : ?>
+            <div class="mb-8 card --panel p-4 text-sm text-fg [&_.message]:!m-0 [&_a]:text-accent [&_a]:underline">
+                <?= /* @noEscape */ $loginExtra ?>
+            </div>
+        <?php endif; ?>
+<?php if ($eyebrow !== '') : ?>
+        <p class="text-xs font-semibold uppercase tracking-wide text-muted"><?= $escaper->escapeHtml($eyebrow) ?></p>
+<?php endif; ?>
+        <h1 class="c-title<?= $eyebrow !== '' ? ' mbs-2' : '' ?>"><?= $escaper->escapeHtml($heading) ?></h1>
+<?php if ($lead !== '') : ?>
+        <p class="text-muted mbs-2"><?= $escaper->escapeHtml($lead) ?></p>
+<?php endif; ?>
+
+        <form action="<?= $escaper->escapeUrl($block->getPostActionUrl()) ?>" method="post" class="flow mbs-6 flow-4" id="login-form"<?= /* @noEscape */ $rcAttr ?>>
+            <?= /* @noEscape */ $field(['name' => 'login[username]', 'id' => 'email', 'input_type' => 'email', 'label' => __('Email'), 'required' => true, 'value' => $block->getUsername(), 'autocomplete' => 'email']) ?>
+            <?= /* @noEscape */ $field(['name' => 'login[password]', 'id' => 'pass', 'input_type' => 'password', 'label' => __('Password'), 'required' => true, 'autocomplete' => 'current-password']) ?>
+            <?= /* @noEscape */ $block->getChildHtml('remember_me') ?>
+            <?php if ($rcOn) : ?>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+            <?php endif; ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Sign In'), 'variant' => 'primary', 'size' => 'md', 'full' => true]) ?>
+            <?php // Stock's `form.additional.info` slot, re-added by this theme's layout. Alternative
+                  // ways to sign in (passkey, SSO) target it, so dropping the call would silently
+                  // orphan them: a module can see its container and still render nothing. Directly
+                  // after Sign In, which is where an alternative to pressing it belongs.
+                  // Empty on stores with no such module, and .flow spaces it like any other child. ?>
+            <?= /* @noEscape */ $block->getChildHtml('form_additional_info') ?>
+            <?php // form_key kept LAST so the first VISIBLE field is .flow's :first-child. ?>
+            <input type="hidden" name="form_key" value="">
+        </form>
+
+        <div class="flex items-center justify-between text-sm mbs-6">
+            <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account/forgotpassword')) ?>"
+               class="text-muted hover:text-fg hover:underline">
+                <?= $escaper->escapeHtml(__('Forgot your password?')) ?>
+            </a>
+            <?php if ($showCreate) : ?>
+            <a href="<?= $escaper->escapeUrl($createUrl) ?>"
+               class="font-medium text-fg hover:underline">
+                <?= $escaper->escapeHtml(__('Create an account')) ?>
+            </a>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php if ($story !== '') : ?>
+        <aside>
+            <?= /* @noEscape */ $story ?>
+        </aside>
+    <?php endif; ?>
+</div>

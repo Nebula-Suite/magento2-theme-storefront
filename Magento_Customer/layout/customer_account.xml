@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — customer account shell (S-32).
+ *
+ * Applied to all logged in account pages (dashboard, orders, address, ...).
+ * 2columns-left layout with the account navigation sidebar and a page title.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="2columns-left"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="columns.top">
+            <block class="Magento\Theme\Block\Html\Title" name="page.main.title" template="Magento_Theme::html/title.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="sidebar.main">
+            <!--
+                `Account\Navigation`, not a plain Template. The core links stay hardcoded in the
+                template, but a module adding an account link does it the only way Magento offers —
+                a child block under this name — and a plain Template has no `getLinks()` to find
+                them with. This class supplies it, and sorts `SortLinkInterface` children by
+                sortOrder the way stock does, so a module's placement is honoured rather than
+                approximated. Costs nothing when no module adds one.
+            -->
+            <block class="Magento\Customer\Block\Account\Navigation" name="customer_account_navigation" template="Magento_Customer::account/navigation.phtml" cacheable="false">
+                <arguments>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — view configuration.
+ *
+ * NFT has no parent theme, so it must define the product image roles itself.
+ * Without these, Block\Product\Image::getImage($product, '<role>') throws.
+ * Roles and sizes mirror the standard Magento set (Phase 3, S-14/S-15).
+ */
+-->
+<view xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
+    <media>
+        <images module="Magento_Catalog">
+            <image id="bundled_product_customization_page" type="thumbnail">
+                <width>140</width>
+                <height>140</height>
+            </image>
+            <image id="cart_cross_sell_products" type="small_image">
+                <width>240</width>
+                <height>300</height>
+            </image>
+            <image id="cart_page_product_thumbnail" type="small_image">
+                <width>110</width>
+                <height>160</height>
+            </image>
+            <image id="category_page_grid" type="small_image">
+                <width>240</width>
+                <height>300</height>
+            </image>
+            <image id="category_page_list" type="small_image">
+                <width>240</width>
+                <height>300</height>
+            </image>
+            <image id="customer_account_product_review_page" type="image">
+                <width>285</width>
+                <height>285</height>
+            </image>
+            <image id="mini_cart_product_thumbnail" type="thumbnail">
+                <width>156</width>
+                <height>156</height>
+            </image>
+            <image id="product_base_image" type="image">
+                <width>265</width>
+                <height>265</height>
+            </image>
+            <image id="product_comparison_list" type="small_image">
+                <width>140</width>
+                <height>140</height>
+            </image>
+            <!-- 2x of the medium frame image: the gallery's srcset candidate for DPR 2+ screens. -->
+            <image id="product_page_image_large" type="image">
+                <width>1400</width>
+                <height>1400</height>
+            </image>
+            <image id="product_page_image_medium" type="image">
+                <width>700</width>
+                <height>700</height>
+            </image>
+            <!-- The showcase gallery crops to its frame around a focal point, so its images keep their own
+                 shape instead of being padded to a square. -->
+            <image id="product_page_image_showcase" type="image">
+                <width>700</width>
+                <height>700</height>
+                <frame>false</frame>
+            </image>
+            <image id="product_page_image_showcase_large" type="image">
+                <width>1400</width>
+                <height>1400</height>
+                <frame>false</frame>
+            </image>
+            <image id="product_page_image_small" type="thumbnail">
+                <width>90</width>
+                <height>90</height>
+            </image>
+            <image id="product_swatch_image_large" type="image"/>
+            <image id="product_swatch_image_medium" type="image">
+                <width>240</width>
+                <height>300</height>
+            </image>
+            <image id="product_swatch_image_small" type="thumbnail">
+                <width>88</width>
+                <height>110</height>
+            </image>
+            <!-- Swatch chip (swatch_image) and its hover preview (swatch_thumb). Swatch images are
+                 resized to these, and the chips are drawn at the same size. -->
+            <image id="swatch_image" type="swatch_image">
+                <width>36</width>
+                <height>36</height>
+            </image>
+            <image id="swatch_thumb" type="swatch_thumb">
+                <width>80</width>
+                <height>80</height>
+            </image>
+            <image id="product_page_main_image" type="image">
+                <width>700</width>
+                <height>700</height>
+            </image>
+            <image id="product_page_main_image_default" type="image">
+                <width>700</width>
+                <height>700</height>
+            </image>
+            <image id="product_page_more_views" type="thumbnail">
+                <width>90</width>
+                <height>90</height>
+            </image>
+            <image id="product_small_image" type="small_image">
+                <width>135</width>
+                <height>135</height>
+            </image>
+            <image id="product_thumbnail_image" type="thumbnail">
+                <width>75</width>
+                <height>75</height>
+            </image>
+            <image id="related_products_list" type="small_image">
+                <width>140</width>
+                <height>140</height>
+            </image>
+            <image id="upsell_products_list" type="small_image">
+                <width>140</width>
+                <height>140</height>
+            </image>
+            <image id="wishlist_small_image" type="small_image">
+                <width>113</width>
+                <height>113</height>
+            </image>
+            <image id="wishlist_thumbnail" type="small_image">
+                <width>240</width>
+                <height>300</height>
+            </image>
+        </images>
+    </media>
+    <vars module="Magento_Catalog">
+        <var name="product_image_white_borders">1</var>
+    </vars>
+</view>

@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NFT product-page USP list — a highlights card inside the product-info buy box,
+ * directly under the Wishlist / Compare row (via a getChildHtml hook in
+ * product/view.phtml).
+ *
+ * Uses the `.card --framed --usps` component (components/usps.css).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfoUsps\ViewModel\StoreInfoUsps|null $usps */
+$usps = $optional->get(\Siteation\StoreInfoUsps\ViewModel\StoreInfoUsps::class);
+if (!$usps) {
+    return;
+}
+$items = $usps->getProductUsps();
+if (!$items) {
+    return;
+}
+$sprite = $block->getViewFileUrl('Siteation_StoreInfoUsps::images/usps.svg');
+?>
+<div class="card --framed --usps mt-6">
+    <ul role="list" class="flex flex-col items-start gap-[0.85rem] m-0 p-0 list-none" aria-label="<?= $escaper->escapeHtmlAttr(__('Product highlights')) ?>">
+        <?php foreach ($items as $usp) : ?>
+            <?php if (empty($usp['content'])) {
+continue; } ?>
+            <li class="flex items-center gap-3 font-medium">
+                <?php if (!empty($usp['icon_name'])) : ?>
+                    <span class="inline-flex items-center justify-center size-9 flex-none rounded-[999px] bg-surface text-accent">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="size-5" aria-hidden="true">
+                            <use href="<?= $escaper->escapeUrl($sprite) ?>#<?= $escaper->escapeHtmlAttr($usp['icon_name']) ?>"/>
+                        </svg>
+                    </span>
+                <?php endif; ?>
+                <span><?= $escaper->escapeHtml($usp['content'], ['a', 'strong', 'em', 'br']) ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

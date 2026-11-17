@@ -1,0 +1,73 @@
+/* Frame, brand copy, newsletter and bottom row of the columns footer variant (variants/footer/columns.phtml). */
+.footer-cols-shell {
+    margin-block-start: calc(var(--spacing) * 16);
+    border-block-start: 1px solid var(--color-border);
+}
+
+.footer-cols-inner {
+    padding-block: calc(var(--spacing) * 12);
+    padding-inline: var(--page-gutter);
+}
+
+.footer-cols-tagline {
+    max-inline-size: 24rem;
+    margin-block-start: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-muted);
+}
+
+.footer-cols-signup {
+    inline-size: 100%;
+}
+@media (width >= 48rem) {
+    .footer-cols-signup {
+        max-inline-size: 28rem;
+    }
+}
+
+.footer-cols-signup-title {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-fg);
+}
+
+.footer-cols-signup-note {
+    margin-block: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-muted);
+}
+
+.footer-cols-form {
+    inline-size: 100%;
+}
+
+.footer-cols-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    margin-block-start: calc(var(--spacing) * 12);
+    padding-block-start: calc(var(--spacing) * 6);
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-muted);
+}
+@media (width >= 30rem) {
+    .footer-cols-bottom {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.footer-cols-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+
+    & a:hover {
+        color: var(--color-fg);
+        text-decoration: underline;
+    }
+}

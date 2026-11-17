@@ -1,0 +1,56 @@
+<?php
+/**
+ * Nebula NFT — footer variant: minimal (one centred column: logo, tagline, a link row, bottom bar).
+ * Class slots come from minimal.json, so a merchant restyles a part there, not here.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$logo = $block->getLogo();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$classes = $themeConfig ? $themeConfig->footerClasses() : [];
+$slot = static fn (string $role): string => $escaper->escapeHtml($classes[$role] ?? '');
+$links = [
+    ['label' => __('Customer Service'), 'url' => $block->getUrl('customer-service')],
+    ['label' => __('About Us'), 'url' => $block->getUrl('about-us')],
+    ['label' => __('Contact Us'), 'url' => $block->getUrl('contact')],
+    ['label' => __('My Account'), 'url' => $block->getUrl('customer/account')],
+];
+$copyright = $themeConfig ? $themeConfig->footerCopyright() : '';
+$taglineLines = $themeConfig ? $themeConfig->footerTaglineLines() : [];
+if (!$taglineLines) {
+    $taglineLines = [(string) __('A modern storefront.')];
+}
+?>
+<div class="<?= $slot('footer') ?> <?= $escaper->escapeHtml($themeConfig ? $themeConfig->footerBgClass() : 'bg-bg') ?>">
+    <div class="<?= $slot('band') ?>">
+        <div class="<?= $slot('brand') ?>">
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/logo.phtml', [
+                'logo' => $logo,
+                'context' => 'footer',
+                'monochrome' => $logo && $logo->footerMonochrome(),
+            ]) ?>
+            <p class="<?= $slot('tagline') ?>"><?= implode('<br>', array_map([$escaper, 'escapeHtml'], $taglineLines)) ?></p>
+        </div>
+        <nav class="<?= $slot('nav') ?>" aria-label="<?= $escaper->escapeHtmlAttr(__('Footer')) ?>">
+            <ul role="list" class="<?= $slot('links') ?>">
+                <?php foreach ($links as $link) : ?>
+                    <li><a href="<?= $escaper->escapeUrl($link['url']) ?>" class="<?= $slot('link') ?>"><?= $escaper->escapeHtml($link['label']) ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-wordmark.phtml', ['theme_config' => $themeConfig]) ?>
+        <div class="<?= $slot('bottom') ?>">
+            <?php if ($copyright !== '') : ?>
+                <p><?= $escaper->escapeHtml($copyright) ?></p>
+            <?php else : ?>
+                <p>&copy; <?= $escaper->escapeHtml(date('Y')) ?> <?= $escaper->escapeHtml(($themeConfig ? $themeConfig->storeName() : '') ?: __('Store')) ?>. <?= $escaper->escapeHtml(__('All rights reserved.')) ?></p>
+            <?php endif; ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-centre-text.phtml', ['theme_config' => $themeConfig]) ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('privacy-policy-cookie-restriction-mode')) ?>" class="<?= $slot('legal') ?>"><?= $escaper->escapeHtml(__('Privacy Policy')) ?></a>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-back-to-top.phtml', ['theme_config' => $themeConfig]) ?>
+        </div>
+    </div>
+</div>

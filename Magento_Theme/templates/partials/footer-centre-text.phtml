@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * Optional line in the middle of the footer's copyright row (Nebula NFT > Appearance > Footer Centre Text).
+ * Every footer variant renders it between the copyright and the links; empty config renders nothing.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$text = $themeConfig ? $themeConfig->footerCentreText() : '';
+if ($text === '') {
+    return;
+}
+?>
+<p class="footer-centre-text"><?= $escaper->escapeHtml($text) ?></p>

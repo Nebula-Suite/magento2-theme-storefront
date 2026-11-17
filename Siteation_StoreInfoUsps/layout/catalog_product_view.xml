@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * NFT theme integration for Siteation StoreInfo USPs — product page.
+ *
+ * Adds the product USP list as a child of `product.info` (alias `storeinfo_usps`);
+ * product/view.phtml renders it with getChildHtml('storeinfo_usps') directly under
+ * the Wishlist / Compare row, inside the buy box. Theme-level + reset-safe; scoped
+ * to Siteation_StoreInfoUsps.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="product.info">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.product.storeinfo.usps"
+                   as="storeinfo_usps"
+                   template="Siteation_StoreInfoUsps::product-usps.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

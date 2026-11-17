@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Newsletter Subscriptions account page (Tier 1 set #6).
+ * Re-adds the manage-subscription form in the NFT account shell.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Newsletter" name="customer_newsletter"
+                   template="Magento_Customer::form/newsletter.phtml" cacheable="false"/>
+        </referenceContainer>
+        <referenceBlock name="root">
+            <action method="setHeaderTitle">
+                <argument translate="true" name="title" xsi:type="string">Newsletter Subscriptions</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

@@ -1,0 +1,165 @@
+/*
+ * Compare Products page (Magento_Catalog product/compare/list.phtml). Tokens only, so a skin
+ * restyles it. The table is styled from its elements; the helpers cover what has no element.
+ */
+.compare-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.5rem;
+}
+.compare-bar > p {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-muted);
+}
+
+.compare-clear {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+.compare-clear:hover {
+    color: var(--color-accent);
+}
+.compare-clear:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.compare-clear > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+.compare {
+    --compare-radius: var(--radius-surface);
+    --compare-pad: 1rem;
+    --compare-product-width: 16rem;
+    --compare-thumb-width: 10rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--compare-radius);
+}
+.compare table {
+    inline-size: 100%;
+    min-inline-size: max-content;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.compare th {
+    inline-size: var(--compare-product-width);
+    padding: var(--compare-pad);
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+    font-weight: 400;
+    vertical-align: top;
+}
+.compare tbody > tr + tr {
+    border-block-start: 1px solid var(--color-border);
+}
+.compare td {
+    padding: var(--compare-pad);
+    border-block-start: 1px solid color-mix(in oklab, var(--color-border) 50%, transparent);
+    vertical-align: top;
+    color: var(--color-fg);
+}
+.compare td[data-compare-label] {
+    padding: 0.5rem var(--compare-pad);
+    border-block-start: 0;
+    background: color-mix(in oklab, var(--color-muted) 5%, transparent);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.compare-product {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.compare-product > :first-child {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.compare-thumb {
+    display: block;
+    inline-size: var(--compare-thumb-width);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-surface);
+    background: color-mix(in oklab, var(--color-muted) 10%, transparent);
+}
+.compare-thumb > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+.compare-name {
+    font-weight: 500;
+    color: var(--color-fg);
+    text-decoration: none;
+}
+.compare-name:hover {
+    color: var(--color-accent);
+}
+.compare-stock {
+    font-weight: 500;
+    color: var(--color-error);
+}
+
+.compare-empty {
+    padding: 3rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-surface);
+    background: color-mix(in oklab, var(--color-muted) 5%, transparent);
+    text-align: center;
+    color: var(--color-fg);
+}
+
+.compare-empty .btn {
+    margin-block-start: 1rem;
+}
+
+.compare-actions {
+    margin-block-start: 0.25rem;
+}
+
+.compare-recent {
+    margin-block-start: 3rem;
+    padding-block-start: 2rem;
+    border-block-start: 1px solid var(--color-border);
+}
+.compare-recent > h2 {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--color-fg);
+}
+.compare-recent [data-nft-rc-grid] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block-start: 1rem;
+}
+@media (width >= 30rem) {
+    .compare-recent [data-nft-rc-grid] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,61 @@
+<?php
+/**
+ * Nebula NFT — newsletter signup (Tier 1 set #6).
+ *
+ * Shared footer subscribe form. Native POST to newsletter/subscriber/new;
+ * form key synced by form-key.ts; success/error via nftMessages. No legacy JS
+ * (the validation / block-submit-on-send widgets are dropped; HTML5 email +
+ * required cover client validation).
+ *
+ * Optional data: `input_id` (default footer-newsletter) and `show_heading` (default true; the
+ * newsletter band passes false because it renders its own heading), `form_class` (default
+ * max-w-sm; the mega footer passes w-full to fill its column), and `button_text` and
+ * `placeholder` (the band passes its configured copy; empty keeps the defaults).
+ *
+ * @var \Nebula\NftCore\Block\Partial $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+// Rendered through the Partial renderer, so $block is a plain Template here (no
+// layout-argument hook). Resolve the reCAPTCHA view model via createBlock
+// (DI-injected on the head block) and use a Partial renderer for the field.
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$recaptcha = $block->getLayout()
+    ->createBlock(\Nebula\NftCore\Block\ReCaptcha::class)
+    ->getViewModel();
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_NEWSLETTER;
+$rcOn = $recaptcha->isV3($rcFormId);
+$rcAttr = $rcOn
+    ? ' data-nft-recaptcha data-recaptcha-sitekey="' . $escaper->escapeHtmlAttr($recaptcha->getSiteKey($rcFormId))
+        . '" data-recaptcha-action="' . $escaper->escapeHtmlAttr($rcFormId) . '"'
+    : '';
+$inputId = (string) ($block->getData('input_id') ?: 'footer-newsletter');
+$showHeading = $block->getData('show_heading') !== false;
+$formClass = (string) ($block->getData('form_class') ?: 'max-w-sm');
+$buttonText = (string) ($block->getData('button_text') ?: __('Subscribe'));
+$placeholder = (string) ($block->getData('placeholder') ?: __('Enter your email'));
+?>
+<div>
+    <?php if ($showHeading) : ?>
+        <h3 class="text-sm font-semibold text-fg"><?= $escaper->escapeHtml(__('Newsletter')) ?></h3>
+        <p class="text-sm text-muted mbs-2"><?= $escaper->escapeHtml(__('Sign up for news and offers.')) ?></p>
+    <?php endif; ?>
+    <form action="<?= $escaper->escapeUrl($block->getUrl('newsletter/subscriber/new')) ?>" method="post" class="<?= $escaper->escapeHtml($formClass) ?><?= $showHeading ? ' mbs-3' : '' ?>"<?= /* @noEscape */ $rcAttr ?>>
+        <input type="hidden" name="form_key" value="">
+        <label for="<?= $escaper->escapeHtmlAttr($inputId) ?>" class="sr-only"><?= $escaper->escapeHtml(__('Email address')) ?></label>
+        <div class="input-group --merge">
+            <input type="email" name="email" id="<?= $escaper->escapeHtmlAttr($inputId) ?>" required
+                   placeholder="<?= $escaper->escapeHtmlAttr($placeholder) ?>"
+                   autocomplete="email"
+                   class="c-input">
+            <button type="submit"
+                    class="btn --primary --sm">
+                <?= $escaper->escapeHtml($buttonText) ?>
+            </button>
+        </div>
+        <?php if ($rcOn) : ?>
+            <div class="mbs-2">
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+            </div>
+        <?php endif; ?>
+    </form>
+</div>

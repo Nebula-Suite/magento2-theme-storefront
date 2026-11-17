@@ -1,0 +1,55 @@
+/*
+ * A square button or link that shows only an icon, for per-line actions such as a cart line's
+ * edit and remove. The markup carries the accessible name; this only sizes and colours the box.
+ * The size is fixed so the row is laid out before the icon paints.
+ */
+.icon-btn {
+    appearance: none;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--icon-btn-size, 2rem);
+    block-size: var(--icon-btn-size, 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control, 0.375rem);
+    background: transparent;
+    color: var(--color-muted, #4b5563);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:hover {
+    background: color-mix(in oklab, var(--color-fg, #111827) 8%, transparent);
+    color: var(--color-fg, #111827);
+}
+.icon-btn.--danger:hover {
+    color: var(--color-error, #d40000);
+}
+.icon-btn:focus-visible {
+    outline: 2px solid var(--ring-focus, currentColor);
+    outline-offset: 2px;
+}
+.icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/*
+ * Opt-in visible label. Hidden unless a skin sets --icon-btn-label-display (for example to inline),
+ * which also needs --icon-btn-labelled-inline-size: auto so the box grows with the text.
+ */
+.icon-btn-label {
+    display: var(--icon-btn-label-display, none);
+    font-size: var(--icon-btn-label-size, 0.875rem);
+    line-height: 1;
+}
+.icon-btn--labelled {
+    inline-size: var(--icon-btn-labelled-inline-size, var(--icon-btn-size, 2rem));
+    gap: var(--icon-btn-labelled-gap, 0.375rem);
+    padding-inline: var(--icon-btn-labelled-padding-inline, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon-btn { transition: none; }
+}

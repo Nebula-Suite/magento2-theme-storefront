@@ -1,0 +1,80 @@
+<?php
+/**
+ * Nebula NFT — downloadable link picker.
+ *
+ * One full-width row per link, stacked in the merchant's order: a file-type
+ * badge, the title and what the link adds, and on the right a real links[]
+ * checkbox inside the row's <label>, so the keyboard, screen readers and a page
+ * without JavaScript all work. A link that adds nothing starts ticked (see
+ * DownloadableData::cards()). The summary beside the rows is
+ * nftDownloadableLinks state. When the links are sold together every row is
+ * plain text saying "Included". A sample opens as a link outside the label, so
+ * following it never ticks the row.
+ *
+ * @var \Magento\Downloadable\Block\Catalog\Product\Links $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\DownloadableData|null $downloadableData */
+$downloadableData = $block->getData('downloadable_data');
+if (!$downloadableData || !($block->getProduct()->isSaleable() && $block->hasLinks())) {
+    return;
+}
+$separate = (bool) $block->getLinksPurchasedSeparately();
+$required = $separate && $block->getLinkSelectionRequired();
+$cards = $downloadableData->cards($block);
+$newWindow = (bool) $block->getIsOpenInNewWindow();
+$hint = $separate
+    ? ($required ? __('required, pick at least one') : __('optional, pick any'))
+    : __('all included');
+?>
+<div<?= $separate ? ' class="bundle"' : '' ?>>
+    <fieldset class="bundle-option" data-download-links<?php if ($required) :
+?> data-required<?php endif; ?> tabindex="-1">
+        <legend>
+            <?= $escaper->escapeHtml($block->getLinksTitle()) ?>
+            <span><?= $escaper->escapeHtml($hint) ?></span>
+        </legend>
+        <?php if ($separate && count($cards) > 1) : ?>
+            <?php // Without JavaScript it could not tick anything, so it stays hidden. ?>
+            <label class="c-dl-all" x-cloak>
+                <input type="checkbox" data-select-all @change="selectAll">
+                <?= $escaper->escapeHtml(__('Select all')) ?>
+            </label>
+        <?php endif; ?>
+        <ul role="list" class="c-dl-rows">
+            <?php foreach ($cards as $card) : ?>
+                <?php $inputId = 'links_' . (int) $card['id']; ?>
+                <li class="c-dl-row">
+                    <?php if ($separate) : ?>
+                        <label for="<?= $escaper->escapeHtmlAttr($inputId) ?>">
+                    <?php else : ?>
+                        <div>
+                    <?php endif; ?>
+                        <span aria-hidden="true"><?= $escaper->escapeHtml($card['fileType'] !== '' ? $card['fileType'] : $card['initials']) ?></span>
+                        <span><?= $escaper->escapeHtml($card['title']) ?></span>
+                        <span><?= $escaper->escapeHtml($card['price']) ?></span>
+                    <?php if ($separate) : ?>
+                            <input type="checkbox" name="links[]"
+                                   id="<?= $escaper->escapeHtmlAttr($inputId) ?>" value="<?= (int) $card['id'] ?>"
+                                   data-link-title="<?= $escaper->escapeHtmlAttr($card['title']) ?>"
+                                   <?= $card['checked'] ? 'checked' : '' ?>>
+                        </label>
+                    <?php else : ?>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($card['sampleUrl'] !== '') : ?>
+                        <a href="<?= $escaper->escapeUrl($card['sampleUrl']) ?>"
+                           aria-label="<?= $escaper->escapeHtmlAttr(__('Sample: %1', $card['title'])) ?>"
+                           <?= $newWindow ? 'target="_blank" rel="noopener"' : '' ?>>
+                            <?= $escaper->escapeHtml(__('Sample')) ?>
+                        </a>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </fieldset>
+    <?php if ($separate) : ?>
+        <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)
+            ->render('Magento_Catalog::partials/selection-summary.phtml', ['titleId' => 'downloadable-summary-title']) ?>
+    <?php endif; ?>
+</div>

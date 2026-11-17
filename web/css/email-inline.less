@@ -1,0 +1,129 @@
+/**
+ * Inlined styles for transactional email.
+ *
+ * Core's `email/header.html` carries `{{inlinecss file="css/email-inline.css"}}`, and that path is
+ * theme scoped. NFT declares no `<parent>` (see decisions/standalone-theme-no-parent.md), so there
+ * is no Blank to fall back to. With the file missing the LESS preprocessor received an empty source
+ * and threw, `Filter::applyInlineCss()` caught it, and every message went out with the exception
+ * text prepended to its body. The send succeeded every time, which is why nothing caught it.
+ *
+ * This file is deliberately SELF CONTAINED. Blank's own `email-inline.less` is 884 bytes of
+ * `@import` into `source/lib/_lib.less` and the rest of Magento's LESS tree, none of which exists
+ * in a Tailwind theme. Copying it compiles to nothing but errors.
+ *
+ * Two constraints shape what is written here, and both differ from the storefront rules:
+ *
+ * 1. **No custom properties.** `var()` is unsupported in Outlook and unreliable elsewhere, so the
+ *    colours are LESS variables holding the base skin values. They are only the fallback: the
+ *    active store's skin and brand colours are runtime config, so Nebula\NftCore\Plugin\Email\
+ *    StoreColours appends the per-store values after this file is compiled.
+ * 2. **Simple selectors only.** The declarations are inlined onto elements by Emogrifier before
+ *    sending. Anything it cannot resolve to an element stays in a `<style>` block that many clients
+ *    discard, so nesting and combinators buy nothing here.
+ *
+ * The class list is core's, taken from the templates in `vendor/magento/*​/view/frontend/email/`.
+ * Visual design is intentionally restrained: this restores what the emails already expect rather
+ * than proposing a look for them.
+ */
+
+@mail-surface: #ffffff;
+@mail-fg: #111827;
+@mail-muted: #4b5563;
+@mail-border: #e5e7eb;
+@mail-primary: #111827;
+@mail-on-primary: #ffffff;
+
+/* Frame */
+
+.wrapper {
+    background-color: @mail-surface;
+    width: 100%;
+}
+
+.wrapper-inner,
+.inner-wrapper {
+    width: 100%;
+}
+
+.main,
+.main-content {
+    color: @mail-fg;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Header and footer chrome */
+
+.header {
+    padding: 24px 0;
+}
+
+.logo {
+    border: 0;
+    height: auto;
+    max-width: 180px;
+}
+
+.footer {
+    border-top: 1px solid @mail-border;
+    color: @mail-muted;
+    font-size: 13px;
+    line-height: 1.5;
+    padding-top: 20px;
+}
+
+/* Body copy */
+
+.greeting {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.email-intro,
+.closing {
+    margin: 0 0 16px;
+}
+
+.email-summary {
+    margin: 0 0 20px;
+}
+
+.email-information,
+.message-info,
+.message-details,
+.method-info,
+.address-details,
+.order-details {
+    color: @mail-fg;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.address-details,
+.method-info {
+    color: @mail-muted;
+}
+
+/* Call to action. Core renders this as a table, so the anchor carries the appearance. */
+
+.button a,
+a.button {
+    background-color: @mail-primary;
+    border-radius: 6px;
+    color: @mail-on-primary;
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 24px;
+    text-decoration: none;
+}
+
+/* Applied where a URL is printed for clients that cannot follow links. */
+
+.no-link a,
+a.no-link {
+    color: @mail-muted;
+    text-decoration: none;
+}

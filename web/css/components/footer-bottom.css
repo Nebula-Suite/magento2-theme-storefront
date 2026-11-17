@@ -1,0 +1,21 @@
+/* Optional "Back to top" link in the footer copyright row (partials/footer-back-to-top.phtml). */
+.footer-back-to-top {
+    white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+.footer-back-to-top:hover {
+    color: var(--color-fg, #111827);
+    text-decoration: underline;
+}
+
+/* The centre line of the copyright row (partials/footer-centre-text.phtml). */
+.footer-centre-text {
+    font-family: var(--footer-centre-font, inherit);
+    font-size: var(--footer-centre-size, inherit);
+    letter-spacing: var(--footer-centre-tracking, normal);
+    text-transform: var(--footer-centre-transform, none);
+}

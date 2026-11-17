@@ -1,0 +1,289 @@
+<?php
+/**
+ * Nebula NFT — header actions (shared across header variants).
+ *
+ * Search, account menu, the `nft.header.actions` slot for module icons, wishlist and mini cart,
+ * plus the secondary controls (header-secondary) from `md` up. Shared so header variants only differ in
+ * layout, not in these controls. Rendered via the
+ * Partial renderer with `icons` and `theme_config` in the data, and an optional
+ * `search_toggle_class` for a variant that shows its own search input from some
+ * width and hides this disclosure there (`lg:hidden`), and `secondary` false for a variant that
+ * renders header-secondary in a bar of its own.
+ *
+ * The account menu and the mini cart open as set in Account and Cart Display: a popover anchored
+ * to its icon (Popover API, CSS anchor positioning) or a side panel (a modal <dialog>). The
+ * browser handles light dismiss, Escape, focus trap and focus return in both, so Alpine keeps only
+ * the customer and cart state. Styles: web/css/components/header-panel.css.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getIcons();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$searchToggleClass = (string) $block->getData('search_toggle_class');
+$showSecondary = $block->getData('secondary') !== false;
+/** @var \Magento\Framework\View\Element\Template|false $header */
+$header = $block->getLayout()->getBlock('nft.header');
+/** @var \Nebula\NftCore\ViewModel\CreateAccountLink|null $createAccount */
+$createAccount = $header ? $header->getData('create_account') : null;
+$showCreate = $createAccount
+    ? $createAccount->isVisible($header->getData('create_account_visible'))
+    : true;
+$createUrl = $createAccount
+    ? $createAccount->url($header->getData('create_account_route'))
+    : $block->getUrl('customer/account/create');
+/** @var \Nebula\NftCore\ViewModel\ReCaptcha|null $recaptcha */
+$recaptcha = $header ? $header->getData('recaptcha') : null;
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_CUSTOMER_LOGIN;
+$rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
+$searchLayout = $themeConfig ? $themeConfig->headerSearchLayout() : \Nebula\NftCore\ViewModel\ThemeConfig::SEARCH_LAYOUT_PANEL;
+$sheet = $searchLayout === \Nebula\NftCore\ViewModel\ThemeConfig::SEARCH_LAYOUT_SHEET;
+$side = $themeConfig
+    && $themeConfig->headerPanelDisplay() === \Nebula\NftCore\ViewModel\ThemeConfig::PANEL_DISPLAY_SIDE;
+$field = static fn (array $data): string => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+$panelTag = $side ? 'dialog' : 'div';
+$panelClass = $side ? 'c-header-panel --side' : 'c-header-panel --popover';
+/**
+ * The trigger attributes that open the panel with this id.
+ *
+ * @param string $id
+ * @return string
+ */
+$opens = static fn (string $id): string => $side
+    ? 'commandfor="' . $id . '" command="show-modal" aria-haspopup="dialog"'
+    : 'popovertarget="' . $id . '"';
+/**
+ * The panel attributes beyond id and class. A modal dialog is named by its heading and closes on a
+ * backdrop click; a popover light dismisses.
+ *
+ * @param string $titleId
+ * @return string
+ */
+$panelAttributes = static fn (string $titleId): string => $side
+    ? 'closedby="any" aria-labelledby="' . $titleId . '"'
+    : 'popover';
+?>
+<div class="c-header-actions">
+    <?php // A disclosure at every width: the 1280px header row cannot hold an open
+          // input beside the inline nav (#135, #342). ?>
+    <?php // The panel anchors to the header's positioned box, so it spans the header. The sheet
+          // anchors to the icon from sm; below sm it spans the header too, as the icon is near
+          // the left edge there (#375). ?>
+    <details class="c-search-toggle<?= $sheet ? ' --sheet' : '' ?> <?= $escaper->escapeHtmlAttr($searchToggleClass) ?>">
+        <summary aria-label="<?= $escaper->escapeHtmlAttr(__('Search')) ?>"
+                 class="header-action --disclosure">
+            <?= /* @noEscape */ $icons->render('search') ?>
+        </summary>
+        <div class="c-search-panel --<?= $escaper->escapeHtmlAttr($searchLayout) ?>">
+            <div>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/header-search.phtml', [
+                    'wrapper_class' => 'block',
+                    'input_class' => 'c-input',
+                    'input_id' => 'search-panel',
+                    'icons' => $icons,
+                    'theme_config' => $themeConfig,
+                    'leading_icon' => true,
+                    'in_panel' => true,
+                ]) ?>
+            </div>
+        </div>
+    </details>
+
+    <?php if ($showSecondary) : ?>
+        <div class="c-header-secondary">
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/header-secondary.phtml', [
+                'icons' => $icons,
+                'theme_config' => $themeConfig,
+            ]) ?>
+        </div>
+    <?php endif; ?>
+
+    <div x-data="nftCustomer">
+        <button type="button" <?= /* @noEscape */ $opens('nft-account-panel') ?>
+                aria-label="<?= $escaper->escapeHtmlAttr(__('My Account')) ?>"
+                class="header-action c-header-panel-trigger --account">
+            <?= /* @noEscape */ $icons->render('user') ?>
+            <span x-show="isLoggedIn" x-cloak x-text="firstname"></span>
+        </button>
+        <<?= /* @noEscape */ $panelTag ?> id="nft-account-panel" class="<?= /* @noEscape */ $panelClass ?> --account"
+            <?= /* @noEscape */ $panelAttributes('nft-account-panel-title') ?>>
+        <?php if ($side) : ?>
+            <div>
+                <h2 id="nft-account-panel-title"><?= $escaper->escapeHtml(__('My Account')) ?></h2>
+                <button type="button" commandfor="nft-account-panel" command="close" class="icon-btn"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>">
+                    <?= /* @noEscape */ $icons->render('close', '', 20) ?>
+                </button>
+            </div>
+        <?php endif; ?>
+            <div class="c-account-menu">
+                <template x-if="isLoggedIn">
+                    <div>
+                        <p><?= $escaper->escapeHtml(__('Hi,')) ?> <span x-text="firstname"></span></p>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account')) ?>"><?= $escaper->escapeHtml(__('My Account')) ?></a>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/history')) ?>"><?= $escaper->escapeHtml(__('My Orders')) ?></a>
+                        <?php // Cache invalidation on logout is handled systemically in the customerData
+                              // store (isLogoutLanding on customer/account/logoutSuccess), so this is a
+                              // plain link — no inline handler (which the CSP Alpine build would reject). ?>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account/logout')) ?>"
+                          ><?= $escaper->escapeHtml(__('Sign Out')) ?></a>
+                    </div>
+                </template>
+                <?php // Not an x-if template: form-key.ts fills input[name=form_key] once at load, so the
+                      // form must already be in the DOM. ?>
+                <div x-show="!isLoggedIn" x-cloak>
+                    <form action="<?= $escaper->escapeUrl($block->getUrl('customer/account/loginPost')) ?>" method="post"
+                          class="flow flow-4" id="panel-login-form"<?= /* @noEscape */ $rcOn ? $recaptcha->formAttributes($rcFormId) : '' ?>>
+                        <?= /* @noEscape */ $field(['name' => 'login[username]', 'id' => 'panel-email', 'input_type' => 'email', 'label' => __('Email'), 'required' => true, 'autocomplete' => 'email']) ?>
+                        <?= /* @noEscape */ $field(['name' => 'login[password]', 'id' => 'panel-pass', 'input_type' => 'password', 'label' => __('Password'), 'required' => true, 'autocomplete' => 'current-password']) ?>
+<?php if ($rcOn) : ?>
+                        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+<?php endif; ?>
+                        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Sign In'), 'variant' => 'primary', 'size' => 'md', 'full' => true]) ?>
+                        <input type="hidden" name="form_key" value="">
+                    </form>
+                    <p>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account/forgotpassword')) ?>"><?= $escaper->escapeHtml(__('Forgot your password?')) ?></a>
+<?php if ($showCreate) : ?>
+                        <a href="<?= $escaper->escapeUrl($createUrl) ?>"><?= $escaper->escapeHtml(__('Create Account')) ?></a>
+<?php endif; ?>
+                    </p>
+                </div>
+            </div>
+        </<?= /* @noEscape */ $panelTag ?>>
+    </div>
+
+<?php // Unindented so an empty slot emits no whitespace. ?>
+<?php $moduleActions = trim((string) $block->getLayout()->renderElement('nft.header.actions')); ?>
+<?php if ($moduleActions !== '') : ?>
+    <?= /* @noEscape */ $moduleActions ?>
+
+<?php endif; ?>
+    <?php if (!$themeConfig || $themeConfig->wishlistActive()) : ?>
+    <a href="<?= $escaper->escapeUrl($block->getUrl('wishlist')) ?>" x-data="nftWishlist" @click="openLogin"
+       aria-label="<?= $escaper->escapeHtmlAttr(__('Wishlist')) ?>"
+       class="header-action">
+        <?= /* @noEscape */ $icons->render('heart') ?>
+        <span x-show="count > 0" x-cloak x-text="count"
+              class="badge"></span>
+    </a>
+    <?php endif; ?>
+
+    <?php // nft-cart-updated reveals the panel after an add to cart. ?>
+    <div x-data="nftMinicart" @nft-cart-updated.window="reveal">
+        <button type="button" <?= /* @noEscape */ $opens('nft-minicart-panel') ?>
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Cart')) ?>"
+                class="header-action c-header-panel-trigger --cart">
+            <?= /* @noEscape */ $icons->render('cart') ?>
+            <span x-show="count > 0" x-cloak x-text="count"
+                  class="badge"></span>
+        </button>
+
+        <<?= /* @noEscape */ $panelTag ?> id="nft-minicart-panel" x-ref="panel" class="<?= /* @noEscape */ $panelClass ?> --cart"
+            <?= /* @noEscape */ $panelAttributes('nft-minicart-panel-title') ?>>
+            <div>
+                <h2 id="nft-minicart-panel-title"><?= $escaper->escapeHtml(__('Cart')) ?></h2>
+        <?php if ($side) : ?>
+                <button type="button" commandfor="nft-minicart-panel" command="close" class="icon-btn"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>">
+                    <?= /* @noEscape */ $icons->render('close', '', 20) ?>
+                </button>
+        <?php endif; ?>
+            </div>
+            <div class="c-minicart">
+                <template x-if="!loaded && !failed">
+                    <p data-section="status" role="status"><?= $escaper->escapeHtml(__('Loading...')) ?></p>
+                </template>
+                <template x-if="failed">
+                    <div data-section="status" role="alert">
+                        <p><?= $escaper->escapeHtml(__('Your cart could not be loaded.')) ?></p>
+                        <button type="button" @click="retry"><?= $escaper->escapeHtml(__('Try again')) ?></button>
+                    </div>
+                </template>
+                <template x-if="loaded && items.length === 0">
+                    <p data-section="status"><?= $escaper->escapeHtml(__('Your cart is empty.')) ?></p>
+                </template>
+                <template x-if="items.length > 0">
+                    <div>
+                        <ul role="list">
+                            <template x-for="item in items" :key="item.item_id">
+                                <li>
+                                    <img :src="item.product_image.src" :alt="item.product_image.alt">
+                                    <div>
+                                        <a :href="item.product_url" x-text="productName(item)"></a>
+                                        <?php // optionLines() returns raw typed text such as "<img …>": keep x-text, x-html would inject it. ?>
+                                        <template x-if="optionLines(item).length">
+                                            <dl>
+                                                <template x-for="line in optionLines(item)" :key="line.label">
+                                                    <div>
+                                                        <dt x-text="line.label + ':'"></dt>
+                                                        <dd x-text="line.value"></dd>
+                                                    </div>
+                                                </template>
+                                            </dl>
+                                        </template>
+                                        <template x-if="itemLabels(item).length">
+                                            <div data-section="labels">
+                                                <template x-for="(label, index) in itemLabels(item)" :key="index">
+                                                    <span :class="label.class">
+                                                        <template x-if="label.image">
+                                                            <img :src="label.image" :alt="label.text">
+                                                        </template>
+                                                        <template x-if="!label.image">
+                                                            <span x-text="label.text"></span>
+                                                        </template>
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        <div data-section="actions">
+                                            <form @submit.prevent="updateQty">
+                                                <input type="hidden" name="item_id" :value="item.item_id">
+                                                <label :for="'minicart-qty-' + item.item_id"><?= $escaper->escapeHtml(__('Qty')) ?></label>
+                                                <input type="number" name="item_qty" :id="'minicart-qty-' + item.item_id" :value="item.qty"
+                                                       min="0" step="any" inputmode="decimal" required
+                                                       class="c-input">
+                                                <button type="submit" :disabled="busy" class="icon-btn">
+                                                    <?= /* @noEscape */ $icons->render('check', '', 20) ?>
+                                                    <span class="sr-only"><?= $escaper->escapeHtml(__('Update')) ?> <span x-text="productName(item)"></span></span>
+                                                </button>
+                                            </form>
+                                            <button type="button" :data-item-id="item.item_id" @click="removeItem" :disabled="busy"
+                                                    class="icon-btn --danger">
+                                                <?= /* @noEscape */ $icons->render('trash', '', 20) ?>
+                                                <span class="sr-only"><?= $escaper->escapeHtml(__('Remove')) ?> <span x-text="productName(item)"></span></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div x-nfthtml="item.product_price"></div>
+                                </li>
+                            </template>
+                        </ul>
+                        <div data-section="subtotal">
+                            <span><?= $escaper->escapeHtml(__('Subtotal')) ?></span>
+                            <span x-nfthtml="subtotal"></span>
+                        </div>
+                        <div data-section="buttons">
+                            <a href="<?= $escaper->escapeUrl($block->getUrl('checkout/cart')) ?>" class="btn --tertiary --sm">
+                                <?= $escaper->escapeHtml(__('View Cart')) ?>
+                            </a>
+                            <a href="<?= $escaper->escapeUrl($block->getUrl('checkout')) ?>" class="btn --primary --sm">
+                                <?= $escaper->escapeHtml(__('Checkout')) ?>
+                            </a>
+                        </div>
+                        <?php // Optional accepted-payment marks (Siteation StoreInfo Payments). The block
+                              // is defined on nft.header only when that module is installed, so this hook
+                              // renders nothing otherwise — no hard dependency on the module. ?>
+                        <?php $paymentMarks = $block->getLayout()->getBlock('nft.minicart.payment.marks'); ?>
+                        <?php if ($paymentMarks) : ?>
+                            <?= /* @noEscape */ $paymentMarks->toHtml() ?>
+                        <?php endif; ?>
+                    </div>
+                </template>
+            </div>
+        </<?= /* @noEscape */ $panelTag ?>>
+    </div>
+</div>

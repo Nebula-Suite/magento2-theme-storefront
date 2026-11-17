@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NFT footer USP strip for Siteation StoreInfo USPs.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+/** @var \Nebula\NftCore\ViewModel\FooterUsps|null $footerUsps */
+$footerUsps = $block->getFooterUsps();
+if ($themeConfig && $footerUsps && $footerUsps->isOwnedBy($themeConfig->footerVariant())) {
+    return;
+}
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfoUsps\ViewModel\StoreInfoUsps|null $usps */
+$usps = $optional->get(\Siteation\StoreInfoUsps\ViewModel\StoreInfoUsps::class);
+if (!$usps) {
+    return;
+}
+$items = $usps->getFooterUsps();
+if (!$items) {
+    return;
+}
+$sprite = $block->getViewFileUrl('Siteation_StoreInfoUsps::images/usps.svg');
+?>
+<div class="border-b border-border bg-muted/10">
+    <ul role="list" class="mx-auto flex max-w-7xl px-4 py-5 lg:px-8 gap-3 sm:gap-y-3 sm:gap-x-10 flex-col sm:flex-row sm:flex-wrap justify-center items-center text-fg text-sm leading-normal font-medium"
+        aria-label="<?= $escaper->escapeHtmlAttr(__('Our selling points')) ?>">
+        <?php foreach ($items as $usp) : ?>
+            <?php if (empty($usp['content'])) {
+continue; } ?>
+            <li class="flex items-center justify-center gap-2">
+                <?php if (!empty($usp['icon_name'])) : ?>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="size-5 flex-none text-accent" aria-hidden="true">
+                        <use href="<?= $escaper->escapeUrl($sprite) ?>#<?= $escaper->escapeHtmlAttr($usp['icon_name']) ?>"/>
+                    </svg>
+                <?php endif; ?>
+                <span><?= $escaper->escapeHtml($usp['content'], ['a', 'strong', 'em', 'br']) ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

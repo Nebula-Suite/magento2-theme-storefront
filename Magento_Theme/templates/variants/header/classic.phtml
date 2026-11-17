@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * Nebula NFT — header variant: classic (logo left, inline menu, actions right).
+ * Rendered by the header dispatcher via the Partial renderer with `icons`,
+ * `theme_config` and the pre-rendered `navigation_html` in the data.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getIcons();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+$classes = $themeConfig ? $themeConfig->headerClasses() : [];
+$cls = static fn (string $slot, string $structure = ''): string => trim($structure . ' ' . ($classes[$slot] ?? ''));
+$navigationHtml = (string) $block->getData('navigation_html');
+$logo = $block->getLogo();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$headerBgClass = $themeConfig ? $themeConfig->headerBgClass() : 'bg-bg';
+?>
+<div x-data="nftNavigation" @keydown.escape.window="escapeClose()" data-nav-anchor
+     class="<?= $escaper->escapeHtmlAttr($cls('header', $headerBgClass)) ?>">
+    <div class="<?= $escaper->escapeHtmlAttr($cls('band', 'nft-header-row')) ?>">
+        <div class="<?= $escaper->escapeHtmlAttr($cls('start')) ?>">
+            <button type="button" popovertarget="nft-nav-mobile"
+                    :aria-expanded="mobileOpen ? 'true' : 'false'"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Toggle menu')) ?>"
+                    class="nft-nav-toggle header-action @6xl:hidden">
+                <?= /* @noEscape */ $icons->render('menu', 'h-6 w-6', 24, ['x-show' => '!mobileOpen']) ?>
+                <?= /* @noEscape */ $icons->render('close', 'h-6 w-6', 24, ['x-show' => 'mobileOpen', 'x-cloak' => '']) ?>
+            </button>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/logo.phtml', [
+                'logo' => $logo,
+                'context' => 'header',
+                'text_class' => $cls('brand'),
+            ]) ?>
+        </div>
+
+        <?= /* @noEscape */ $navigationHtml ?>
+
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/header-actions.phtml', [
+            'icons' => $icons,
+            'theme_config' => $themeConfig,
+        ]) ?>
+    </div>
+</div>

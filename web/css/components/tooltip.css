@@ -1,0 +1,117 @@
+/*
+ * Info bubble revealed on hover and keyboard focus of a real <button> trigger. Prefer the
+ * native `title` attribute for plain text.
+ *
+ *   <span class="tooltip">
+ *     <button type="button" aria-describedby="t1"
+ *             aria-label="More information">…icon…</button>
+ *     <span role="tooltip" id="t1">Helpful text.</span>
+ *   </span>
+ */
+.tooltip {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+}
+
+.tooltip > button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--tooltip-trigger-size, 1.25rem);
+    block-size: var(--tooltip-trigger-size, 1.25rem);
+    padding: 0;
+    border: 0 solid transparent;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    line-height: 0;
+    cursor: help;
+    transition: color 0.15s ease;
+}
+.tooltip > button:hover {
+    color: var(--color-fg);
+}
+.tooltip > button:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+}
+.tooltip > button svg {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.tooltip > [role="tooltip"] {
+    position: absolute;
+    inset-block-end: calc(100% + 0.5rem);       /* above the trigger */
+    inset-inline-start: 50%;
+    z-index: 30;
+    inline-size: max-content;
+    max-inline-size: var(--tooltip-max-width, 16rem);
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: var(--shadow-pop);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+    text-align: start;
+    white-space: normal;
+    /* Hidden until hovered/focused; not focusable/announced while hidden. */
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% 0.25rem;
+    transition: opacity 0.15s ease, translate 0.15s ease, visibility 0s linear 0.15s;
+}
+
+/* For a trigger near the inline end of its container: the bubble grows back from the
+ * trigger instead of centring on it, so it cannot push past a narrow viewport. */
+.tooltip.--end > [role="tooltip"] {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    translate: 0 0.25rem;
+}
+.tooltip.--end > [role="tooltip"]::after {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--tooltip-trigger-size, 1.25rem) / 2);
+    translate: 50% -1px;
+}
+
+/* The arrow — a token-coloured triangle centred under the bubble, with a 1px
+ * border seam matching the bubble's border. */
+.tooltip > [role="tooltip"]::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    inline-size: 0.75rem;
+    block-size: 0.375rem;
+    translate: -50% -1px;
+    background: var(--color-surface);
+    /* Downward triangle via clip-path, keeping the fill token-driven. */
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    box-shadow: none;
+}
+
+.tooltip:hover > [role="tooltip"],
+.tooltip > button:focus-visible + [role="tooltip"] {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+    transition: opacity 0.15s ease, translate 0.15s ease, visibility 0s;
+}
+.tooltip.--end:hover > [role="tooltip"],
+.tooltip.--end > button:focus-visible + [role="tooltip"] {
+    translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tooltip > [role="tooltip"] { transition: opacity 0.15s ease, visibility 0s linear 0.15s; translate: -50% 0; }
+    .tooltip > button { transition: none; }
+    .tooltip.--end > [role="tooltip"] { translate: 0 0; }
+}

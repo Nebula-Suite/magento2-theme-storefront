@@ -1,0 +1,65 @@
+/* Fylgja .btn (class-only build) bound to the token contract. Variants and sizes are --modifier classes. */
+.btn {
+    font-family: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    --btn-radius: var(--radius-control);
+    --btn-border-width: 0;
+    min-block-size: var(--control-height, auto);
+}
+.btn:focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+.btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+}
+/* Dim, and keep the variant's own colours rather than Fylgja's disabled fill. */
+.btn:is(:disabled, .is-disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: var(--btn-bg, transparent);
+    border-color: var(--btn-stroke, transparent);
+    color: var(--btn-color, currentcolor);
+}
+
+.btn:where(.--primary) {
+    --btn-bg: var(--color-primary);
+    --btn-color: var(--color-on-primary);
+    --btn-hover-bg: var(--color-primary-hover);
+    --btn-font-weight: 600;
+}
+.btn:where(.--secondary) {
+    --btn-border-width: 1px;
+    --btn-stroke: var(--color-accent);
+    --btn-color: var(--color-accent);
+    --btn-font-weight: 500;
+    --btn-hover-bg: var(--color-primary);
+    --btn-hover-color: var(--color-on-primary);
+}
+.btn:where(.--tertiary) {
+    --btn-border-width: 1px;
+    --btn-stroke: var(--color-border);
+    --btn-color: var(--color-fg);
+    --btn-font-weight: 500;
+    --btn-hover-bg: color-mix(in oklab, var(--color-muted), transparent 90%);
+}
+/* The raw error token is not a usable fill; see tokens.css. */
+.btn:where(.--danger) {
+    --btn-bg: var(--color-error-fill);
+    --btn-color: #fff;
+    --btn-font-weight: 500;
+    --btn-hover-bg: color-mix(in oklab, var(--color-error-fill), black 10%);
+}
+.btn:where(.--danger-outline) {
+    --btn-border-width: 1px;
+    --btn-stroke: var(--color-border);
+    --btn-color: var(--color-error);
+    --btn-font-weight: 500;
+    --btn-hover-bg: color-mix(in oklab, var(--color-error) 8%, transparent);
+}
+
+.btn:where(.--sm) { --btn-py: 0.5rem;  --btn-px: 1rem;   }
+.btn:where(.--md) { --btn-py: 0.75rem; --btn-px: 1.5rem; }
+.btn:where(.--lg) { --btn-py: 0.75rem; --btn-px: 2rem;   }

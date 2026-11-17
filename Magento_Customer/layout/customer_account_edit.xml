@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — account information edit (gap fill). Uses the customer_account
+ * shell (nav sidebar). Native POST to customer/account/editPost.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Form\Edit" name="customer_edit" template="Magento_Customer::form/edit.phtml" cacheable="false">
+                <arguments>
+                    <argument name="assistance" xsi:type="object">Magento\LoginAsCustomerAssistance\ViewModel\ShoppingAssistanceViewModel</argument>
+                    <!-- The post that failed, so a wrong current password does not also lose what was typed. -->
+                    <argument name="posted_data" xsi:type="object">Nebula\NftCore\ViewModel\CustomerFormData</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

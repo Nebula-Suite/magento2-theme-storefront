@@ -1,0 +1,51 @@
+<?php
+/**
+ * Nebula NFT — secondary header controls: dark-mode toggle, store-view and
+ * currency switchers, compare link.
+ *
+ * One source for two placements: header-actions shows it in the header row from
+ * `md` up, and the four menu variants show it in the mobile drawer footer below
+ * `md`, where the row has room only for search, account, wishlist and cart
+ * (#369). Moving language and currency into the drawer matches Magento's own
+ * mobile header.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getIcons();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+?>
+<?php if ($themeConfig && $themeConfig->showToggle()) : ?>
+    <button type="button" x-data="nftTheme" @click="toggle()"
+            aria-label="<?= $escaper->escapeHtmlAttr(__('Toggle dark mode')) ?>"
+            class="header-secondary-action">
+        <?= /* @noEscape */ $icons->render('sun', '', 24, ['x-show' => '!dark']) ?>
+        <?= /* @noEscape */ $icons->render('moon', '', 24, ['x-show' => 'dark', 'x-cloak' => '']) ?>
+    </button>
+<?php endif; ?>
+
+<?php // Header switchers (Tier 1 set #10). The vendor blocks self-suppress on a
+      // single store / store view / currency, so they emit nothing by default. ?>
+<?= /* @noEscape */ $block->getLayout()
+    ->createBlock(\Magento\Store\Block\Switcher::class)
+    ->setTemplate('Magento_Store::switch/stores.phtml')->toHtml() ?>
+<?= /* @noEscape */ $block->getLayout()
+    ->createBlock(\Magento\Store\Block\Switcher::class)
+    ->setTemplate('Magento_Store::switch/languages.phtml')->toHtml() ?>
+<?= /* @noEscape */ $block->getLayout()
+    ->createBlock(\Magento\Directory\Block\Currency::class)
+    ->setTemplate('Magento_Directory::currency.phtml')->toHtml() ?>
+
+<?php // Compare list (Product Compare set). Shown only once the visitor has
+      // items to compare; the count comes from the customerData store's
+      // cached `compare-products` section. ?>
+<a href="<?= $escaper->escapeUrl($block->getUrl('catalog/product_compare')) ?>" x-data="nftCompare"
+   x-show="count > 0" x-cloak :href="listUrl || '<?= $escaper->escapeUrl($block->getUrl('catalog/product_compare')) ?>'"
+   aria-label="<?= $escaper->escapeHtmlAttr(__('Compare Products')) ?>"
+   class="header-secondary-action">
+    <?= /* @noEscape */ $icons->render('compare') ?>
+    <span x-show="count > 0" x-cloak x-text="count"
+          class="badge"></span>
+</a>

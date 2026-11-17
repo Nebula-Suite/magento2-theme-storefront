@@ -1,0 +1,45 @@
+<?php
+/**
+ * Nebula NFT — dashboard account information and newsletter status.
+ *
+ * @var \Magento\Customer\Block\Account\Dashboard\Info $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$customer = $block->getCustomer();
+?>
+<div class="account-dashboard">
+    <section class="account-block">
+        <div class="account-head">
+            <h2><?= $escaper->escapeHtml(__('Account Information')) ?></h2>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account/edit')) ?>">
+                <?= $escaper->escapeHtml(__('Edit')) ?>
+            </a>
+        </div>
+        <?php if ($customer) : ?>
+            <p><?= $escaper->escapeHtml($block->getName()) ?></p>
+            <p data-muted><?= $escaper->escapeHtml($customer->getEmail()) ?></p>
+        <?php endif; ?>
+        <a href="<?= $escaper->escapeUrl($block->getChangePasswordUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Change Password')) ?>
+        </a>
+    </section>
+
+    <?php if ($block->isNewsletterEnabled()) : ?>
+        <section class="account-block">
+            <div class="account-head">
+                <h2><?= $escaper->escapeHtml(__('Newsletters')) ?></h2>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('newsletter/manage')) ?>">
+                    <?= $escaper->escapeHtml(__('Edit')) ?>
+                </a>
+            </div>
+            <p>
+                <?php if ($block->getIsSubscribed()) : ?>
+                    <?= $escaper->escapeHtml(__('You are subscribed to "General Subscription".')) ?>
+                <?php else : ?>
+                    <?= $escaper->escapeHtml(__('You aren\'t subscribed to our newsletter.')) ?>
+                <?php endif; ?>
+            </p>
+        </section>
+    <?php endif; ?>
+</div>
+<?= $block->getChildHtml('additional_blocks') ?>

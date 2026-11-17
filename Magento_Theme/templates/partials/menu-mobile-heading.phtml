@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * Nebula NFT — default block of the mobile menu heading slot.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\MobileMenu $mobileMenu */
+$mobileMenu = $block->getMobileMenu();
+$heading = $mobileMenu->heading();
+if ($heading === '') {
+    return;
+}
+?>
+<p class="nft-nav-mobile-heading"><?= $escaper->escapeHtml($heading) ?></p>

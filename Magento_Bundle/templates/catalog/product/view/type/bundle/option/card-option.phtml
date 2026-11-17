@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * Nebula NFT — bundle option renderer for all four input types.
+ *
+ * The select, radio, checkbox and multi option templates all delegate here: a
+ * drop-down and a radio become
+ * single-choice cards, a checkbox and a multi select become multi-choice cards.
+ * The markup lives in option/cards.phtml; this template only gathers its data
+ * from the renderer block and the BundleData view model on the options block.
+ *
+ * @var \Magento\Bundle\Block\Catalog\Product\View\Type\Bundle\Option $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$option = $block->getOption();
+// On the options block where this theme declares it, else on product.info, where view.phtml reads it.
+/** @var \Nebula\NftCore\ViewModel\BundleData|null $bundleData */
+$bundleData = ($block->getParentBlock() ? $block->getParentBlock()->getData('bundle_data') : null)
+    ?: ($block->getLayout()->getBlock('product.info') ? $block->getLayout()->getBlock('product.info')->getData('bundle_data') : null);
+if (!$bundleData || !$option->getSelections()) {
+    return;
+}
+$kind = match ((string) $option->getType()) {
+    'checkbox' => 'checkbox',
+    'multi' => 'multi',
+    default => 'radio',
+};
+[$qty, $canChangeQty] = $block->getDefaultValues();
+$cards = $bundleData->cards($block);
+$chosen = array_values(array_filter($cards, static fn (array $c): bool => $c['selected']))[0] ?? $cards[0];
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?= /* @noEscape */ $partial->render('Magento_Bundle::catalog/product/view/type/bundle/option/cards.phtml', [
+    'optionId' => (int) $option->getId(),
+    'title' => (string) $option->getTitle(),
+    'kind' => $kind,
+    'required' => (bool) $option->getRequired(),
+    'rule' => $bundleData->optionRule((string) $option->getType(), (bool) $option->getRequired()),
+    'content' => $bundleData->optionContent($option),
+    'single' => (bool) $block->showSingle(),
+    'cards' => $cards,
+    'qty' => (float) $qty,
+    'canChangeQty' => (bool) $canChangeQty,
+    'qtyDecimal' => (bool) $chosen['qtyDecimal'],
+    'formatQty' => [$bundleData, 'formatQty'],
+]);

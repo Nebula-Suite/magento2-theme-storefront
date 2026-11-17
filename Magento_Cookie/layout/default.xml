@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — cookie consent banner (Tier 4).
+ *
+ * The base-layout reset stripped Magento_Cookie's blocks. Re-add only the
+ * notices banner (the one visible surface) into after.body.start with the NFT
+ * template; the legacy cookie_config (Js\Cookie session widget) is NOT re-added
+ * (NFT does not use mage/cookies). The banner self-suppresses unless
+ * web/cookie/cookie_restriction is enabled.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="after.body.start">
+            <block class="Magento\Cookie\Block\Html\Notices" name="cookie_notices"
+                   template="Magento_Cookie::html/notices.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,110 @@
+<?php
+/**
+ * Nebula NFT — advanced search form.
+ *
+ * One field per searchable attribute, submitted by GET to catalogsearch/advanced/result
+ * with core's parameter names: `code`, `code[]` for multi-value selects, and
+ * `code[from]` / `code[to]` for ranges. Native inputs replace core's jQuery validation
+ * and calendar widget; the date inputs send Y-m-d, which core parses with strtotime.
+ *
+ * @var \Magento\CatalogSearch\Block\Advanced\Form $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Magento\CatalogSearch\Helper\Data $catalogSearchHelper */
+$catalogSearchHelper = $block->getData('catalogSearchHelper');
+$maxQueryLength = (int) $catalogSearchHelper->getMaxQueryLength();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$request = $block->getRequest();
+
+/**
+ * Render a from/to pair of inputs; the group carries the visible label, each input a hidden one.
+ *
+ * @param \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute
+ * @param string $label visible label
+ * @param string $type input type
+ * @param array<string, string> $extra extra attributes for both inputs
+ * @return string
+ */
+$range = static function ($attribute, string $label, string $type, array $extra = []) use ($block, $escaper): string {
+    $code = (string) $attribute->getAttributeCode();
+    $attributes = '';
+    foreach ($extra as $name => $value) {
+        $attributes .= ' ' . $name . '="' . $escaper->escapeHtmlAttr($value) . '"';
+    }
+    $html = '';
+    foreach (['from' => __('From'), 'to' => __('To')] as $part => $partLabel) {
+        $id = $part === 'from' ? $code : $code . '_to';
+        $html .= '<label for="' . $escaper->escapeHtmlAttr($id) . '" class="sr-only">'
+            . $escaper->escapeHtml($label . ' ' . $partLabel) . '</label>'
+            . '<input type="' . $escaper->escapeHtmlAttr($type) . '"'
+            . ' name="' . $escaper->escapeHtmlAttr($code . '[' . $part . ']') . '"'
+            . ' id="' . $escaper->escapeHtmlAttr($id) . '"'
+            . ' value="' . $escaper->escapeHtmlAttr((string) $block->getAttributeValue($attribute, $part)) . '"'
+            . ' placeholder="' . $escaper->escapeHtmlAttr($partLabel) . '"'
+            . $attributes . ' class="c-input flex-1">';
+    }
+    return $html;
+};
+?>
+<div class="mx-auto max-w-7xl px-(--page-gutter) pbs-6">
+    <form action="<?= $escaper->escapeUrl($block->getSearchPostUrl()) ?>" method="get"
+          class="flow max-w-xl flow-4">
+        <?php foreach ($block->getSearchableAttributes() as $attribute) : ?>
+            <?php
+            $code = (string) $attribute->getAttributeCode();
+            $label = (string) __($block->getAttributeLabel($attribute));
+            $inputType = $block->getAttributeInputType($attribute);
+            ?>
+            <?php if ($inputType === 'number' || $inputType === 'price' || $inputType === 'date') : ?>
+                <div class="c-field" role="group" aria-labelledby="<?= $escaper->escapeHtmlAttr($code) ?>-label">
+                    <span id="<?= $escaper->escapeHtmlAttr($code) ?>-label" class="c-label"><?= $escaper->escapeHtml($label) ?></span>
+                    <div class="flex items-center gap-2">
+                        <?php if ($inputType === 'date') : ?>
+                            <?= /* @noEscape */ $range($attribute, $label, 'date') ?>
+                        <?php elseif ($inputType === 'price') : ?>
+                            <?= /* @noEscape */ $range($attribute, $label, 'number', ['min' => '0', 'step' => 'any']) ?>
+                            <span class="text-sm text-muted"><?= $escaper->escapeHtml($block->getCurrency($attribute)) ?></span>
+                            <input type="hidden" name="<?= $escaper->escapeHtmlAttr($code) ?>[currency]" value="<?= $escaper->escapeHtmlAttr($block->getCurrency($attribute)) ?>">
+                        <?php else : ?>
+                            <?= /* @noEscape */ $range($attribute, $label, 'number', ['step' => 'any']) ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php elseif ($inputType === 'select' || $inputType === 'yesno') : ?>
+                <?php
+                // Core's rule: more than two options makes a multiselect, fewer gets an "All" choice.
+                $options = $inputType === 'yesno'
+                    ? [['value' => '1', 'label' => __('Yes')], ['value' => '0', 'label' => __('No')]]
+                    : (array) $attribute->getSource()->getAllOptions(false);
+                $multiple = $inputType === 'select' && count($options) > 2;
+                $selected = array_map('strval', (array) ($request->getQuery($code) ?? []));
+                ?>
+                <div class="c-field">
+                    <label for="<?= $escaper->escapeHtmlAttr($code) ?>" class="c-label"><?= $escaper->escapeHtml($label) ?></label>
+                    <select name="<?= $escaper->escapeHtmlAttr($multiple ? $code . '[]' : $code) ?>"
+                            id="<?= $escaper->escapeHtmlAttr($code) ?>"
+                            <?= $multiple ? 'multiple size="4"' : '' ?>
+                            class="c-input">
+                        <?php if (!$multiple) : ?>
+                            <option value=""><?= $escaper->escapeHtml(__('All')) ?></option>
+                        <?php endif; ?>
+                        <?php foreach ($options as $option) : ?>
+                            <?php if (is_array($option['value'] ?? null)) {
+continue; } ?>
+                            <?php $value = (string) ($option['value'] ?? ''); ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"<?= in_array($value, $selected, true) ? ' selected' : '' ?>><?= $escaper->escapeHtml((string) ($option['label'] ?? '')) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php else : ?>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/form-field.phtml', [
+                    'name' => $code,
+                    'label' => $label,
+                    'value' => (string) $block->getAttributeValue($attribute),
+                    'attributes' => ['maxlength' => $maxQueryLength ?: null],
+                ]) ?>
+            <?php endif; ?>
+        <?php endforeach; ?>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Search'), 'variant' => 'primary', 'size' => 'md']) ?>
+    </form>
+</div>

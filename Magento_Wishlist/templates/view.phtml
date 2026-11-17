@@ -1,0 +1,110 @@
+<?php
+/**
+ * Nebula NFT — My Wish List page (Tier 1 set #7).
+ *
+ * Server-rendered grid of wishlist items: image, name, price, the options chosen
+ * when the item was saved, a qty with Add to Cart, Edit (Magento's configure
+ * page) and Remove, plus Add All to Cart and Share toolbar actions. Every action
+ * that changes state is a native POST with the form key (form-key.ts fills it
+ * from the cookie): wishlist/index/cart only accepts a POST, so a plain link
+ * to it fails for every product. No legacy JS / data-post widgets.
+ *
+ * @var \Magento\Wishlist\Block\Customer\Wishlist $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Nebula\NftCore\ViewModel\ProductImage $productImage
+ */
+$items = $block->getWishlistItems();
+$productImage = $block->getData('product_image');
+$wishlistHelper = $this->helper(\Magento\Wishlist\Helper\Data::class);
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+// The options saved with each item, through the same helpers the cart uses per product type.
+$cfgHelperByType = [
+    'bundle' => \Magento\Bundle\Helper\Catalog\Product\Configuration::class,
+    'downloadable' => \Magento\Downloadable\Helper\Catalog\Product\Configuration::class,
+];
+$itemOptions = function ($item) use ($cfgHelperByType): array {
+    $product = $item->getProduct();
+    if ($product->getTypeId() === 'configurable') {
+        $attributes = [];
+        $simple = $item->getOptionByCode('simple_product');
+        $attributesOption = $item->getOptionByCode('attributes');
+        if ($attributesOption) {
+            foreach ((array) json_decode((string) $attributesOption->getValue(), true) as $attributeId => $valueId) {
+                $attribute = $product->getTypeInstance()->getAttributeById((int) $attributeId, $product);
+                if ($attribute) {
+                    $attributes[] = [
+                        'label' => (string) $attribute->getStoreLabel(),
+                        'value' => (string) $attribute->getSource()->getOptionText($valueId),
+                    ];
+                }
+            }
+        }
+        return array_merge(
+            $attributes,
+            $this->helper(\Magento\Catalog\Helper\Product\Configuration::class)->getCustomOptions($item)
+        );
+    }
+    $cls = $cfgHelperByType[$product->getTypeId()] ?? \Magento\Catalog\Helper\Product\Configuration::class;
+    return $this->helper($cls)->getOptions($item);
+};
+$cleanOptionValue = static fn($value): string =>
+    trim(preg_replace('/\s+/', ' ', strip_tags(is_array($value) ? implode(', ', $value) : (string) $value)));
+$formatQty = static fn(float $qty): string => rtrim(rtrim(number_format($qty, 4, '.', ''), '0'), '.');
+?>
+<?php // The heading is page.main.title from the customer_account shell; this template adds none. ?>
+<?php if (count($items)) : ?>
+    <ul role="list" class="wishlist">
+        <?php foreach ($items as $item) : ?>
+            <?php $product = $item->getProduct(); ?>
+            <li>
+                <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">
+                    <div>
+                        <img src="<?= $escaper->escapeUrl($productImage->url($product, 'category_page_grid')) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr($product->getName()) ?>" loading="lazy">
+                    </div>
+                    <span><?= $escaper->escapeHtml($product->getName()) ?></span>
+                </a>
+                <div><?= /* @noEscape */ $block->getProductPrice($product) ?></div>
+                <?php $options = $itemOptions($item); ?>
+                <?php if ($options) : ?>
+                    <dl>
+                        <?php foreach ($options as $option) : ?>
+                            <div>
+                                <dt><?= $escaper->escapeHtml($option['label']) ?>:</dt>
+                                <dd><?= $escaper->escapeHtml($cleanOptionValue($option['value'])) ?></dd>
+                            </div>
+                        <?php endforeach; ?>
+                    </dl>
+                <?php endif; ?>
+                <form action="<?= $escaper->escapeUrl($block->getUrl('wishlist/index/cart')) ?>" method="post">
+                    <input type="hidden" name="form_key" value="">
+                    <input type="hidden" name="item" value="<?= (int) $item->getWishlistItemId() ?>">
+                    <label class="sr-only" for="wishlist-qty-<?= (int) $item->getWishlistItemId() ?>"><?= $escaper->escapeHtml(__('Qty')) ?></label>
+                    <input type="number" id="wishlist-qty-<?= (int) $item->getWishlistItemId() ?>" name="qty"
+                           value="<?= $escaper->escapeHtmlAttr($formatQty((float) $item->getQty() ?: 1.0)) ?>" min="0" step="any" class="py-1">
+                    <button type="submit" class="btn --primary --sm"><?= $escaper->escapeHtml(__('Add to Cart')) ?></button>
+                </form>
+                <div>
+                    <?php if ($product->isVisibleInSiteVisibility()) : ?>
+                        <a href="<?= $escaper->escapeUrl($wishlistHelper->getConfigureUrl($item)) ?>"><?= $escaper->escapeHtml(__('Edit')) ?></a>
+                    <?php endif; ?>
+                    <form action="<?= $escaper->escapeUrl($block->getUrl('wishlist/index/remove')) ?>" method="post">
+                        <input type="hidden" name="form_key" value="">
+                        <input type="hidden" name="item" value="<?= (int) $item->getWishlistItemId() ?>">
+                        <button type="submit"><?= $escaper->escapeHtml(__('Remove')) ?></button>
+                    </form>
+                </div>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+
+    <div class="wishlist-toolbar">
+        <form action="<?= $escaper->escapeUrl($block->getUrl('wishlist/index/allcart')) ?>" method="post">
+            <input type="hidden" name="form_key" value="">
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Add All to Cart'), 'variant' => 'primary']) ?>
+        </form>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Share Wish List'), 'variant' => 'secondary', 'href' => $block->getUrl('wishlist/index/share')]) ?>
+    </div>
+<?php else : ?>
+    <p class="wishlist-empty"><?= $escaper->escapeHtml(__('You have no items in your wish list.')) ?></p>
+<?php endif; ?>

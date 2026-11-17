@@ -1,0 +1,35 @@
+<?php
+/**
+ * Nebula NFT — currency switcher (Tier 1 set #10).
+ *
+ * Popover dropdown (zero JS, Escape and light dismiss built in): the current currency code is the trigger,
+ * the alternatives are plain GET links to directory/currency/switch (which
+ * redirects back to the current page). Self-suppresses unless more than one
+ * currency is configured. Replaces the legacy data-mage-init dropdown widget +
+ * data-post payload.
+ *
+ * @var \Magento\Directory\Block\Currency $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if ($block->getCurrencyCount() <= 1) {
+    return;
+}
+$current = $block->getCurrentCurrencyCode();
+$currencies = $block->getCurrencies();
+// The switcher renders in the header and in each menu; the anonymous block name is unique per render.
+// A static counter would restart on every include of this file.
+$panelId = 'nft-currency-panel-' . $block->getNameInLayout();
+?>
+<button type="button" popovertarget="<?= $escaper->escapeHtmlAttr($panelId) ?>"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-md p-2 text-sm font-medium text-fg hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+    <?= $escaper->escapeHtml($current) ?>
+    <span aria-hidden="true" class="text-xs text-muted">&#9662;</span>
+</button>
+<div id="<?= $escaper->escapeHtmlAttr($panelId) ?>" popover class="c-switcher-panel">
+    <?php foreach ($currencies as $code => $name) : ?>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('directory/currency/switch', ['currency' => $code])) ?>"
+           class="block px-4 py-2 hover:bg-muted/10 <?= $code === $current ? 'font-semibold text-accent' : 'text-fg' ?>">
+            <?= $escaper->escapeHtml($code) ?> &mdash; <?= $escaper->escapeHtml($name) ?>
+        </a>
+    <?php endforeach; ?>
+</div>

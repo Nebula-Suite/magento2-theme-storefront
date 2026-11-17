@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — account dashboard (S-30). Uses the customer_account shell
+ * (nav sidebar). Server side, no legacy JS.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Account\Dashboard" name="customer.dashboard" template="Magento_Customer::account/dashboard.phtml" cacheable="false">
+                <block class="Magento\Customer\Block\Account\Dashboard\Info" name="customer_account_dashboard_info" as="info" template="Magento_Customer::account/dashboard/info.phtml" cacheable="false">
+                    <container name="customer.account.dashboard.info.blocks" as="additional_blocks"/>
+                </block>
+                <block class="Magento\Customer\Block\Account\Dashboard\Address" name="customer_account_dashboard_address" as="address" template="Magento_Customer::account/dashboard/address.phtml" cacheable="false"/>
+                <block class="Magento\Sales\Block\Order\Recent" name="customer_account_dashboard_top" as="recent_orders" template="Magento_Sales::order/recent.phtml" cacheable="false"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

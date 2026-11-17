@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * Nebula NFT — shared logo partial (header + footer variants).
+ *
+ * Renders the configured store logo, or the store-name text wordmark when no
+ * image is set. One partial for every header and footer variant; variants pass
+ * only placement/sizing classes. See proposals/07-logo.md.
+ *
+ * Data keys:
+ *  - logo:       Nebula\NftCore\ViewModel\Logo (required; renders nothing without it)
+ *  - context:    'header' | 'footer' (default 'header'); drives eager/lazy + source
+ *  - link:       bool, wrap in <a href="home"> (default true)
+ *  - monochrome: bool, render the image single-tone via .nft-logo-mono (default false)
+ *  - class:      extra classes on the <a>/<span> wrapper (e.g. grid justify-self-*);
+ *                with a header tagline set (Logo::headerTagline) they go on its wrapper
+ *  - text_class: wordmark text classes for the no-image fallback
+ *  - img_class:  <img> sizing classes
+ *  - eager:      bool LCP hint (loading=eager + fetchpriority=high); default context==='header'
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Nebula\NftCore\ViewModel\Logo;
+
+/** @var Logo|null $logo */
+$logo = $block->getData('logo');
+if (!$logo instanceof Logo) {
+    return;
+}
+
+$context = (string) ($block->getData('context') ?: 'header');
+$isFooter = $context === 'footer';
+$link = $block->getData('link');
+$link = $link === null ? true : (bool) $link;
+// Explicit 'monochrome' wins; otherwise derive from config by context, so the
+// header variants pick up header_monochrome without each passing it.
+$monochrome = $block->getData('monochrome');
+$monochrome = $monochrome === null
+    ? ($context === 'footer' ? $logo->footerMonochrome() : $logo->headerMonochrome())
+    : (bool) $monochrome;
+$src = $isFooter ? $logo->footerSrc() : $logo->src();
+// The link must be able to yield to the header actions, or a wide logo or long store name
+// pushes them past the viewport. An image shrinks with its aspect ratio kept (h-auto).
+// max-w-full holds it to a grid track too (Centered), where min-w-0 alone does not shrink an image.
+$shrinkClass = 'min-w-0 max-w-full';
+$wrapClass = trim("inline-flex {$shrinkClass} items-center " . (string) $block->getData('class'));
+$textClass = (string) ($block->getData('text_class')
+    ?: ($isFooter
+        ? 'text-lg font-semibold tracking-tight text-fg'
+        : 'text-xl font-semibold tracking-tight text-fg'));
+// Responsive cap, not a fixed height: the logo renders at its natural aspect
+// ratio up to a header/footer-appropriate max-height, so it scales with the
+// uploaded image (and the admin width/height attrs give the CLS box) instead of
+// being locked to one size. max-w keeps a wide wordmark from crowding the nav.
+// w-auto lets the height cap scale the width of an image that has width/height attrs.
+$imgClass = (string) ($block->getData('img_class')
+    ?: ($isFooter
+        ? 'block h-auto w-auto max-h-10 max-w-[180px] object-contain'
+        : 'block h-auto w-auto max-h-9 sm:max-h-10 lg:max-h-12 max-w-[150px] sm:max-w-[200px] min-w-0 object-contain'));
+// An SVG without intrinsic size collapses to 0x0 under h-auto, so without width/height
+// attrs the height is definite and the width follows from the aspect ratio.
+$fixedHeightClass = $isFooter ? 'h-10' : 'h-9 sm:h-10 lg:h-12';
+$eager = $block->getData('eager');
+$eager = $eager === null ? !$isFooter : (bool) $eager;
+
+$darkSrc = $isFooter ? null : $logo->darkSrc();
+$alt = $logo->alt();
+$width = $logo->width();
+$height = $logo->height();
+$loading = $eager ? 'eager' : 'lazy';
+$fetchPriority = $eager ? 'high' : 'auto';
+$monoClass = $monochrome ? ' nft-logo-mono' : '';
+
+// Class tokens use escapeHtml (not escapeHtmlAttr) so Tailwind's spaces/colons
+// stay readable rather than entity-encoded (project convention, see header-search.phtml).
+$img = static function (string $url, string $extra) use ($escaper, $alt, $width, $height, $loading, $fetchPriority, $fixedHeightClass): string {
+    if (!$width || !$height) {
+        $extra = str_replace('h-auto', $fixedHeightClass, $extra);
+    }
+
+    return '<img src="' . $escaper->escapeUrl($url) . '"'
+        . ' alt="' . $escaper->escapeHtmlAttr($alt) . '"'
+        . ' class="' . $escaper->escapeHtml(trim($extra)) . '"'
+        . ($width ? ' width="' . (int) $width . '"' : '')
+        . ($height ? ' height="' . (int) $height . '"' : '')
+        . ' loading="' . $loading . '" fetchpriority="' . $fetchPriority . '" decoding="async">';
+};
+
+if ($src !== '') {
+    if ($darkSrc !== null) {
+        // Separate dark-mode logo: layout.css shows one per colour scheme via the .dark class.
+        $inner = $img($src, $imgClass . $monoClass . ' nft-logo-light')
+            . $img($darkSrc, $imgClass . $monoClass . ' nft-logo-dark');
+    } else {
+        $inner = $img($src, $imgClass . $monoClass);
+    }
+} else {
+    $name = $logo->storeName();
+    if ($name === '') {
+        $name = (string) __('Store');
+    }
+    $inner = '<span class="' . $escaper->escapeHtml($textClass) . '">' . $escaper->escapeHtml($name) . '</span>';
+}
+
+// The header tagline sits beside the logo, outside its link. When set, the placement classes
+// move to a wrapper so a variant's grid cell holds both.
+$tagline = $isFooter ? '' : $logo->headerTagline();
+$linkClass = $tagline === '' ? $wrapClass : "inline-flex {$shrinkClass} items-center";
+
+if ($link) {
+    $mark = '<a href="' . $escaper->escapeUrl($logo->homeUrl()) . '"'
+        . ' class="' . $escaper->escapeHtml($linkClass) . '"'
+        . ' aria-label="' . $escaper->escapeHtmlAttr(__('Go to Home page')) . '">'
+        . /* @noEscape */ $inner
+        . '</a>';
+} else {
+    $mark = '<span class="' . $escaper->escapeHtml($linkClass) . '">' . /* @noEscape */ $inner . '</span>';
+}
+
+if ($tagline === '') {
+    echo $mark;
+    return;
+}
+echo '<span class="' . $escaper->escapeHtml($wrapClass . ' gap-4') . '">'
+    . $mark
+    . '<span class="nft-header-tagline hidden xl:block text-sm text-muted">' . $escaper->escapeHtml($tagline) . '</span>'
+    . '</span>';

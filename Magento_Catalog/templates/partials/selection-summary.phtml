@@ -1,0 +1,56 @@
+<?php
+/**
+ * Nebula NFT — running selection summary (shared partial).
+ *
+ * Shared by the bundle configurator and the downloadable link picker: what is
+ * chosen, the running total, and what is still required. It sits beside the
+ * choices on a wide screen and is a bottom sheet on a narrow one (the bundle
+ * grid in web/css/source/components/bundle.css). Everything in it is component
+ * state, so without JavaScript it stays hidden and the native form still posts.
+ *
+ * Alpine API (nftBundleOptions, nftDownloadableLinks):
+ *   lines[]{key,label,amount}, formattedTotal, requiredLeft, requiredLeftLabel,
+ *   and isComplete, statusLabel with `status`.
+ *
+ * Data:
+ *   titleId       (string) id for the summary heading, unique on the page
+ *   title         (string) heading text, default "Your selection"
+ *   status        (bool)   one live region for "N required choices left" and
+ *                          "All required choices made", instead of the left line
+ *   completeShort (string) optional, a visual-only complete line inside the bar,
+ *                          for a layout that folds the summary to its bar
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$titleId = (string) $block->getData('titleId');
+$title = (string) ($block->getData('title') ?: __('Your selection'));
+$status = (bool) $block->getData('status');
+$completeShort = (string) $block->getData('completeShort');
+?>
+<aside class="bundle-summary" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>" x-cloak>
+    <details open data-bundle-sheet>
+        <summary>
+            <strong id="<?= $escaper->escapeHtmlAttr($titleId) ?>"><?= $escaper->escapeHtml($title) ?></strong>
+            <span class="bundle-total" aria-live="polite" x-text="formattedTotal"></span>
+            <?php if ($completeShort !== '') : ?>
+                <span class="bundle-status" data-done aria-hidden="true" x-show="isComplete"><?= $escaper->escapeHtml($completeShort) ?></span>
+            <?php endif; ?>
+        </summary>
+        <ul role="list">
+            <template x-for="line in lines" :key="line.key">
+                <li>
+                    <span x-text="line.label"></span>
+                    <span x-text="line.amount"></span>
+                </li>
+            </template>
+        </ul>
+        <p x-show="!lines.length"><?= $escaper->escapeHtml(__('Nothing chosen yet.')) ?></p>
+    </details>
+    <?php if ($status) : ?>
+        <?php // Always rendered and never display:none, so a change of its text is spoken. ?>
+        <p class="bundle-status" aria-live="polite" aria-atomic="true" :data-done="isComplete" x-text="statusLabel"></p>
+    <?php else : ?>
+        <p class="bundle-status" aria-live="polite" x-show="requiredLeft" x-text="requiredLeftLabel"></p>
+    <?php endif; ?>
+</aside>

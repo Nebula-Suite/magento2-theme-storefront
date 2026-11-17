@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — customer registration (S-29). Standalone (no account nav),
+ * native POST to customer/account/createpost.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Form\Register" name="customer_form_register" template="Magento_Customer::form/register.phtml" cacheable="false">
+                <arguments>
+                    <argument name="recaptcha" xsi:type="object">Nebula\NftCore\ViewModel\ReCaptcha</argument>
+                    <argument name="assistance" xsi:type="object">Magento\LoginAsCustomerAssistance\ViewModel\ShoppingAssistanceViewModel</argument>
+                    <argument name="split_form" xsi:type="object">Nebula\NftCore\ViewModel\RegisterSplitForm</argument>
+                </arguments>
+                <block name="nft.register.story" class="Magento\Cms\Block\Block" as="story">
+                    <arguments>
+                        <argument name="block_id" xsi:type="string">nft_register_story</argument>
+                    </arguments>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

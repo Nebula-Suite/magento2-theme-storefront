@@ -1,0 +1,85 @@
+/*
+ * Contact page, imported into utilities: the story panel holds builder content whose utility
+ * classes (p-2, gap-4, justify-center, inline-block) have to yield to the panel layout, and
+ * these selectors out-specify them.
+ */
+
+/*
+ * Skin flag "contact-layout": "bleed". The split runs edge to edge: the story column is a
+ * tinted panel with its image flush to the top, the form sits beside it on the page gutter.
+ */
+:root[data-nft-flag-contact-layout="bleed"] .nft-contact {
+    &:has(> div) {
+        --contact-pad: clamp(1rem, 5vw, 5rem);
+        inline-size: auto;
+        max-inline-size: none;
+        padding: 0;
+    }
+
+    > div {
+        gap: 0;
+
+        > aside {
+            background: var(--contact-story-bg, var(--color-surface, #ffffff));
+
+            .nebula-column {
+                gap: 0;
+                justify-content: flex-start;
+
+                > :not(.nebula-image) {
+                    margin-inline: var(--contact-pad);
+                }
+
+                > :last-child > p {
+                    margin-block-end: 3rem;
+                }
+            }
+
+            .nebula-image + .nebula-text > p {
+                margin-block: 2.5rem 1rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.2em;
+            }
+
+            img {
+                display: block;
+                inline-size: 100%;
+                block-size: clamp(16rem, 38vw, 34rem);
+                object-fit: cover;
+            }
+
+            h2 {
+                margin-block: 0 1.5rem;
+                font-family: var(--font-heading, inherit);
+                font-size: clamp(2.5rem, 5vw, 4.5rem);
+                font-weight: 400;
+                line-height: 1;
+                letter-spacing: -0.03em;
+            }
+        }
+
+        > div {
+            padding: 3rem var(--contact-pad);
+
+            #contact-form .btn {
+                inline-size: 100%;
+            }
+        }
+    }
+
+    > p:has(+ h1),
+    > div > div > p:has(+ h1) {
+        font-size: 0.75rem;
+        letter-spacing: var(--eyebrow-letter-spacing, 0.2em);
+    }
+
+    > h1,
+    > div > div > h1 {
+        font-family: var(--font-heading, inherit);
+        font-size: clamp(2rem, 3.5vw, 3.25rem);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.03em;
+    }
+}

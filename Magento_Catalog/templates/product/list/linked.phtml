@@ -1,0 +1,66 @@
+<?php
+/**
+ * Nebula NFT — a strip of linked products: up-sell and related on the product
+ * page, cross-sell in the cart.
+ *
+ * One template for the Magento Related, Upsell and Crosssell blocks and NFT's
+ * same category block, so links,
+ * positions, limits and the exclusion of products already in the cart all stay
+ * as Magento keeps them.
+ * Each product renders through the same cacheable card as the category grid
+ * (the `nft_product_list_item` child), so a linked product looks and adds to
+ * cart exactly as it does in a listing. Renders nothing when there are no links.
+ *
+ * Data: heading (string) the strip's title, which SameCategory fills with its
+ * category name; load_catalog_script (bool) on pages
+ * that do not load the catalog bundle themselves.
+ * SameCategory can add an eyebrow and a category link; a strip with an eyebrow
+ * gets the larger section heading (components/linked.css).
+ *
+ * @var \Magento\Catalog\Block\Product\ProductList\Related|\Magento\Catalog\Block\Product\ProductList\Upsell|\Magento\Checkout\Block\Cart\Crosssell|\Nebula\NftCore\Block\Product\ProductList\SameCategory $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+// Related returns a collection, Upsell and Crosssell an array; all three answer getItems().
+$items = $block->getItems();
+if (!is_countable($items) || !count($items)) {
+    return;
+}
+/** @var \Nebula\NftCore\Block\Product\ListItem|false $itemBlock */
+$itemBlock = $block->getChildBlock('nft_product_list_item');
+if (!$itemBlock) {
+    return;
+}
+$titleId = 'linked-' . $escaper->escapeHtmlAttr($block->getNameInLayout());
+$heading = (string) __((string) $block->getHeading(), ...(method_exists($block, 'getHeadingArguments') ? $block->getHeadingArguments() : []));
+$eyebrow = method_exists($block, 'getEyebrow') ? $block->getEyebrow() : '';
+$link = method_exists($block, 'getCategoryLink') ? $block->getCategoryLink() : null;
+?>
+<section class="container border-t border-border px-(--page-gutter) mbs-12 pbs-8" aria-labelledby="<?= /* @noEscape */ $titleId ?>"
+        >
+    <?php if ($eyebrow === '' && !$link) : ?>
+        <h2 id="<?= /* @noEscape */ $titleId ?>" class="text-lg font-semibold text-fg"><?= $escaper->escapeHtml($heading) ?></h2>
+    <?php else : ?>
+        <div class="linked-head"<?= $eyebrow !== '' ? ' data-section' : '' ?>>
+            <div>
+                <?php if ($eyebrow !== '') : ?>
+                    <p><?= $escaper->escapeHtml($eyebrow) ?></p>
+                <?php endif; ?>
+                <h2 id="<?= /* @noEscape */ $titleId ?>"><?= $escaper->escapeHtml($heading) ?></h2>
+            </div>
+            <?php if ($link) : ?>
+                <a href="<?= $escaper->escapeUrl($link['url']) ?>"><?= $escaper->escapeHtml($link['label']) ?><span aria-hidden="true">↗</span></a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+    <ol role="list" class="auto-grid mbs-4 gap-y-10 gap-x-6 max-col-size-42">
+        <?php // Card index well past the first row: linked products sit below the fold, so they load lazily. ?>
+        <?php $cardIndex = 100; ?>
+        <?php foreach ($items as $linked) : ?>
+            <?= /* @noEscape */ $itemBlock->setProduct($linked)->setCardIndex($cardIndex++)->toHtml() ?>
+        <?php endforeach; ?>
+    </ol>
+</section>
+<?php if ($block->getData('load_catalog_script')) : ?>
+    <?php // The cards' swatches and add to cart run on the catalog bundle, which the cart page does not load itself. ?>
+    <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/catalog.ts') ?>
+<?php endif; ?>

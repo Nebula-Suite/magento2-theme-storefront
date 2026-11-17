@@ -1,0 +1,56 @@
+<?php
+/**
+ * Nebula NFT — applied filter chips ("Now Shopping by"), S-17.
+ *
+ * One chip per applied value; the whole chip is the link that removes that value.
+ * With Nebula Find, a multi-select attribute has one state item per chosen option,
+ * and FilterUrls builds a link that drops that option and keeps the rest. Other
+ * filters use core's remove link.
+ *
+ * @var \Magento\LayeredNavigation\Block\Navigation\State $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$activeFilters = $block->getActiveFilters();
+if (empty($activeFilters)) {
+    return;
+}
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel|null $optional */
+$optional = $block->getParentBlock()?->getData('optional');
+/** @var \Nebula\Find\ViewModel\FilterUrls|null $filterUrls */
+$filterUrls = $optional?->get(\Nebula\Find\ViewModel\FilterUrls::class);
+if ($filterUrls && !$filterUrls->isActive()) {
+    $filterUrls = null;
+}
+?>
+<div>
+    <h2 class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+        <?= $escaper->escapeHtml(__('Now Shopping by')) ?>
+    </h2>
+    <ul role="list" class="nft-filter-chips">
+        <?php foreach ($activeFilters as $item) : ?>
+            <?php
+            $filter = $item->getFilter();
+            $name = (string) __($item->getName());
+            // Decode once: labels can arrive HTML escaped and are escaped again on output.
+            $label = html_entity_decode((string) $block->stripTags($item->getLabel()), ENT_QUOTES | ENT_HTML5);
+            $option = $filterUrls && $filterUrls->isMultiSelect($filter);
+            $removeUrl = $option
+                ? $filterUrls->getRemoveUrl($filter, (string) $item->getValueString())
+                : $item->getRemoveUrl();
+            ?>
+            <li>
+                <?php // data-var / data-value: in Apply button mode the chip unticks its box instead (filters.ts). ?>
+                <a href="<?= $escaper->escapeUrl($removeUrl) ?>" rel="nofollow" class="nft-filter-chip"
+                   <?php if ($option) :
+?>data-var="<?= $escaper->escapeHtmlAttr($filter->getRequestVar()) ?>" data-value="<?= $escaper->escapeHtmlAttr((string) $item->getValueString()) ?>"<?php endif; ?>
+                   aria-label="<?= $escaper->escapeHtmlAttr(__('Remove filter %1: %2', $name, $label)) ?>">
+                    <span><span><?= $escaper->escapeHtml($name) ?>:</span>
+                        <?= $escaper->escapeHtml($label) ?></span>
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                    </svg>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

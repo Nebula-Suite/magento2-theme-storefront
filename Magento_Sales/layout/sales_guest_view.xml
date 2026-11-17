@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — guest order view (Tier 1 set #9).
+ *
+ * Same Order\View template as the customer order view, on the guest handle
+ * (no account shell). The block reads the registered current_order, so the one
+ * template serves both. Guest shipment tracking is deferred (see backlog).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <head>
+        <title>Order Details</title>
+    </head>
+    <update handle="nft_order_page_title"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Sales\Block\Order\View" name="sales.order.view" cacheable="false"
+                   template="Magento_Sales::order/view.phtml">
+                <arguments>
+                    <argument name="order_pages" xsi:type="object">Nebula\NftCore\ViewModel\OrderPages</argument>
+                    <argument name="order_tab" xsi:type="string">view</argument>
+                    <argument name="guest" xsi:type="boolean">true</argument>
+                    <argument name="page_container" xsi:type="boolean">true</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NFT footer menus — Siteation StoreInfo Menus (config-driven footer link columns).
+ *
+ * Colours use the design-token CSS custom properties (--color-*) via inline style so
+ * it renders under both the Tailwind and Fylgja skins; layout uses the theme's
+ * utilities (container / grid). Link hover keeps the token-backed `hover:text-accent`
+ * (an inline style can't express `:hover`).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+/** @var \Nebula\NftCore\ViewModel\FooterMenus|null $footerMenus */
+$footerMenus = $block->getFooterMenus();
+if ($themeConfig && $footerMenus && $footerMenus->isOwnedBy($themeConfig->footerVariant())) {
+    return;
+}
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfoMenus\ViewModel\StoreInfoMenus|null $menus */
+$menus = $optional->get(\Siteation\StoreInfoMenus\ViewModel\StoreInfoMenus::class);
+if (!$menus) {
+    return;
+}
+$baseUrl = $block->getBaseUrl();
+
+$columns = [];
+foreach (['about', 'services', 'legal', 'custom_1', 'custom_2'] as $id) {
+    $items = $menus->getMenu($id);
+    if ($items) {
+        $columns[] = ['heading' => $menus->getMenuHeading($id), 'items' => $items];
+    }
+}
+if (!$columns) {
+    return;
+}
+?>
+<div class="border-t border-border bg-surface">
+    <div class="container px-(--page-gutter) py-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <?php foreach ($columns as $column) : ?>
+                <nav aria-label="<?= $escaper->escapeHtmlAttr($column['heading']) ?>">
+                    <?php if ($column['heading']) : ?>
+                        <h2 class="mb-4 text-base font-semibold uppercase tracking-wider text-fg"><?= $escaper->escapeHtml($column['heading']) ?></h2>
+                    <?php endif; ?>
+                    <ul class="flow text-sm font-medium text-muted flow-2">
+                        <?php foreach ($column['items'] as $item) : ?>
+                            <?php $url = (string) ($item['url'] ?? ''); ?>
+                            <li>
+                                <a class="hover:text-accent" href="<?= $escaper->escapeUrl($menus->getUrl($url)) ?>"
+                                   <?php if ($menus->isExternal($url, $baseUrl)) :
+?>target="_blank" rel="noopener"<?php endif; ?>>
+                                    <?= $escaper->escapeHtml((string) ($item['text'] ?? '')) ?>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </nav>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</div>

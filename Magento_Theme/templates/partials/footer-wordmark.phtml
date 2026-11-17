@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * Nebula NFT — optional footer wordmark: one line of display type across the footer width.
+ * Every footer variant renders it above its copyright row; empty config renders nothing.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$wordmark = $themeConfig ? $themeConfig->footerWordmark() : '';
+if ($wordmark === '') {
+    return;
+}
+?>
+<div class="footer-wordmark">
+    <p class="footer-wordmark-text"><?= $escaper->escapeHtml($wordmark) ?></p>
+</div>

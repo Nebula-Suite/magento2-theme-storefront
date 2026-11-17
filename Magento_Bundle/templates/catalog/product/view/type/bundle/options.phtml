@@ -1,0 +1,65 @@
+<?php
+/**
+ * Nebula NFT — bundle configurator (the options container).
+ *
+ * The `product_type_options` child of product.info for bundle products. Each
+ * option renders as a group of picture cards through its renderer child
+ * (option/card-option.phtml). Below them sits the summary: what is chosen, the
+ * running total and how many required choices are left
+ * (Magento_Catalog::partials/selection-summary.phtml, shared with the downloadable
+ * link picker). Styles: web/css/source/components/bundle.css.
+ *
+ * Layouts A and B render their own summary and set `without_summary` on this
+ * block. Layout C sets `steps`: each option becomes a numbered <details> step,
+ * rendered open so every card shows without JS; nftBundleOptions folds them.
+ *
+ * @var \Magento\Bundle\Block\Catalog\Product\View\Type\Bundle $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$product = $block->getProduct();
+if (!$product->isSaleable()) {
+    return;
+}
+$stripSelection = $product->getConfigureMode() ? true : false;
+$options = $block->decorateArray($block->getOptions($stripSelection));
+$steps = (bool) $block->getData('steps');
+/** @var \Nebula\NftCore\ViewModel\BundleData|null $bundleData */
+$bundleData = $block->getData('bundle_data')
+    ?: ($block->getLayout()->getBlock('product.info') ? $block->getLayout()->getBlock('product.info')->getData('bundle_data') : null);
+$number = 0;
+?>
+<?php if (count($options)) : ?>
+    <div class="bundle">
+        <div class="bundle-options<?= $steps ? ' --steps' : '' ?>">
+            <?php foreach ($options as $option) : ?>
+                <?php if (!$option->getSelections()) : ?>
+                    <?php continue; ?>
+                <?php endif; ?>
+                <?php if ($steps && $bundleData) : ?>
+                    <?php $oid = (int) $option->getId();
+$number++; ?>
+                    <details class="bundle-step" data-step="<?= $oid ?>" open>
+                        <summary>
+                            <b aria-hidden="true" :data-done="stepDone(<?= $oid ?>)"><?= $number ?></b>
+                            <span>
+                                <strong><?= $escaper->escapeHtml((string) $option->getTitle()) ?></strong>
+                                <small x-show="!stepDone(<?= $oid ?>)"><?= $escaper->escapeHtml($bundleData->optionRule((string) $option->getType(), (bool) $option->getRequired())) ?></small>
+                                <small x-show="stepDone(<?= $oid ?>)" x-cloak x-text="stepChosen(<?= $oid ?>)"></small>
+                            </span>
+                            <span class="bundle-step-action" aria-hidden="true" x-text="stepAction(<?= $oid ?>)"></span>
+                        </summary>
+                        <?= /* @noEscape */ $block->getOptionHtml($option) ?>
+                    </details>
+                <?php else : ?>
+                    <?= /* @noEscape */ $block->getOptionHtml($option) ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+        <?php if (!$block->getData('without_summary')) : ?>
+            <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)
+                ->render('Magento_Catalog::partials/selection-summary.phtml', ['titleId' => 'bundle-summary-title']) ?>
+        <?php endif; ?>
+    </div>
+<?php else : ?>
+    <p class="bundle-options-empty"><?= $escaper->escapeHtml(__('No options of this product are available.')) ?></p>
+<?php endif; ?>

@@ -1,0 +1,596 @@
+@layer components {
+
+    /* ---- Product spec list (.c-specs) ------------------------------------------ *
+     * Not `.cms-content` scoped. PDP "More Information" attributes
+     * (Magento_Catalog/templates/product/view/attributes.phtml). One grid on the <dl>
+     * with subgrid rows, so labels align in one column across every row. Stacks on a
+     * narrow container. */
+    .c-specs-section { container: c-specs / inline-size; }
+    .c-specs {
+        display: grid;
+        grid-template-columns: minmax(6rem, max-content) 1fr;
+        column-gap: 1.5rem;
+        row-gap: 0;
+        max-inline-size: 48rem;
+        margin-block-start: 1rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    /* Each label/value pair is a subgrid row → labels share the dl's first track
+     * (aligned across rows), and the row wrapper carries the full-width divider. */
+    .c-specs > div {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: baseline;
+        padding-block: 0.7rem;
+    }
+    .c-specs > div + div { border-block-start: 1px solid var(--color-border); }
+    .c-specs dt { font-weight: 500; color: var(--color-muted); }
+    .c-specs dd { margin-inline-start: 0; color: var(--color-fg); }
+    /* Narrow container → stack label above value (dl collapses to one track; the
+     * subgrid rows inherit it, so dt/dd fall onto their own lines). */
+    @container c-specs (width < 30rem) {
+        .c-specs { grid-template-columns: 1fr; }
+        .c-specs > div { padding-block: 0.6rem; row-gap: 0.15rem; }
+    }
+
+    /* Grouped specs (Nebula NFT > Catalog > Group Specifications): one closed disclosure per
+     * attribute group, its row count beside the title. */
+    .c-specs-group { max-inline-size: 48rem; border-block-end: 1px solid var(--color-border); }
+    .c-specs-group:first-child { border-block-start: 1px solid var(--color-border); }
+    .c-specs-group > summary {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        padding-block: 1rem;
+        cursor: pointer;
+        list-style: none;
+    }
+    .c-specs-group > summary::-webkit-details-marker { display: none; }
+    .c-specs-group > summary::after {
+        content: "+";
+        margin-inline-start: auto;
+        color: var(--color-accent);
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+    .c-specs-group[open] > summary::after { content: "\2212"; }
+    .c-specs-group > summary:focus-visible { outline: 2px solid var(--ring-focus); outline-offset: 2px; }
+    .specs-group-title { font-weight: 600; color: var(--color-fg); }
+    .specs-group-count { font-size: 0.875rem; color: var(--color-muted); }
+    .c-specs-group .c-specs { margin-block: 0 1rem; }
+
+    /* ---- Buy-box brand line and key facts (.c-pdp brand line, .c-facts) ------------- *
+     * Not `.cms-content` scoped. Attributes configured under Nebula NFT > Catalog, in the
+     * PDP buy box (Magento_Catalog/templates/product/view.phtml). Tighter than .c-specs:
+     * no dividers, no measure cap. Each fact is a <div> wrapper laid out as
+     * `display: contents`, so a skin can turn the list into boxed cells. */
+    .c-pdp > div:last-of-type > p:has(+ .c-title) {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        column-gap: 1rem;
+        margin-block-end: 0.25rem;
+        font-size: var(--pdp-brand-size, 0.8125rem);
+        font-weight: 600;
+        letter-spacing: var(--pdp-brand-tracking, 0.08em);
+        text-transform: var(--pdp-brand-transform, uppercase);
+        color: var(--pdp-brand-color, var(--color-muted));
+    }
+    .c-pdp > div:last-of-type > p:has(+ .c-title) [data-aside] {
+        font-weight: var(--pdp-brand-aside-weight, 400);
+        letter-spacing: var(--pdp-brand-aside-tracking, normal);
+        text-transform: var(--pdp-brand-aside-transform, none);
+        color: var(--pdp-brand-aside-color, var(--color-muted));
+    }
+    .c-pdp > div:last-of-type > p:has(+ .c-title) > a {
+        color: var(--pdp-eyebrow-color, var(--color-accent, currentColor));
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .c-pdp > div:last-of-type > p:has(+ .c-title) [data-badge] {
+        padding: 0.125rem 0.625rem;
+        border-radius: var(--pdp-badge-radius, 9999px);
+        background: var(--pdp-badge-bg, color-mix(in oklab, var(--color-accent) 14%, transparent));
+        color: var(--pdp-badge-color, inherit);
+        font-weight: 600;
+        letter-spacing: normal;
+        text-transform: none;
+    }
+    .c-facts {
+        display: grid;
+        grid-template-columns: var(--facts-columns, max-content 1fr);
+        column-gap: var(--facts-column-gap, 1rem);
+        row-gap: var(--facts-row-gap, 0.25rem);
+        margin-block-start: 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    /* --facts-item-display: grid boxes each fact; the box tokens do nothing while it stays contents. */
+    .c-facts > div {
+        display: var(--facts-item-display, contents);
+        align-content: start;
+        gap: var(--facts-item-gap, 0.25rem);
+        padding: var(--facts-item-padding, 0);
+        border: var(--facts-item-border, 0);
+        background: var(--facts-item-bg, transparent);
+    }
+    .c-facts dt {
+        font-size: var(--facts-label-size, 1em);
+        font-weight: var(--facts-label-weight, 500);
+        letter-spacing: var(--facts-label-tracking, normal);
+        text-transform: var(--facts-label-transform, none);
+        color: var(--color-muted);
+    }
+    .c-facts dd { margin-inline-start: 0; color: var(--color-fg); font-weight: 500; }
+    .c-facts--tiles {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+        gap: var(--facts-tiles-gap, 0.5rem);
+    }
+    .c-facts--tiles > div {
+        display: grid;
+        padding: var(--facts-tile-padding, 0.75rem);
+        border-radius: var(--facts-tile-radius, 0.25rem);
+        background: var(--facts-tile-bg, color-mix(in oklab, var(--color-accent) 10%, transparent));
+    }
+    .c-facts--tiles dt { font-size: 0.75rem; }
+    .c-facts--tiles dd { font-weight: 600; }
+    @media (width < 30rem) {
+        .c-facts--tiles { grid-template-columns: 1fr; }
+        .c-facts--tiles > div { grid-template-columns: 1fr auto; align-items: baseline; }
+    }
+
+    /* ---- Product highlights panel (.c-highlights) ------------------------------ *
+     * Not `.cms-content` scoped. PDP panel from mapped attributes
+     * (Magento_Catalog/templates/product/view/highlights.phtml). A skin restyles it
+     * through the --highlights-* custom properties. */
+    .c-highlights {
+        display: grid;
+        gap: 1rem;
+        margin-block-start: 3rem;
+        padding: var(--highlights-padding, 1.5rem);
+        border: 1px solid var(--highlights-border, var(--color-border));
+        border-radius: var(--radius-surface, 0.5rem);
+        background: var(--highlights-bg, transparent);
+    }
+    .c-highlights > h2 {
+        font-size: var(--highlights-heading-size, 0.8125rem);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+    .c-highlights > p {
+        font-family: var(--highlights-title-font, inherit);
+        font-size: var(--highlights-title-size, 1.75rem);
+        line-height: 1.2;
+        color: var(--color-fg);
+    }
+    .c-highlights > dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: 1rem;
+        font-size: 0.875rem;
+    }
+    .c-highlights > dl dt { color: var(--color-muted); }
+    .c-highlights > dl dd { margin-inline-start: 0; font-weight: 500; color: var(--color-fg); }
+    .c-highlights > div > h3 { font-size: 0.875rem; font-weight: 600; color: var(--color-fg); }
+    .c-highlights > div > ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-block-start: 0.5rem;
+        padding: 0;
+        list-style: none;
+        font-size: 0.875rem;
+    }
+    .c-highlights > div li {
+        padding: 0.25rem 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+    }
+    .c-highlights > a {
+        justify-self: start;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-accent);
+        text-underline-offset: 0.2em;
+    }
+
+    /* ---- Brand spotlight (.c-brand-spotlight) ---------------------------------- *
+     * Not `.cms-content` scoped. PDP aside beside the details (.c-pdp-details)
+     * (Magento_Catalog/templates/product/view/brand-spotlight.phtml). Image and text
+     * side by side when both fit 16rem, stacked otherwise. */
+    .c-brand-spotlight {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        gap: 1.5rem;
+        align-items: center;
+        margin-block-start: 3rem;
+        padding: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-surface);
+        background: var(--color-surface);
+    }
+    .c-brand-spotlight > img {
+        inline-size: 100%;
+        max-inline-size: 24rem;
+        block-size: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: var(--radius-control);
+    }
+    .c-brand-spotlight > div { display: grid; gap: 0.5rem; justify-items: start; }
+    .c-brand-spotlight > div p { margin: 0; color: var(--color-muted); }
+    .brand-spotlight-eyebrow {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--eyebrow-letter-spacing, 0.08em);
+    }
+    .c-brand-spotlight h2 { margin: 0; font-size: 1.5rem; color: var(--color-fg); }
+    .c-brand-spotlight .brand-spotlight-range { color: var(--color-fg); font-style: italic; }
+    .c-brand-spotlight > div > a {
+        display: inline-flex;
+        gap: 0.25rem;
+        margin-block-start: 0.5rem;
+        font-weight: 600;
+        color: var(--color-accent);
+        text-underline-offset: 0.2em;
+    }
+
+    /* ---- Product details row (.c-pdp-details) ---------------------------------- *
+     * view.phtml wraps the details (tabs) and the brand spotlight. The tokens can make it a
+     * boxed panel. From 64rem the
+     * spotlight takes a third column beside the details, stacked, and stays in view
+     * while the longer details scroll past. */
+    .c-pdp-details {
+        display: grid;
+        gap: 2.5rem;
+        margin-block-start: 3rem;
+        padding: var(--pdp-details-padding, 2rem 0 0);
+        border: solid var(--color-border);
+        border-width: var(--pdp-details-border-width, 1px 0 0);
+        background: var(--pdp-details-bg, transparent);
+    }
+    .c-pdp-details > * { min-inline-size: 0; }
+    /* pdp-details `jump-tabs`: the jump bar's first target, boxed on every side. */
+    .c-pdp-details--panel {
+        margin-block-start: 2rem;
+        padding: var(--pdp-details-padding, 2.25rem);
+        border-width: var(--pdp-details-border-width, 1px);
+        border-radius: var(--pdp-details-radius, 0);
+        background: var(--pdp-details-bg, var(--color-surface));
+    }
+    @media (width < 30rem) {
+        .c-pdp-details--panel { padding: var(--pdp-details-padding-sm, 1.25rem); }
+    }
+    /* ---- PDP page furniture (view.phtml) ---------------------------------------- *
+     * Section heading, its body, and the recently viewed/compared strips. The heading
+     * spaces whatever follows it. */
+    .c-pdp-heading {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+        font-weight: 600;
+        color: var(--color-fg);
+    }
+    .c-pdp-heading + * { margin-block-start: 1rem; }
+    .c-pdp > div:last-of-type > .cms-content { margin-block-start: 1.5rem; }
+    .c-pdp > div:last-of-type > .cms-content,
+    .c-pdp-details .cms-content {
+        line-height: 1.625;
+        color: var(--color-fg);
+    }
+    .c-pdp-strip {
+        margin-block-start: 3rem;
+        padding-block-start: 2rem;
+        border-block-start: 1px solid var(--color-border);
+    }
+    .c-pdp-strip > [data-nft-rv-grid],
+    .c-pdp-strip > [data-nft-rc-grid] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+    @media (width >= 30rem) {
+        .c-pdp-strip > [data-nft-rv-grid],
+        .c-pdp-strip > [data-nft-rc-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .c-pdp-link {
+        display: inline-block;
+        margin-block-start: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--color-accent);
+    }
+    .c-pdp-link:hover { text-decoration: underline; }
+    .c-pdp-price {
+        margin-block-start: 1rem;
+        font-size: 1.5rem;
+        line-height: 2rem;
+        font-weight: 600;
+        color: var(--color-fg);
+    }
+    .c-pdp-price-note {
+        display: block;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 400;
+        color: var(--color-muted);
+    }
+    .c-pdp-tiers,
+    .c-pdp-availability {
+        margin-block-start: 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+    .c-pdp-tiers > * + *,
+    .c-pdp-availability > * + * { margin-block-start: 0.25rem; }
+    .c-pdp-tiers { font-weight: 500; color: var(--color-accent); }
+    .c-pdp-availability { color: var(--color-muted); }
+    .c-pdp-need {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--color-error);
+    }
+    .c-pdp-buy {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 1rem;
+    }
+    .c-pdp-qty-label {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+    .c-pdp-qty-label > label {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--color-fg);
+    }
+    .c-pdp-save {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin-block-start: 1rem;
+    }
+    .c-pdp-alerts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-block-start: 1.5rem;
+        padding-block-start: 1.5rem;
+        border-block-start: 1px solid var(--color-border);
+    }
+
+    .c-pdp-details > .c-brand-spotlight {
+        gap: var(--pdp-spotlight-gap, 1.5rem);
+        margin-block-start: 0;
+        padding: var(--pdp-spotlight-padding, 1.5rem);
+        border: var(--pdp-spotlight-border, 1px solid var(--color-border));
+        border-radius: var(--pdp-spotlight-radius, var(--radius-surface));
+        background: var(--pdp-spotlight-bg, var(--color-surface));
+    }
+    .c-pdp-details .c-brand-spotlight > img { border-radius: var(--pdp-spotlight-media-radius, var(--radius-control)); }
+    .c-pdp-details .c-brand-spotlight > div { padding: var(--pdp-spotlight-body-padding, 0); }
+    @media (width >= 64rem) {
+        .c-pdp-details:has(> .c-brand-spotlight) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+        .c-pdp-details > .c-brand-spotlight {
+            grid-template-columns: 1fr;
+            align-self: start;
+            position: sticky;
+            inset-block-start: 1rem;
+        }
+        .c-pdp-details > .c-brand-spotlight > img { max-inline-size: none; }
+    }
+
+    /* ---- Product page band (.c-pdp-band) --------------------------------------- *
+     * Not `.cms-content` scoped. Wraps the CMS block view.phtml renders below the
+     * details (#599). The block's markup carries one class per element: pdp-band-story (eyebrow,
+     * heading, copy, note disclosure), pdp-band-links beside it, each pdp-band-link with an optional
+     * pdp-band-number, image, pdp-band-copy and pdp-band-arrow. [data-current] marks the current link.
+     * Side by side when both fit 20rem. */
+    .c-pdp-band {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        gap: 2rem;
+        align-items: start;
+        margin-block-start: 3rem;
+        padding: clamp(1.5rem, 4vi, 3rem);
+        border-radius: var(--radius-surface);
+        background: var(--color-surface);
+        color: var(--color-fg);
+    }
+    .c-pdp-band > * { margin: 0; }
+    .pdp-band-story { display: grid; gap: 0.75rem; justify-items: start; }
+    .pdp-band-story > * { margin: 0; }
+    .pdp-band-story h2 {
+        font-family: var(--font-heading);
+        font-size: clamp(1.75rem, 3vi, 2.5rem);
+        line-height: 1.15;
+    }
+    .pdp-band-story p { color: var(--color-muted); max-inline-size: 48ch; }
+    .c-pdp-band .pdp-band-story > .pdp-band-eyebrow {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--eyebrow-letter-spacing, 0.08em);
+        color: var(--color-fg);
+    }
+    .pdp-band-note { inline-size: 100%; padding-block-start: 0.75rem; border-block-start: 1px solid var(--color-border); }
+    .pdp-band-note summary {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+    }
+    .pdp-band-note summary::-webkit-details-marker { display: none; }
+    .pdp-band-note[open] summary > [aria-hidden] { rotate: 45deg; }
+    .pdp-band-note summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .pdp-band-note p { margin-block: 0.5rem 0; }
+    .pdp-band-links { display: grid; gap: 0.75rem; }
+    .pdp-band-link {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        padding: 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-control);
+        background: var(--color-bg);
+        color: var(--color-fg);
+        text-decoration: none;
+    }
+    .pdp-band-link:hover { border-color: var(--color-accent); }
+    .pdp-band-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .pdp-band-link img {
+        flex: none;
+        inline-size: 4rem;
+        block-size: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: var(--radius-control);
+    }
+    .pdp-band-link .pdp-band-number { font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+    .pdp-band-link .pdp-band-copy { display: grid; flex: 1; gap: 0.125rem; min-inline-size: 0; }
+    .pdp-band-link .pdp-band-copy small { font-size: 0.75rem; color: var(--color-muted); }
+    .pdp-band-link .pdp-band-copy strong { font-family: var(--font-heading); font-size: 1.125rem; font-weight: 500; }
+    .pdp-band-link .pdp-band-copy > span { font-size: 0.875rem; color: var(--color-muted); }
+    .pdp-band-link [data-current] {
+        margin-inline-start: 0.5rem;
+        padding: 0.0625rem 0.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        color: var(--color-fg);
+    }
+    .pdp-band-link .pdp-band-arrow { color: var(--color-accent); }
+
+    /* ---- Band in a full row grid tile, columns option -------------------------- *
+     * A skin sets flags.grid-tile-band "columns": the story becomes a filled panel,
+     * beside the links from 34rem, and from 62rem the links take three subgrid
+     * columns. The grid sits on the tile body, not the tile: the tile is the nft-tile
+     * container, and a container query only styles descendants of its container. */
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile > div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-story {
+        grid-column: 1 / -1;
+        min-inline-size: 0;
+        align-content: center;
+        gap: 1rem;
+        padding: clamp(1.5rem, 4vi, 3rem);
+        background: var(--color-primary, #111827);
+        color: var(--color-on-primary, #ffffff);
+    }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-story > * { margin: 0; }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-story :is(p, .pdp-band-eyebrow) { color: inherit; }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-note {
+        border-color: color-mix(in srgb, currentColor 35%, transparent);
+    }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-links {
+        grid-column: 1 / -1;
+        min-inline-size: 0;
+        gap: 0;
+        align-content: center;
+    }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-link {
+        padding: 1.5rem clamp(1.5rem, 3vi, 2rem);
+        border: 0;
+        border-block-end: 1px solid var(--color-border, #e5e7eb);
+        background: transparent;
+    }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-link:last-child { border-block-end: 0; }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-link:hover { background: var(--color-bg, #f7f7f0); }
+    :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-copy strong { font-size: clamp(1.25rem, 2vi, 1.75rem); }
+    @container nft-tile (min-width: 34rem) {
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile > div > .pdp-band-story { grid-column: 1; }
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile > div > .pdp-band-links { grid-column: 2; }
+    }
+    @container nft-tile (min-width: 62rem) {
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile > div {
+            grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+        }
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile > div > .pdp-band-links {
+            grid-column: 2 / -1;
+            grid-template-columns: subgrid;
+        }
+        /* A link column is too narrow for the side by side row, so number and arrow sit above image and copy. */
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-link {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-content: center;
+            row-gap: 1rem;
+            border-block-end: 0;
+            border-inline-end: 1px solid var(--color-border, #e5e7eb);
+        }
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-number { grid-area: 1 / 1; }
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-arrow { grid-area: 1 / 2; }
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-link > :is(img, .pdp-band-copy) { grid-column: 1 / -1; }
+        :root[data-nft-flag-grid-tile-band="columns"] .nft-grid-tile .pdp-band-link:last-child { border-inline-end: 0; }
+    }
+
+    /* ---- Product profile (.c-profile) ------------------------------------------ *
+     * Not `.cms-content` scoped. End of the PDP buy box
+     * (Magento_Catalog/templates/product/view/profile.phtml). */
+    .c-profile {
+        display: grid;
+        gap: 1.25rem;
+        margin-block-start: 2rem;
+        padding: 1.5rem;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-surface, 0.5rem);
+        background: var(--color-surface, transparent);
+    }
+    .profile-heading { display: grid; gap: 0.25rem; }
+    .profile-heading > *,
+    .profile-chips > h3 { margin: 0; }
+    .profile-eyebrow {
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: var(--eyebrow-letter-spacing, 0.08em);
+        color: var(--color-muted, #6b7280);
+    }
+    .profile-title { font-size: 1.75rem; line-height: 1.15; color: var(--color-fg, currentColor); }
+    .profile-caption { color: var(--color-muted, #6b7280); }
+    .c-profile > dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding-block-start: 1.25rem;
+        border-block-start: 1px solid var(--color-border, #e5e7eb);
+    }
+    .c-profile > dl > div { display: grid; gap: 0.125rem; }
+    .c-profile > dl dt { font-size: 0.75rem; color: var(--color-muted, #6b7280); }
+    .c-profile > dl dd { margin: 0; font-weight: 600; color: var(--color-fg, currentColor); }
+    .profile-chips { display: grid; gap: 0.5rem; }
+    .profile-chips ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+    .profile-chips li {
+        padding: 0.25rem 0.75rem;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: 999px;
+        font-size: 0.875rem;
+        color: var(--color-fg, currentColor);
+    }
+    .c-profile > a {
+        display: inline-flex;
+        gap: 0.25rem;
+        justify-self: start;
+        font-weight: 600;
+        color: var(--color-accent, currentColor);
+        text-underline-offset: 0.2em;
+    }
+
+}

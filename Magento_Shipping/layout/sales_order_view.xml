@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — order tracking link on the order view (Tier 1 set #9).
+ *
+ * Re-adds the "Track your order" link into the NFT order-view action bar
+ * (order.action.track slot). It opens the tracking popup: a native <dialog> the
+ * nft-orders bundle fills by fetching the popup URL, with the real popup URL as
+ * the href so it still works (new tab) with JS off. The legacy popupWindow
+ * RequireJS widget is not re-added.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="sales.order.view">
+            <block class="Magento\Shipping\Block\Tracking\Link" name="nft.order.track" as="order.action.track"
+                   template="Magento_Shipping::tracking/link.phtml" cacheable="false">
+                <arguments>
+                    <argument name="label" xsi:type="string" translate="true">Track your order</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

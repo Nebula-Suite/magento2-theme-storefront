@@ -1,0 +1,16 @@
+<?php
+/**
+ * Nebula NFT gallery partial: the video iframe on the frame.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<?php // Video iframe carries NO Alpine expression (the CSP build throws on any expression bound to an <iframe>).
+      // x-ignore stops Alpine walking into it (so it cannot carry an x-ref either); playVideo() finds it by
+      // selector and sets its src and per-video title. YouTube refuses embeds that arrive without a referrer,
+      // hence the explicit policy. ?>
+<iframe x-ignore
+        allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+        title="<?= $escaper->escapeHtmlAttr(__('Product video')) ?>"></iframe>

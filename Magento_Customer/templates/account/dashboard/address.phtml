@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * Nebula NFT — dashboard default billing and shipping addresses.
+ *
+ * @var \Magento\Customer\Block\Account\Dashboard\Address $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div class="flow flow-4">
+    <div class="account-head">
+        <h2><?= $escaper->escapeHtml(__('Address Book')) ?></h2>
+        <a href="<?= $escaper->escapeUrl($block->getAddressBookUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Manage Addresses')) ?>
+        </a>
+    </div>
+    <div class="account-dashboard">
+        <section class="account-block">
+            <h3><?= $escaper->escapeHtml(__('Default Billing Address')) ?></h3>
+            <address><?= /* @noEscape */ $block->getPrimaryBillingAddressHtml() ?></address>
+            <a href="<?= $escaper->escapeUrl($block->getPrimaryBillingAddressEditUrl()) ?>"><?= $escaper->escapeHtml(__('Edit Address')) ?></a>
+        </section>
+        <section class="account-block">
+            <h3><?= $escaper->escapeHtml(__('Default Shipping Address')) ?></h3>
+            <address><?= /* @noEscape */ $block->getPrimaryShippingAddressHtml() ?></address>
+            <a href="<?= $escaper->escapeUrl($block->getPrimaryShippingAddressEditUrl()) ?>"><?= $escaper->escapeHtml(__('Edit Address')) ?></a>
+        </section>
+    </div>
+</div>

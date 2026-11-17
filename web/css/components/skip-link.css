@@ -1,0 +1,26 @@
+/*
+ * Not built on sr-only: Fylgja's sr-only reveals on focus and Tailwind's does not, and a
+ * skip link must behave the same whichever one wins. Moved off screen rather than hidden,
+ * so it stays focusable. The shadow waits for focus: it reaches past any off screen offset.
+ * z-index sits above the overlay tier (50).
+ */
+.c-skip-link {
+    position: fixed;
+    inset-block-start: var(--size-2, 0.5rem);
+    inset-inline-start: var(--size-2, 0.5rem);
+    z-index: 60;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-control, 0.25rem);
+    background: var(--color-surface, #ffffff);
+    color: var(--color-fg, #111827);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    translate: 0 calc(-100% - var(--size-4, 1rem));
+}
+.c-skip-link:focus {
+    translate: 0 0;
+    box-shadow: var(--shadow-pop, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+    outline: 2px solid var(--color-accent, #1e3a8a);
+    outline-offset: 2px;
+}

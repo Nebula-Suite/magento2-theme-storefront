@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — the print handle every print page updates (order, invoice, shipment, refund).
+ * Core's Magento_Theme print.xml drops the header and footer; the base layout reset strips it,
+ * so print pages kept the whole storefront chrome. This does the same for NFT's blocks, and adds
+ * the page title core shows there ("Print Order # …"), since a print page has no account shell.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_order_page_title"/>
+    <body>
+        <attribute name="class" value="page-print"/>
+        <referenceBlock name="nft.header" remove="true"/>
+        <referenceBlock name="nft.footer" remove="true"/>
+        <referenceBlock name="breadcrumbs" remove="true"/>
+    </body>
+</page>

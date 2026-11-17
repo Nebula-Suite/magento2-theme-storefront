@@ -1,0 +1,77 @@
+<?php
+/**
+ * Nebula NFT — the "More" overflow item of a one-row menu bar.
+ *
+ * Starts hidden. The nftNavOverflow component reveals it when the bar runs out of room and
+ * un-hides the entry of every top-level item it had to take out of the row.
+ *
+ * Each top-level item is one group: the item itself, then its children and grandchildren
+ * indented below it, so a parent moved under More keeps its submenu. An item without a URL
+ * is a label for the links below it.
+ *
+ * Data keys:
+ *  - tree:       top-level menu nodes (with their children), in the order the row renders them
+ *  - link_class: the variant's bar link class
+ *  - trigger:    'hover' (default, flyout menus) or 'click' (full-width panel menus)
+ *
+ * The panel is a popover anchored to the button: hover and focus open it through the
+ * nftNavigation scope, a click through popovertarget (show only in hover mode, so a click
+ * does not close a panel the hover just opened).
+ *  - icons:      Nebula\NftCore\ViewModel\Icons
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+/** @var array<int, array<string, mixed>> $tree */
+$tree = (array) $block->getData('tree');
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getData('icons');
+$linkClass = (string) $block->getData('link_class');
+$onClick = $block->getData('trigger') === 'click';
+
+/**
+ * Draws one node as a link, or as a plain label when it has no URL.
+ *
+ * @param array<string, mixed> $node
+ * @param bool $nested whether the node sits below a top-level item
+ * @param bool $deep whether the node is a grandchild
+ * @return string
+ */
+$entry = static function (array $node, bool $nested, bool $deep = false) use ($escaper): string {
+    $name = $escaper->escapeHtml((string) ($node['label'] ?? $node['name']));
+    $class = 'nft-nav-menu-link' . ($nested ? ' --nested' : '') . ($deep ? ' --deep' : '');
+    $url = trim((string) ($node['url'] ?? ''));
+    if ($url === '') {
+        return '<span class="' . $class . ' --label">' . $name . '</span>';
+    }
+    $target = empty($node['openInNew']) ? '' : ' target="_blank" rel="noopener noreferrer"';
+    return '<a href="' . $escaper->escapeUrl($url) . '" class="' . $class . '"' . $target . '>' . $name . '</a>';
+};
+?>
+<li data-nav-more hidden @focusout="focusOut()"
+    <?php if (!$onClick) : ?>
+        @mouseenter="open('more')" @mouseleave="close()" @focusin="open('more')"
+    <?php endif; ?>>
+    <button type="button" id="nft-nav-trigger-more" class="<?= $escaper->escapeHtmlAttr($linkClass) ?>"
+            aria-haspopup="true" aria-expanded="false" aria-controls="nft-nav-panel-more"
+            popovertarget="nft-nav-panel-more"<?php if (!$onClick) :
+?> popovertargetaction="show"<?php endif; ?>>
+        <?= $escaper->escapeHtml(__('More')) ?>
+        <?= /* @noEscape */ $icons->render('chevron-down', 'h-4 w-4 text-muted') ?>
+    </button>
+    <div id="nft-nav-panel-more" popover data-nav-panel @toggle="panelToggled"
+         class="nft-nav-flyout --end nft-nav-more-panel">
+        <?php foreach ($tree as $item) : ?>
+            <div class="nft-nav-more-group" data-nav-more-item hidden>
+                <?= /* @noEscape */ $entry($item, false) ?>
+                <?php foreach ($item['children'] ?? [] as $child) : ?>
+                    <?= /* @noEscape */ $entry($child, true) ?>
+                    <?php foreach ($child['children'] ?? [] as $grandchild) : ?>
+                        <?= /* @noEscape */ $entry($grandchild, true, true) ?>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</li>

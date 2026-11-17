@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NFT mini-cart accepted-payment marks — a compact "We accept" reassurance row in
+ * the mini-cart flyout, below the View Cart / Checkout buttons. Payment codes come
+ * from StoreInfo Payments (active gateways); marks from the framework-agnostic
+ * Siteation\IconsPayment\ViewModel\PaymentIcons.
+ *
+ * The block is defined on `nft.header` (instantiated but not auto-rendered — the
+ * header dispatcher only renders the `navigation` child) and fetched inline by
+ * `partials/header-actions.phtml`; it self-suppresses when no gateways are active.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfoPayments\ViewModel\StorePayments|null $payments */
+$payments = $optional->get(\Siteation\StoreInfoPayments\ViewModel\StorePayments::class);
+/** @var \Siteation\IconsPayment\ViewModel\PaymentIcons|null $paymentIcons */
+$paymentIcons = $optional->get(\Siteation\IconsPayment\ViewModel\PaymentIcons::class);
+if (!$payments || !$paymentIcons) {
+    return;
+}
+$codes = $payments->getPaymentMethods();
+if (!$codes) {
+    return;
+}
+?>
+<div class="mt-4 pt-[0.85rem] border-t border-border">
+    <p class="m-0 mb-2 text-center text-[0.7rem] font-medium tracking-[0.04em] uppercase text-muted">
+        <?= $escaper->escapeHtml(__('We accept')) ?>
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <?php foreach ($codes as $code) : ?>
+            <?php $icon = $paymentIcons->renderHtml(
+                (string) $code,
+                'block h-6 w-auto',
+                36,
+                24,
+                ['aria-hidden' => 'true']
+            ); ?>
+            <?php if ($icon === '') {
+continue; } ?>
+            <span class="inline-flex p-[0.2rem] rounded-sm border border-border bg-surface"><?= /* @noEscape */ $icon ?></span>
+        <?php endforeach; ?>
+    </div>
+</div>

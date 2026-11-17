@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — popular search terms page (Tier 1 set #11).
+ *
+ * The reset stripped the seo.searchterm block. Re-add it in the content column
+ * as a Tailwind tag cloud (cacheable=false — the term list tracks live search
+ * traffic). The page title is the H1 via page.main.title.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <head>
+        <title>Popular Search Terms</title>
+    </head>
+    <body>
+        <referenceContainer name="columns.top">
+            <block class="Magento\Theme\Block\Html\Title" name="page.main.title" template="Magento_Theme::html/title.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="content">
+            <block class="Magento\Search\Block\Term" name="seo.searchterm"
+                   template="Magento_Search::term.phtml" cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>

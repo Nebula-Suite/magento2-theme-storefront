@@ -1,0 +1,81 @@
+<?php
+/**
+ * Nebula NFT — Contact Us form (Tier 1 set #6).
+ *
+ * Native POST to the contact controller; success/error via nftMessages. Reuses
+ * the form-field + button partials. Keeps the "hideit" honeypot. No legacy JS
+ * (the data-mage-init validation + block-submit-on-send are dropped; HTML5
+ * required attributes cover client validation).
+ *
+ * Split layout (nebula_nft/contact/layout): the Story Block setting's CMS block
+ * (`nft_contact_story` by default) sits beside the form. The story is only rendered when
+ * split is on, and an empty story keeps the single column. Eyebrow, heading, intro and button copy come from the same Contact Page settings.
+ * A skin flag `"contact-layout": "bleed"` restyles the split through the nft-contact classes
+ * (web/css/components/contact.css).
+ *
+ * @var \Magento\Contact\Block\ContactForm $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$viewModel = $block->getViewModel();
+
+/** @var \Nebula\NftCore\ViewModel\ContactLayout|null $contactLayout */
+$contactLayout = $block->getData('contact_layout');
+$story = $contactLayout ? $contactLayout->story($block) : '';
+$split = $story !== '';
+$eyebrow = $contactLayout ? $contactLayout->eyebrow() : '';
+$heading = $contactLayout ? $contactLayout->heading() : (string) __('Contact Us');
+$intro = $contactLayout
+    ? $contactLayout->intro()
+    : (string) __('Jot us a note and we’ll get back to you as quickly as possible.');
+$buttonLabel = $contactLayout ? $contactLayout->buttonLabel() : (string) __('Submit');
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$field = static fn(array $data): string => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+
+/** @var \Nebula\NftCore\ViewModel\ReCaptcha|null $recaptcha */
+$recaptcha = $block->getData('recaptcha');
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_CONTACT;
+$rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
+$rcAttr = $rcOn
+    ? ' data-nft-recaptcha data-recaptcha-sitekey="' . $escaper->escapeHtmlAttr($recaptcha->getSiteKey($rcFormId))
+        . '" data-recaptcha-action="' . $escaper->escapeHtmlAttr($rcFormId) . '"'
+    : '';
+?>
+<div class="nft-contact container px-(--page-gutter) py-12">
+<?php if ($split) : ?>
+<div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+    <aside class="cms-content" aria-label="<?= $escaper->escapeHtmlAttr(__('About us')) ?>">
+        <?= /* @noEscape */ $story ?>
+    </aside>
+    <div>
+<?php endif; ?>
+<?php if ($eyebrow !== '') : ?>
+    <p class="text-xs font-semibold uppercase tracking-wide text-muted"><?= $escaper->escapeHtml($eyebrow) ?></p>
+<?php endif; ?>
+    <h1 class="c-title<?= $eyebrow !== '' ? ' mbs-2' : '' ?>"><?= $escaper->escapeHtml($heading) ?></h1>
+    <p class="text-sm text-muted mbs-2"><?= $escaper->escapeHtml($intro) ?></p>
+
+    <form action="<?= $escaper->escapeUrl($block->getFormAction()) ?>" method="post" id="contact-form" class="flow mbs-6 flow-4<?= $split ? '' : ' max-w-xl' ?>"<?= /* @noEscape */ $rcAttr ?>>
+        <?= /* @noEscape */ $field(['name' => 'name', 'label' => __('Name'), 'required' => true, 'value' => $viewModel->getUserName(), 'autocomplete' => 'name']) ?>
+        <?= /* @noEscape */ $field(['name' => 'email', 'input_type' => 'email', 'label' => __('Email'), 'required' => true, 'value' => $viewModel->getUserEmail(), 'autocomplete' => 'email']) ?>
+        <?= /* @noEscape */ $field(['name' => 'telephone', 'input_type' => 'tel', 'label' => __('Phone Number'), 'value' => $viewModel->getUserTelephone(), 'autocomplete' => 'tel']) ?>
+        <div>
+            <label for="comment" class="block text-sm font-medium text-fg"><?= $escaper->escapeHtml(__('What’s on your mind?')) ?> <span class="text-error">*</span></label>
+            <textarea name="comment" id="comment" rows="4" required
+                      class="c-input mbs-1"><?= $escaper->escapeHtml($viewModel->getUserComment()) ?></textarea>
+        </div>
+        <?= $block->getChildHtml('form.additional.info') ?>
+        <input type="hidden" name="hideit" value="">
+        <?php if ($rcOn) : ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+        <?php endif; ?>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => $buttonLabel, 'variant' => 'primary']) ?>
+        <?php // form_key relocated to LAST child: on the Fylgja .flow skin a LEADING hidden
+              // input would hand the first VISIBLE field a stray margin-block-start (.flow
+              // margins every non-first child); as the last child its own margin is invisible. ?>
+        <input type="hidden" name="form_key" value="">
+    </form>
+<?php if ($split) : ?>
+    </div>
+</div>
+<?php endif; ?>
+</div>

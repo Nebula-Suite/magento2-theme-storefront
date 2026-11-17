@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * Nebula NFT — footer dispatcher.
+ *
+ * The nft.footer block. Renders the admin-selected footer variant. The variant
+ * key is validated by ThemeConfig.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+$variant = $themeConfig ? $themeConfig->footerVariant() : 'simple';
+$template = $themeConfig
+    ? $themeConfig->variantTemplate('footer', $variant)
+    : "Magento_Theme::variants/footer/{$variant}.phtml";
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?= /* @noEscape */ $partial->render($template, [
+    'theme_config' => $themeConfig,
+    'icons' => $block->getIcons(),
+    'logo' => $block->getLogo(),
+    'footer_menus' => $block->getFooterMenus(),
+    'footer_usps' => $block->getFooterUsps(),
+    'newsletter_band' => $block->getNewsletterBand(),
+]);

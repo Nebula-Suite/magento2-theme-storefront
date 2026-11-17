@@ -1,0 +1,129 @@
+<?php
+/**
+ * Nebula NFT — one bundle option as a group of picture cards (shared partial).
+ *
+ * Rendered by the four option templates (select, radio, checkbox, multi). Every
+ * card is a <label> around a real, visually hidden input, so the keyboard,
+ * screen readers and a page without JavaScript all work, and the form posts
+ * Magento's own cart shape:
+ *   select, radio  bundle_option[<oid>] = <sid>, plus bundle_option_qty[<oid>]
+ *   checkbox       bundle_option[<oid>][<sid>] = <sid>
+ *   multi          bundle_option[<oid>][] = <sid>
+ * nftBundleOptions reads the fieldset's data attributes for the running total,
+ * the required count and the qty re-seed.
+ *
+ * Data:
+ *   optionId (int), title (string), kind ('radio'|'checkbox'|'multi'), required (bool),
+ *   rule (string) from BundleData::optionRule(),
+ *   content (array{description, image}) from BundleData::optionContent(), empty without Nebula-Admin,
+ *   single (bool) Magento's showSingle(): one required selection, posted as a hidden input,
+ *   cards (list) from BundleData::cards(), qty (float) and canChangeQty (bool) from
+ *   getDefaultValues(), qtyDecimal (bool), formatQty (callable)
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$oid = (int) $block->getData('optionId');
+$kind = (string) $block->getData('kind');
+$required = (bool) $block->getData('required');
+$single = (bool) $block->getData('single');
+$cards = (array) $block->getData('cards');
+$formatQty = $block->getData('formatQty');
+$isMulti = $kind !== 'radio';
+$anySelected = (bool) array_filter($cards, static fn (array $c): bool => $c['selected']);
+$hint = (string) $block->getData('rule');
+$content = (array) $block->getData('content') + ['description' => '', 'image' => ''];
+$name = static fn (int $sid): string => match ($kind) {
+    'checkbox' => 'bundle_option[' . $oid . '][' . $sid . ']',
+    'multi' => 'bundle_option[' . $oid . '][]',
+    default => 'bundle_option[' . $oid . ']',
+};
+?>
+<fieldset class="bundle-option" data-bundle-option="<?= $oid ?>" data-kind="<?= $isMulti ? 'multi' : 'single' ?>"<?php if ($required) :
+?> data-required<?php endif; ?> tabindex="-1">
+    <legend>
+        <?= $escaper->escapeHtml((string) $block->getData('title')) ?>
+        <span><?= $escaper->escapeHtml($hint) ?></span>
+    </legend>
+    <?php if ($content['description'] !== '' || $content['image'] !== '') : ?>
+        <div class="bundle-option-about">
+            <?php if ($content['image'] !== '') : ?>
+                <img src="<?= $escaper->escapeUrl($content['image']) ?>" alt="" width="64" height="64" loading="lazy">
+            <?php endif; ?>
+            <?php if ($content['description'] !== '') : ?>
+                <p><?= $escaper->escapeHtml($content['description']) ?></p>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+    <div class="bundle-cards">
+        <?php if (!$isMulti && !$required && !$single) : ?>
+            <label class="bundle-card --none">
+                <input type="radio" name="<?= $escaper->escapeHtmlAttr($name(0)) ?>" value=""<?= $anySelected ? '' : ' checked' ?>>
+                <span class="bundle-card-thumb" aria-hidden="true">&ndash;</span>
+                <strong><?= $escaper->escapeHtml(__('None')) ?></strong>
+            </label>
+        <?php endif; ?>
+        <?php foreach ($cards as $card) : ?>
+            <?php
+            $sid = (int) $card['id'];
+            $inputId = 'bundle-' . $oid . '-' . $sid;
+            $disabled = !$card['salable'];
+            ?>
+            <label class="bundle-card" for="<?= $escaper->escapeHtmlAttr($inputId) ?>">
+                <?php if ($single) : ?>
+                    <input type="hidden" name="bundle_option[<?= $oid ?>]" value="<?= $sid ?>">
+                    <input id="<?= $escaper->escapeHtmlAttr($inputId) ?>" type="radio" checked disabled
+                           data-selection="<?= $sid ?>" data-fixed-choice>
+                <?php else : ?>
+                    <input id="<?= $escaper->escapeHtmlAttr($inputId) ?>"
+                           type="<?= $isMulti ? 'checkbox' : 'radio' ?>"
+                           name="<?= $escaper->escapeHtmlAttr($name($sid)) ?>" value="<?= $sid ?>" data-selection="<?= $sid ?>"
+                           <?= $card['selected'] && !$disabled ? 'checked' : '' ?>
+                           <?= $disabled ? 'disabled' : '' ?>
+                           <?= !$isMulti && $required ? 'required' : '' ?>>
+                <?php endif; ?>
+                <span class="bundle-card-thumb" aria-hidden="true">
+                    <?php if ($card['image'] !== '') : ?>
+                        <img src="<?= $escaper->escapeUrl($card['image']) ?>" alt="" loading="lazy" decoding="async" width="160" height="160">
+                    <?php else : ?>
+                        <?= $escaper->escapeHtml($card['initials']) ?>
+                    <?php endif; ?>
+                </span>
+                <strong>
+                    <?php if ($isMulti && $card['qty'] != 1) :
+?><?= $escaper->escapeHtml($formatQty($card['qty'])) ?> &times; <?php endif; ?>
+                    <?= $escaper->escapeHtml($card['name']) ?>
+                </strong>
+                <span data-price><?= $escaper->escapeHtml($card['price']) ?></span>
+                <?php if ($card['tier'] !== '') : ?>
+                    <small><?= $escaper->escapeHtml($card['tier']) ?></small>
+                <?php endif; ?>
+                <small data-stock="<?= $escaper->escapeHtmlAttr($card['stockState']) ?>"><?= $escaper->escapeHtml($card['stock']) ?></small>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </label>
+        <?php endforeach; ?>
+    </div>
+    <?php if (!$isMulti) : ?>
+        <?php
+        $qty = (float) $block->getData('qty');
+        $canChangeQty = (bool) $block->getData('canChangeQty');
+        $qtyId = 'bundle-option-' . $oid . '-qty';
+        ?>
+        <?php // The chosen selection decides whether its qty can change; nftBundleOptions re-seeds
+              // this on every change. Without JavaScript it follows the default selection, and the
+              // server ignores it for a selection whose qty is fixed. ?>
+        <div data-bundle-qty<?= $canChangeQty ? '' : ' hidden' ?>>
+            <label for="<?= $escaper->escapeHtmlAttr($qtyId) ?>"><?= $escaper->escapeHtml(__('Quantity')) ?></label>
+            <div class="qty-stepper">
+                <button type="button" data-qty-step="-1"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Decrease quantity')) ?>">&minus;</button>
+                <input type="number" id="<?= $escaper->escapeHtmlAttr($qtyId) ?>" name="bundle_option_qty[<?= $oid ?>]"
+                       value="<?= $escaper->escapeHtmlAttr($formatQty($qty ?: 1.0)) ?>"
+                       min="0" step="<?= $block->getData('qtyDecimal') ? 'any' : '1' ?>" inputmode="decimal"
+                       <?= $canChangeQty ? '' : 'disabled' ?>>
+                <button type="button" data-qty-step="1"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Increase quantity')) ?>">&plus;</button>
+            </div>
+        </div>
+    <?php endif; ?>
+</fieldset>

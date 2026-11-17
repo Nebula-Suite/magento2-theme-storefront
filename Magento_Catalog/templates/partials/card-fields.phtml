@@ -1,0 +1,40 @@
+<?php
+/**
+ * Nebula NFT — a product card's optional brand, chip and size lines (shared partial).
+ *
+ * Off until configured under Nebula NFT > Catalog; an empty part renders nothing, so a card
+ * without them keeps its markup. Values come from Nebula\NftCore\ViewModel\CardFields; the brand and
+ * chips only when NFT Pro registers their providers.
+ *
+ * Data:
+ *   fields (array)  CardFields::forProduct(): brand, chips, size
+ *   part   (string) 'brand' for the line above the name, 'details' for the chips and size below it
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$fields = (array) $block->getData('fields');
+$part = (string) $block->getData('part');
+$brand = (string) ($fields['brand'] ?? '');
+$chips = (array) ($fields['chips'] ?? []);
+$size = (array) ($fields['size'] ?? []);
+$sizeValue = (string) ($size['value'] ?? '');
+$sizeLabel = (string) ($size['label'] ?? '');
+?>
+<?php if ($part === 'brand') : ?>
+    <?php if ($brand !== '') : ?>
+        <p class="card-brand"><?= $escaper->escapeHtml($brand) ?></p>
+    <?php endif; ?>
+<?php elseif ($chips || $sizeValue !== '') : ?>
+    <?php if ($chips) : ?>
+        <ul class="card-chips" role="list">
+            <?php foreach ($chips as $chip) : ?>
+                <li><span class="sr-only"><?= $escaper->escapeHtml($chip['label']) ?>: </span><?= $escaper->escapeHtml($chip['value']) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <?php if ($sizeValue !== '') : ?>
+        <p class="card-size"><?php if ($sizeLabel !== '') :
+?><span class="sr-only"><?= $escaper->escapeHtml($sizeLabel) ?>: </span><?php endif; ?><?= $escaper->escapeHtml($sizeValue) ?></p>
+    <?php endif; ?>
+<?php endif; ?>

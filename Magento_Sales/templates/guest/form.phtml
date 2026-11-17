@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * Nebula NFT — "Orders and Returns": a guest finds their order by number, billing last name and
+ * either the order email or the billing ZIP code.
+ *
+ * Posts to core's sales/guest/view like stock's form. Both oar_email and oar_zip are always sent,
+ * because core reads both keys and fails without either; only the one chosen in oar_type is
+ * required. Without Alpine the ZIP field stays cloaked and the email route still works.
+ *
+ * @var \Magento\Sales\Block\Widget\Guest\Form $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$field = static fn(array $data): string => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+?>
+<div class="container px-(--page-gutter) py-12">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Orders and Returns')) ?></h1>
+    <p class="text-sm text-muted mbs-2"><?= $escaper->escapeHtml(__('Find an order you placed without an account.')) ?></p>
+
+    <form action="<?= $escaper->escapeUrl($block->getActionUrl()) ?>" method="post" x-data="nftScope"
+          class="flow mbs-6 flow-4 max-w-xl">
+        <script type="application/json"><?= /* @noEscape */ json_encode(['findBy' => 'email']) ?></script>
+        <?= /* @noEscape */ $field(['name' => 'oar_order_id', 'id' => 'oar-order-id', 'label' => __('Order ID'), 'required' => true]) ?>
+        <?= /* @noEscape */ $field(['name' => 'oar_billing_lastname', 'id' => 'oar-billing-lastname', 'label' => __('Billing Last Name'), 'required' => true, 'autocomplete' => 'family-name']) ?>
+        <div class="c-field">
+            <label for="oar-type" class="c-label"><?= $escaper->escapeHtml(__('Find Order By')) ?></label>
+            <select name="oar_type" id="oar-type" x-model="findBy" class="c-input">
+                <option value="email"><?= $escaper->escapeHtml(__('Email')) ?></option>
+                <option value="zip"><?= $escaper->escapeHtml(__('ZIP Code')) ?></option>
+            </select>
+        </div>
+        <div x-show="findBy === 'email'">
+            <?= /* @noEscape */ $field(['name' => 'oar_email', 'id' => 'oar-email', 'input_type' => 'email', 'label' => __('Email'), 'autocomplete' => 'email', 'attributes' => [':required' => "findBy === 'email'"]]) ?>
+        </div>
+        <div x-show="findBy === 'zip'" x-cloak>
+            <?= /* @noEscape */ $field(['name' => 'oar_zip', 'id' => 'oar-zip', 'label' => __('Billing ZIP Code'), 'autocomplete' => 'postal-code', 'attributes' => [':required' => "findBy === 'zip'"]]) ?>
+        </div>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Continue'), 'variant' => 'primary', 'size' => 'md', 'full' => true]) ?>
+        <input type="hidden" name="form_key" value="">
+    </form>
+</div>

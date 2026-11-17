@@ -1,0 +1,70 @@
+<?php
+/**
+ * Nebula NFT — product card image (shared partial).
+ *
+ * The fixed 4:5 box with a plain object-cover <img>, previously copy-pasted in
+ * every card variant (listing + widget). A plain <img> is deliberate: Magento's
+ * image wrapper needs Luma CSS we do not ship (see HANDOFF gotcha).
+ *
+ * Data:
+ *   image_url (string) the src URL
+ *   alt       (string) alt text
+ *   bound     (bool)   when true, add :src="cardImage" + product-image-photo so
+ *                      nftConfigurable can swap the image on swatch selection. It also binds
+ *                      :srcset="cardSrcset", because a static srcset would win over the swapped src.
+ *   srcset    (string) optional responsive candidates; emitted only when non-empty. A
+ *                      module that serves resized images (Nebula Image) fills it, Free leaves it empty.
+ *   sizes     (string) optional, emitted with srcset only.
+ *   width     (int)    intrinsic image width  (CLS: locks the aspect ratio).
+ *   height    (int)    intrinsic image height (CLS: locks the aspect ratio).
+ *   eager     (bool)   first row above the fold → loading="eager" (else lazy).
+ *   priority  (bool)   LCP candidate (first card) → fetchpriority="high".
+ *   labels    (array)  per position the labels from CardStyle::labels(); each has text, class and an optional
+ *                      image URL. Only the nine image cells render here, near-name and near-price go through
+ *                      card-labels-inline.phtml. Empty renders none.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$imageUrl = (string) $block->getData('image_url');
+$alt = (string) $block->getData('alt');
+$bound = (bool) $block->getData('bound');
+$srcset = (string) $block->getData('srcset');
+$sizes = (string) $block->getData('sizes');
+$width = (int) $block->getData('width');
+$height = (int) $block->getData('height');
+$eager = (bool) $block->getData('eager');
+$priority = (bool) $block->getData('priority');
+$labels = array_intersect_key(
+    (array) $block->getData('labels'),
+    array_flip(\Nebula\NftCore\Model\Card\CardLabelProviderInterface::IMAGE_POSITIONS)
+);
+?>
+<div class="nft-card-media relative aspect-[4/5] overflow-hidden rounded-lg bg-muted/10">
+    <img class="<?= $bound ? 'product-image-photo ' : '' ?>h-full w-full object-cover"
+         <?php if ($bound) :
+?>:src="cardImage"<?php endif; ?>
+         <?php if ($bound) :
+?>:srcset="cardSrcset"<?php endif; ?>
+         src="<?= $escaper->escapeUrl($imageUrl) ?>"
+         <?php if ($srcset !== '') :
+?>srcset="<?= $escaper->escapeHtmlAttr($srcset) ?>"<?php if ($sizes !== '') :
+?> sizes="<?= $escaper->escapeHtmlAttr($sizes) ?>"<?php endif;
+endif; ?>
+         alt="<?= $escaper->escapeHtmlAttr($alt) ?>"
+         <?php if ($width && $height) :
+?>width="<?= $width ?>" height="<?= $height ?>"<?php endif; ?>
+         loading="<?= $eager ? 'eager' : 'lazy' ?>"
+         <?php if ($priority) :
+?>fetchpriority="high"<?php endif; ?>
+         decoding="async">
+    <?php foreach ($labels as $position => $cornerLabels) : ?>
+        <div class="card-labels" data-position="<?= $escaper->escapeHtmlAttr($position) ?>">
+            <?php foreach ($cornerLabels as $label) : ?>
+                <span class="<?= $escaper->escapeHtmlAttr($label['class']) ?>"><?php if ($label['image'] !== '') :
+?><img src="<?= $escaper->escapeUrl($label['image']) ?>" alt="<?= $escaper->escapeHtmlAttr($label['text']) ?>"><?php else :
+?><?= $escaper->escapeHtml($label['text']) ?><?php endif; ?></span>
+            <?php endforeach; ?>
+        </div>
+    <?php endforeach; ?>
+</div>

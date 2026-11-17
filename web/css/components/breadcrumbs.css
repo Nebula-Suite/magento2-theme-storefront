@@ -1,0 +1,24 @@
+/* The current crumb is a <span aria-current>, so match any element, not only Fylgja's a[aria-current]. */
+.breadcrumbs {
+    --breadcrumbs-gap: 0.25rem;
+    --breadcrumbs-separator: "\203A";
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-muted);
+}
+.breadcrumbs a {
+    color: var(--color-muted);
+}
+.breadcrumbs a:where(:hover:not([aria-current="page"])) {
+    color: var(--color-fg);
+}
+.breadcrumbs :where([aria-current="page"]) {
+    font-weight: 500;
+    color: var(--color-fg);
+}
+.breadcrumbs > li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}

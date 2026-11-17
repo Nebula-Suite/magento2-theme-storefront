@@ -1,0 +1,94 @@
+/* Product list toolbar (Magento_Catalog::product/list/toolbar.phtml). */
+.toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    padding-block-end: calc(var(--spacing) * 4);
+    border-block-end: 1px solid var(--color-border);
+
+    & [data-filters] {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 4);
+    }
+
+    & p {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-muted);
+    }
+
+    & [data-controls] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: calc(var(--spacing) * 4);
+    }
+
+    & [data-sort] {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 2);
+    }
+
+    & label {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 2);
+
+        & > span {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            color: var(--color-muted);
+        }
+    }
+
+    /* Start padding only: the end padding of a select is the chevron gutter from form.css. */
+    & select {
+        padding-block: calc(var(--spacing) * 1.5);
+        padding-inline-start: calc(var(--spacing) * 3);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-fg);
+
+        &:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 1px var(--color-accent);
+        }
+    }
+
+    & [data-dir-toggle] {
+        display: inline-flex;
+        align-items: center;
+        padding: calc(var(--spacing) * 1.5);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        color: var(--color-muted);
+
+        & > svg {
+            inline-size: calc(var(--spacing) * 4);
+            block-size: calc(var(--spacing) * 4);
+        }
+
+        & > svg[data-dir="desc"] {
+            rotate: 180deg;
+        }
+    }
+}
+
+@media (hover: hover) {
+    .toolbar [data-dir-toggle]:hover {
+        background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    }
+}
+
+@media (width >= 30rem) {
+    .toolbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}

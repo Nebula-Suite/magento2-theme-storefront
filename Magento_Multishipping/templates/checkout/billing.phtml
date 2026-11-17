@@ -1,0 +1,66 @@
+<?php
+/**
+ * Nebula NFT — Multishipping "Billing Information" step (Set B).
+ *
+ * The billing address (with a Change link) + a generic payment-method radio list
+ * (getMethods() already filters to multishipping-capable methods — offline first,
+ * as planned; no per-method template switch, like the M5 main checkout §5.5).
+ * One native POST → overviewPost, radio name payment[method]. form_key via
+ * form-key.ts. The vendor KO/RequireJS payment plumbing is not ported.
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Billing $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$methods = $block->getMethods();
+$selected = (string) $block->getSelectedMethodCode();
+?>
+<div class="container px-(--page-gutter) py-8 container-size-2xl">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Billing Information')) ?></h1>
+
+    <form action="<?= $escaper->escapeUrl($block->getPostActionUrl()) ?>" method="post" class="flow mbs-8 flow-6">
+
+        <section class="multiship-panel">
+            <div class="multiship-dest">
+                <div>
+                    <p><?= $escaper->escapeHtml(__('Billing Address')) ?></p>
+                    <address><?= /* @noEscape */ $block->getCheckoutData()->getAddressHtml($block->getAddress()) ?></address>
+                </div>
+                <a href="<?= $escaper->escapeUrl($block->getSelectAddressUrl()) ?>"><?= $escaper->escapeHtml(__('Change')) ?></a>
+            </div>
+        </section>
+
+        <section class="multiship-panel multiship-methods">
+            <p><?= $escaper->escapeHtml(__('Payment Method')) ?></p>
+            <?php if (!$methods) : ?>
+                <p><?= $escaper->escapeHtml(__('No payment methods are available for shipping to multiple addresses.')) ?></p>
+            <?php else : ?>
+                <div class="flow flow-2">
+                    <?php foreach ($methods as $i => $method) : ?>
+                        <?php
+                        $code = (string) $method->getCode();
+                        $checked = $selected !== '' ? $selected === $code : $i === 0;
+                        ?>
+                        <label for="p_method_<?= $escaper->escapeHtmlAttr($code) ?>" >
+                            <input type="radio" id="p_method_<?= $escaper->escapeHtmlAttr($code) ?>"
+                                   name="payment[method]" value="<?= $escaper->escapeHtmlAttr($code) ?>"
+                                   <?= $checked ? 'checked' : '' ?>>
+                            <span><?= $escaper->escapeHtml($method->getTitle()) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+
+        <div class="multiship-actions">
+            <button type="submit" <?= $methods ? '' : 'disabled' ?>
+                    class="btn --primary --md">
+                <?= $escaper->escapeHtml(__('Go to Review Your Order')) ?>
+            </button>
+            <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Back to Shipping Information')) ?>
+            </a>
+        </div>
+        <?php // form_key kept LAST so the first VISIBLE section is .flow's :first-child. ?>
+        <input type="hidden" name="form_key" value="">
+    </form>
+</div>

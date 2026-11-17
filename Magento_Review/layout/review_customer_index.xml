@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — My Product Reviews account page (Tier 1 set #5).
+ * Re-adds the customer review list in the NFT account shell (per-customer,
+ * cacheable="false").
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <!-- ListCustomer::_prepareLayout() creates the customer_review_list.toolbar pager
+                 itself; do not declare it here (it would duplicate the block name). -->
+            <block class="Magento\Review\Block\Customer\ListCustomer" name="customers_review_list"
+                   template="Magento_Review::customer/list.phtml" cacheable="false"/>
+        </referenceContainer>
+        <referenceBlock name="root">
+            <action method="setHeaderTitle">
+                <argument translate="true" name="title" xsi:type="string">My Product Reviews</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

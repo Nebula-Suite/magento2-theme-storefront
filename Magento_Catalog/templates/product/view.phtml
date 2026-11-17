@@ -1,0 +1,734 @@
+<?php
+
+/**
+ * Nebula NFT — product detail page (S-18, extended for product types).
+ *
+ * Self contained PDP: media (gallery), name, price, sku, descriptions,
+ * additional attributes, and a type-aware add-to-cart form.
+ *
+ * Product type handling:
+ *  - simple:        single qty + add to cart.
+ *  - configurable:  inline swatch-group selectors in nftConfigurable scope
+ *                   (live variant price, combo validation, gallery swap).
+ *  - bundle:        type-options child block in nftBundleOptions scope
+ *                   (option groups, live total, required-group validation).
+ *  - grouped:       type-options child block (associated products table with
+ *                   per-row super_group qty); NO single qty input.
+ *  - downloadable:  type-options child block in nftDownloadableLinks scope
+ *                   (links checkboxes + samples, live price).
+ * Type-options blocks are injected by the catalog_product_view_type_<type>
+ * theme handles as the `product_type_options` child of product.info.
+ *
+ * Bundle layout A (nebula_nft/catalog/bundle_layout, or the product's own
+ * nebula_bundle_layout) puts the summary, qty and Add to Cart under the gallery.
+ * They post with the form through their `form` attribute, and nftBundleOptions
+ * wraps both columns so the summary stays in its scope. `.c-pdp` names the
+ * resolved layout in data-bundle-layout on every saleable bundle page.
+ *
+ * Bundle layout B puts a hero card (total, qty, Add to Cart) in the info column
+ * and the form, with its options, full width below both columns as "Build your
+ * set". A slim bar repeats the total and Add to Cart once the hero card has
+ * scrolled away. nftBundleOptions wraps all three.
+ *
+ * Bundle layout C keeps the form in the info column beside a sticky gallery: the
+ * options become numbered steps (options.phtml, `steps`), and the total, qty and
+ * Add to Cart sit in the form under them, with no floating panel.
+ *
+ * Custom options (any type that has them) render from the `custom_options`
+ * child. With no type component, nftCustomOptions is the info column's
+ * component and owns the live price; under one, it nests on the options block
+ * and hands its surcharge to that component.
+ *
+ * @var \Magento\Catalog\Block\Product\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$product = $block->getProduct();
+// A module that emits its own JSON-LD Product sets this layout argument to false on product.info.
+$microdata = $block->getData('schema_microdata') !== false;
+if (!$product) {
+    return;
+}
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$helper = $this->helper(\Magento\Catalog\Helper\Output::class);
+$shortDescription = $product->getShortDescription();
+$description = $product->getDescription();
+
+$type = $product->getTypeId();
+$isConfigurable = $type === 'configurable';
+$isGrouped = $type === 'grouped';
+$isBundle = $type === 'bundle';
+$isDownloadable = $type === 'downloadable';
+// Magento's wishlist configure page renders this template to edit a saved wishlist item.
+$isWishlistConfigure = $block->getRequest()->getFullActionName() === 'wishlist_index_configure';
+
+// Configurable options. The SwatchData view model (Option A JSON contract)
+// merges the variant jsonConfig with the swatch config into per attribute render
+// data. nftConfigurable handles selection, combo validation, live price, gallery swap.
+$configBlock = $block->getChildBlock('configurable');
+$jsonConfig = [];
+$swatchAttributes = [];
+if ($isConfigurable && $configBlock) {
+    $jsonConfig = json_decode((string) $configBlock->getJsonConfig(), true) ?: [];
+    $swatchConfig = json_decode((string) $configBlock->getJsonSwatchConfig(), true) ?: [];
+    $swatchData = $block->getSwatchData();
+    $swatchAttributes = $swatchData ? $swatchData->build($jsonConfig, $swatchConfig) : [];
+    // Per-variant low-stock ("Only N left", InventoryConfigurableProductFrontendUi):
+    // merged into the nftConfigurable payload so the line updates on selection.
+    if ($swatchData) {
+        $jsonConfig['stockqty'] = $swatchData->lowStockMap($configBlock->getAllowProducts());
+    }
+    $jsonConfig['galleryStrategy'] = $block->getVar('gallery_switch_strategy', 'Magento_ConfigurableProduct') === 'prepend'
+        ? 'prepend'
+        : 'replace';
+}
+
+// Tier prices ("Buy 3 for $10.00 each and save 17%"). A configurable's per-variant tiers are
+// already in its jsonConfig, so nftConfigurable words them from these two templates; grouped
+// rows word their own; a bundle's tiers are a discount, not a unit price, and are left out.
+/** @var \Nebula\NftCore\ViewModel\TierPrices|null $tierPrices */
+$tierPrices = $block->getData('tier_prices');
+$tierLines = [];
+if ($tierPrices && $isConfigurable) {
+    $jsonConfig['tierTemplate'] = $tierPrices->template();
+    $jsonConfig['tierTemplatePlain'] = (string) __('Buy %1 for %2 each', '%1', '%2');
+} elseif ($tierPrices && !$isGrouped && !$isBundle) {
+    $tierLines = $tierPrices->lines($product);
+}
+
+// Type-aware Alpine wiring. Bundle/downloadable view models are bound to
+// product.info by their respective type handles (null for other types).
+$bundleData = $block->getData('bundle_data');
+$downloadableData = $block->getData('downloadable_data');
+/** @var \Nebula\NftCore\Model\Product\NotSalableReasons|null $notSalable */
+$notSalable = $block->getData('not_salable');
+/** @var \Nebula\NftCore\Model\BundleLayoutInterface|null $bundleLayout */
+$bundleLayout = $block->getData('bundle_layout');
+$bundleLayoutKey = $isBundle && $bundleData && $bundleLayout && $product->isSaleable()
+    ? $bundleLayout->forProduct($product)
+    : '';
+$isBundleA = $bundleLayoutKey === \Nebula\NftCore\Model\BundleLayoutInterface::A;
+$isBundleB = $bundleLayoutKey === \Nebula\NftCore\Model\BundleLayoutInterface::B;
+$isBundleC = $bundleLayoutKey === \Nebula\NftCore\Model\BundleLayoutInterface::C;
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$galleryVariant = $themeConfig ? $themeConfig->galleryVariant($product) : '';
+// Both layouts render qty and Add to Cart outside the form, joined by the form attribute.
+$buyOutsideForm = $isBundleA || $isBundleB;
+$formId = 'product-addtocart-form';
+
+$componentName = '';   // Alpine factory (trusted literal) wrapping the info column
+$componentJson = null; // its argument
+if ($isConfigurable) {
+    $componentName = 'nftConfigurable';
+    $componentJson = (object) $jsonConfig;
+} elseif ($isBundle && $bundleData) {
+    // Reshape the bundle options block's own price jsonConfig (per-selection
+    // prices, base, locale format) into the live-total payload.
+    $optionsBlock = $block->getChildBlock('product_type_options');
+    $priceConfig = $optionsBlock ? (json_decode((string) $optionsBlock->getJsonConfig(), true) ?: []) : [];
+    $componentName = 'nftBundleOptions';
+    $componentJson = $bundleData->build($priceConfig);
+} elseif ($isDownloadable && $downloadableData) {
+    // The per-link price map lives on the links child block's jsonConfig.
+    $optionsBlock = $block->getChildBlock('product_type_options');
+    $linksBlock = $optionsBlock ? $optionsBlock->getChildBlock('links') : null;
+    $priceConfig = $linksBlock ? (json_decode((string) $linksBlock->getJsonConfig(), true) ?: []) : [];
+    $componentName = 'nftDownloadableLinks';
+    $componentJson = $downloadableData->build($product, $priceConfig);
+}
+$customOptionsBlock = $block->getChildBlock('custom_options');
+$hasCustomOptions = $customOptionsBlock && $customOptionsBlock->hasOptions()
+    && $customOptionsBlock->getData('custom_options_data');
+if ($hasCustomOptions) {
+    if ($componentName === '') {
+        $componentName = 'nftCustomOptions';
+        $componentJson = $customOptionsBlock->getData('custom_options_data')->config($customOptionsBlock);
+    }
+    $customOptionsBlock->setData('nested', $componentName !== 'nftCustomOptions');
+}
+$hasComponent = $componentName !== '';
+// Components expose a formatted live price: nftConfigurable as `variantPrice`,
+// the others as `formattedTotal`. Empty value means "show the base price".
+$priceVar = $componentName === 'nftConfigurable' ? 'variantPrice' : 'formattedTotal';
+$hasOptionsChild = $isBundle || $isGrouped || $isDownloadable;
+$showSingleQty = !$isGrouped; // grouped supplies per-row super_group quantities
+$qtyVm = $block->getData('qty_view_model');
+$qtyPartial = [
+    'value' => (float) ($block->getProductDefaultQty($product) ?: 1),
+    'decimal' => $qtyVm && $qtyVm->isDecimal($product),
+];
+$saveLinks = [
+    'product_id' => (int) $product->getId(),
+    'saleable' => $product->isSaleable(),
+    'configure' => $isWishlistConfigure,
+    'wishlist_enabled' => !$themeConfig || $themeConfig->wishlistActive(),
+    'form' => $formId,
+    'wishlist_url' => $block->getUrl('wishlist/index/add'),
+    'compare_url' => $block->getUrl('catalog/product_compare/add'),
+];
+$componentIsland = $hasComponent
+    ? '<script type="application/json">' . json_encode($componentJson, JSON_HEX_TAG | JSON_HEX_AMP) . '</script>'
+    : '';
+
+// Brand line above the name and key facts below it. Both are opt-in under Nebula NFT > Catalog;
+// without configured fact attributes the buy box keeps the SKU plus the front-visible
+// More Information color, material and size (swatch options of configurables are not in it).
+/** @var \Nebula\NftCore\ViewModel\ProductHeading|null $productHeading */
+$productHeading = $block->getData('product_heading');
+/** @var \Nebula\NftCore\ViewModel\CategoryAccent|null $categoryAccent */
+$categoryAccent = $block->getData('category_accent');
+$categoryAccentColour = $categoryAccent ? $categoryAccent->colour($product) : '';
+$brandLine = $productHeading ? $productHeading->brand($product) : '';
+$brandAside = $productHeading && $brandLine !== '' ? $productHeading->brandAside() : '';
+$categoryEyebrow = $productHeading ? $productHeading->categoryEyebrow($product) : null;
+$eyebrowBadge = $productHeading ? $productHeading->badge($product) : '';
+$configuredFacts = $productHeading && $productHeading->hasConfiguredFacts();
+$factTiles = $configuredFacts && $productHeading->factsAsTiles();
+$brandRow = $factTiles ? $productHeading->brandRow($product) : null;
+$inStockText = $productHeading ? $productHeading->inStockText() : '';
+$tileFacts = $factTiles ? $productHeading->tileFacts($product) : [];
+$facts = [];
+if ($configuredFacts) {
+    $facts = $productHeading->facts($product);
+} else {
+    $additionalBlock = $block->getChildBlock('additional');
+    $allAdditional = $additionalBlock ? $additionalBlock->getAdditionalData() : [];
+    $facts = array_filter(
+        $allAdditional,
+        static fn ($code) => in_array($code, ['color', 'material', 'size'], true),
+        ARRAY_FILTER_USE_KEY
+    );
+}
+
+// Edit-from-cart and edit-from-wishlist: when configuring an existing cart line or
+// wishlist item, post to that item's updateItemOptions instead of adding a new one.
+$isConfigureMode = $block->getRequest()->getFullActionName() === 'checkout_cart_configure';
+$configureItemId = (int) $block->getRequest()->getParam('id');
+$formAction = $block->getAddToCartUrl($product);
+$submitLabel = __('Add to Cart');
+if ($isConfigureMode && $configureItemId) {
+    $formAction = $block->getUrl('checkout/cart/updateItemOptions', ['id' => $configureItemId]);
+    $submitLabel = __('Update Cart');
+} elseif ($isWishlistConfigure && $configureItemId) {
+    $formAction = $block->getUrl('wishlist/index/updateItemOptions', ['id' => $configureItemId]);
+    $submitLabel = __('Update Wish List');
+}
+?>
+<div class="container c-pdp-page"<?= /* @noEscape */ CustomProperties::attribute(['--category-accent' => $categoryAccentColour]) ?>>
+    <?php // Two-column media | buy-box split authored as `.c-pdp` in
+          // web/css/source/authored-content.css (both skins, one edit) — the old
+          // `lg:grid-cols-*`/`lg:gap-*` utilities never compiled on the served
+          // default skin (content-scan gap) so the PDP stacked into one column. ?>
+    <?php if ($isBundleB) : ?>
+    <div x-data="<?= /* @noEscape */ $componentName ?>">
+        <?= /* @noEscape */ $componentIsland ?>
+    <?php endif; ?>
+    <div class="c-pdp<?= $isBundleA ? ' c-pdp--bundle-a' : '' ?><?= $isBundleB ? ' c-pdp--bundle-b' : '' ?><?= $isBundleC ? ' c-pdp--bundle-c' : '' ?><?= $galleryVariant !== '' ? ' c-pdp--gallery-' . $escaper->escapeHtmlAttr($galleryVariant) : '' ?>"<?= $microdata ? ' itemscope itemtype="https://schema.org/Product"' : '' ?><?php if ($bundleLayoutKey !== '') :
+?> data-bundle-layout="<?= $escaper->escapeHtmlAttr($bundleLayoutKey) ?>"<?php endif; ?><?php if ($isBundleA) :
+?> x-data="<?= /* @noEscape */ $componentName ?>"<?php endif; ?>>
+        <?php if ($isBundleA) : ?>
+            <?= /* @noEscape */ $componentIsland ?>
+        <?php endif; ?>
+        <div>
+            <?= $block->getChildHtml('media') ?>
+            <?php if ($isBundleA) : ?>
+                <div class="bundle-set">
+                    <div>
+                        <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/selection-summary.phtml', [
+                            'titleId' => 'bundle-summary-title',
+                            'title' => __('Your set'),
+                            'status' => true,
+                            'completeShort' => __('Set complete · tap for details'),
+                        ]) ?>
+                        <div class="bundle-buy">
+                            <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
+                                'form' => $formId,
+                                'aria_label' => __('Quantity'),
+                            ]) ?>
+                            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+                                'label' => $submitLabel,
+                                'variant' => 'primary',
+                                'size' => 'lg',
+                                'form' => $formId,
+                                'class' => 'bundle-add',
+                            ]) ?>
+                        </div>
+                    </div>
+                    <div class="bundle-links">
+                        <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/save-links.phtml', $saveLinks) ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <div<?php if ($hasComponent && !$buyOutsideForm) :
+?> x-data="<?= /* @noEscape */ $componentName ?>"<?php endif; ?>>
+            <?php if ($hasComponent && !$buyOutsideForm) : ?>
+                <?= /* @noEscape */ $componentIsland ?>
+            <?php endif; ?>
+            <?php if ($brandLine !== '' || $categoryEyebrow || $eyebrowBadge !== '') : ?>
+                <p>
+                    <?php if ($brandLine !== '') : ?>
+                        <span<?= $microdata ? ' itemprop="brand" itemscope itemtype="https://schema.org/Brand"' : '' ?>><span<?= $microdata ? ' itemprop="name"' : '' ?>><?= $escaper->escapeHtml($brandLine) ?></span></span>
+                        <?php if ($brandAside !== '') :
+?><span data-aside><?= $escaper->escapeHtml($brandAside) ?></span><?php endif; ?>
+                    <?php elseif ($categoryEyebrow) : ?>
+                        <a href="<?= $escaper->escapeUrl($categoryEyebrow['url']) ?>"><?= $categoryEyebrow['number'] !== '' ? $escaper->escapeHtml($categoryEyebrow['number']) . ' / ' : '' ?><?= $escaper->escapeHtml($categoryEyebrow['label']) ?></a>
+                    <?php else : ?>
+                        <span></span>
+                    <?php endif; ?>
+                    <?php if ($eyebrowBadge !== '') :
+?><span data-badge><?= $escaper->escapeHtml($eyebrowBadge) ?></span><?php endif; ?>
+                </p>
+            <?php endif; ?>
+            <h1 class="c-title c-title--page"<?= $microdata ? ' itemprop="name"' : '' ?>>
+                <?= $escaper->escapeHtml($product->getName()) ?>
+            </h1>
+            <?= $block->getChildHtml('after_name') ?>
+            <?php if ($factTiles) : ?>
+                <dl class="c-facts">
+                    <dt><?= $escaper->escapeHtml(__('SKU')) ?></dt>
+                    <dd><?= $escaper->escapeHtml($product->getSku()) ?></dd>
+                    <?php if ($brandRow) : ?>
+                        <dt><?= $escaper->escapeHtml($brandRow['label']) ?></dt>
+                        <dd><?= $escaper->escapeHtml($brandRow['value']) ?></dd>
+                    <?php endif; ?>
+                </dl>
+            <?php elseif ($configuredFacts) : ?>
+                <?php if ($facts) : ?>
+                    <dl class="c-facts">
+                        <?php foreach ($facts as $fact) : ?>
+                            <div data-fact="<?= $escaper->escapeHtmlAttr($fact['code']) ?>">
+                                <dt><?= $escaper->escapeHtml($fact['label']) ?></dt>
+                                <dd><?= $escaper->escapeHtml($fact['value']) ?></dd>
+                            </div>
+                        <?php endforeach; ?>
+                    </dl>
+                <?php endif; ?>
+            <?php else : ?>
+                <?php // Compact key-facts block (.c-facts): SKU + curated attributes when present. ?>
+                <dl class="c-facts">
+                    <dt><?= $escaper->escapeHtml(__('SKU')) ?></dt>
+                    <dd><?= $escaper->escapeHtml($product->getSku()) ?></dd>
+                    <?php foreach ($facts as $fact) : ?>
+                        <dt><?= $escaper->escapeHtml($fact['label']) ?></dt>
+                        <dd><?= /* @noEscape */ $fact['value'] ?></dd>
+                    <?php endforeach; ?>
+                </dl>
+            <?php endif; ?>
+
+            <?php // Email to a Friend (SendFriend), shown only when the feature is enabled. ?>
+            <?php if ($this->helper(\Magento\SendFriend\Helper\Data::class)->isEnabled()) : ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('sendfriend/product/send', ['id' => $product->getId()])) ?>"
+                   class="c-pdp-link"><?= $escaper->escapeHtml(__('Email to a Friend')) ?></a>
+            <?php endif; ?>
+
+            <?php // Review rating summary (stars + count) under the product name. ?>
+            <?= /* @noEscape */ $block->getReviewsSummaryHtml($product, \Magento\Review\Block\Product\ReviewRenderer::FULL_VIEW, true) ?>
+
+            <?php if (!$isBundleB && !$isBundleC) : ?>
+            <div class="c-pdp-price">
+                <?php if ($hasComponent) : ?>
+                    <?php if ($isConfigurable) : ?>
+                        <span x-show="isMinimalPrice" x-cloak class="c-pdp-price-note"><?= $escaper->escapeHtml(__('As low as')) ?></span>
+                    <?php endif; ?>
+                    <span x-show="!<?= /* @noEscape */ $priceVar ?>"><?= /* @noEscape */ $block->getProductPrice($product) ?></span>
+                    <span x-show="<?= /* @noEscape */ $priceVar ?>" x-cloak x-nfthtml="<?= /* @noEscape */ $priceVar ?>"></span>
+                    <?php if ($isConfigurable) : ?>
+                        <span x-show="variantOldPrice" x-cloak class="nft-price --was">
+                            <span class="price" x-text="variantOldPrice"></span>
+                        </span>
+                    <?php endif; ?>
+                <?php else : ?>
+                    <?= /* @noEscape */ $block->getProductPrice($product) ?>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+            <?= $block->getChildHtml('after_price') ?>
+
+            <?php if ($tierLines) : ?>
+                <ul role="list" class="c-pdp-tiers">
+                    <?php foreach ($tierLines as $line) : ?>
+                        <li><?= $escaper->escapeHtml($line) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php elseif ($isConfigurable && $tierPrices) : ?>
+                <ul role="list" class="c-pdp-tiers" x-show="tierLines.length" x-cloak>
+                    <template x-for="line in tierLines" :key="line">
+                        <li x-text="line"></li>
+                    </template>
+                </ul>
+            <?php endif; ?>
+
+            <?php if ($isConfigurable) : ?>
+                <?php // InventoryConfigurableProductFrontendUi: per-variant "Only N left", updates on selection. ?>
+                <p x-show="stockMessage" x-cloak x-text="stockMessage" class="c-stock-note mbs-2"></p>
+            <?php endif; ?>
+
+            <?php // CatalogInventory: low-stock count + qty-increments hint (blocks self-suppress). ?>
+            <?php $availability = $block->getChildHtml('stock_qty') . $block->getChildHtml('qty_increments'); ?>
+            <?php if (trim($availability) !== '') : ?>
+                <div class="c-pdp-availability"><?= /* @noEscape */ $availability ?></div>
+            <?php elseif ($inStockText !== '' && $product->isSalable()) : ?>
+                <p class="c-stock-line mbs-2"<?= $isConfigurable ? ' x-show="!stockMessage"' : '' ?>><?= $escaper->escapeHtml($inStockText) ?></p>
+            <?php endif; ?>
+
+            <?php if ($shortDescription) : ?>
+                <div class="cms-content">
+                    <?= /* @noEscape */ $helper->productAttribute($product, $shortDescription, 'short_description') ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($tileFacts) : ?>
+                <dl class="c-facts c-facts--tiles mbs-6">
+                    <?php foreach ($tileFacts as $fact) : ?>
+                        <div data-fact="<?= $escaper->escapeHtmlAttr($fact['code']) ?>">
+                            <dt><?= $escaper->escapeHtml($fact['label']) ?></dt>
+                            <dd><?= $escaper->escapeHtml($fact['value']) ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            <?php endif; ?>
+
+            <?php if ($isBundleA) : ?>
+                <?php // Phone copy of the set panel's links: that panel's bar is fixed to the
+                      // viewport foot there, which would leave them above the title. ?>
+                <div class="bundle-links --info">
+                    <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/save-links.phtml', $saveLinks) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($isBundleB) : ?>
+                <div class="bundle-hero" data-bundle-hero>
+                    <div>
+                        <small><?= $escaper->escapeHtml(__('Your set, as configured below')) ?></small>
+                        <span class="bundle-total">
+                            <span x-show="!formattedTotal"><?= /* @noEscape */ $block->getProductPrice($product) ?></span>
+                            <span x-show="formattedTotal" x-cloak x-text="formattedTotal"></span>
+                        </span>
+                        <span class="bundle-status" aria-live="polite" aria-atomic="true" :data-done="isComplete" x-text="requiredMadeLabel"></span>
+                    </div>
+                    <div class="bundle-buy">
+                        <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
+                            'form' => $formId,
+                            'aria_label' => __('Quantity'),
+                        ]) ?>
+                        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+                            'label' => $submitLabel,
+                            'variant' => 'primary',
+                            'size' => 'lg',
+                            'form' => $formId,
+                        ]) ?>
+                    </div>
+                </div>
+                <div class="bundle-links">
+                    <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/save-links.phtml', $saveLinks) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php ob_start(); ?>
+            <?php if ($product->isSaleable()) : ?>
+                <form action="<?= $escaper->escapeUrl($formAction) ?>" id="<?= /* @noEscape */ $formId ?>"
+                      method="post" enctype="multipart/form-data"
+                      <?php if ($hasComponent) :
+?>@submit="validateSubmit"<?php endif; ?>
+                      class="flow mbs-8 flow-5">
+
+                    <?php if ($isConfigurable) : ?>
+                        <?php foreach ($swatchAttributes as $attr) : ?>
+                            <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/swatch-group.phtml', [
+                                'attr' => $attr,
+                                'size' => 'pdp',
+                            ]) ?>
+                        <?php endforeach; ?>
+                    <?php elseif ($hasOptionsChild) : ?>
+                        <?php if ($buyOutsideForm || $isBundleC) : ?>
+                            <?php $block->getChildBlock('product_type_options')?->setData('without_summary', true); ?>
+                        <?php endif; ?>
+                        <?php if ($isBundleC) : ?>
+                            <?php $block->getChildBlock('product_type_options')?->setData('steps', true); ?>
+                        <?php endif; ?>
+                        <?= $block->getChildHtml('product_type_options') ?>
+                    <?php endif; ?>
+
+                    <?php if ($hasCustomOptions) : ?>
+                        <?= $block->getChildHtml('custom_options') ?>
+                    <?php endif; ?>
+
+                    <?php if ($hasComponent) : ?>
+                        <p x-show="needsSelection" x-cloak class="c-pdp-need">
+                            <?= $escaper->escapeHtml(__('Please select all required options.')) ?>
+                        </p>
+                    <?php endif; ?>
+
+                    <?php if ($isBundleC) : ?>
+                        <div class="bundle-steps-buy">
+                            <div>
+                                <span class="bundle-total">
+                                    <span x-show="!formattedTotal"><?= /* @noEscape */ $block->getProductPrice($product) ?></span>
+                                    <span x-show="formattedTotal" x-cloak x-text="formattedTotal"></span>
+                                </span>
+                                <span class="bundle-status" aria-live="polite" aria-atomic="true" :data-done="isComplete" x-text="statusLabel"></span>
+                            </div>
+                            <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
+                                'aria_label' => __('Quantity'),
+                            ]) ?>
+                            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => $submitLabel, 'variant' => 'primary', 'size' => 'lg']) ?>
+                        </div>
+                    <?php elseif (!$buyOutsideForm) : ?>
+                    <div class="c-pdp-buy">
+                        <?php if ($showSingleQty) : ?>
+                            <div>
+                                <?php // Label + a native-first tooltip (.tooltip): a <button> trigger reveals a
+                                      // token-bound bubble on hover/keyboard-focus (zero JS, CSP-safe). See
+                                      // web/css/source/components/tooltip.css. ?>
+                                <div class="c-pdp-qty-label">
+                                    <label for="qty">
+                                        <?= $escaper->escapeHtml(__('Quantity')) ?>
+                                    </label>
+                                    <span class="tooltip">
+                                        <button type="button"
+                                                aria-describedby="qty-tip"
+                                                aria-label="<?= $escaper->escapeHtmlAttr(__('About quantity')) ?>">
+                                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                                            </svg>
+                                        </button>
+                                        <span role="tooltip" id="qty-tip">
+                                            <?= $escaper->escapeHtml(__('Choose how many to add — you can update the quantity again in your cart.')) ?>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="mbs-1">
+                                    <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial) ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => $submitLabel, 'variant' => 'primary', 'size' => 'lg']) ?>
+                    </div>
+                    <?php endif; ?>
+                    <?php // form_key + product id relocated LAST so the `.flow` form's first VISIBLE
+                          // child carries no spurious top margin (hidden-input-first gotcha). POST is
+                          // position-independent; form-key.ts fills the value from the cookie. ?>
+                    <?= $block->getChildHtml('formkey') ?>
+                    <input type="hidden" name="product" value="<?= (int) $product->getId() ?>">
+                </form>
+            <?php else : ?>
+                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/not-salable.phtml', [
+                    'reason'  => $notSalable ? $notSalable->forProduct($product) : null,
+                    'context' => 'pdp',
+                ]) ?>
+            <?php endif; ?>
+            <?php $buyFormHtml = (string) ob_get_clean(); ?>
+            <?php if (!$isBundleB) : ?>
+                <?= /* @noEscape */ $buyFormHtml ?>
+            <?php endif; ?>
+
+            <?php if (!$buyOutsideForm) : ?>
+                <div class="c-pdp-save">
+                    <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/save-links.phtml', $saveLinks) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php // Store USPs (Siteation StoreInfo Usps) — rendered here when the module is installed. ?>
+            <?= /* @noEscape */ $block->getChildHtml('storeinfo_usps') ?>
+
+            <?php // ProductAlert: notify-me-when-price-drops / back-in-stock links (blocks self-suppress / config-gated). ?>
+            <?php $alerts = $block->getChildHtml('alert_price') . $block->getChildHtml('alert_stock'); ?>
+            <?php if (trim($alerts) !== '') : ?>
+                <div class="c-pdp-alerts"><?= /* @noEscape */ $alerts ?></div>
+            <?php endif; ?>
+
+            <?php // Profile panel (nebula_nft/catalog/profile_enabled), empty when the product has none of its attributes. ?>
+            <?= $block->getChildHtml('profile') ?>
+
+            <?php // CMS slot nft.product.buybox.after: widgets placed in the admin render here. ?>
+            <?= $block->getChildHtml('after_buybox') ?>
+        </div>
+    </div>
+    <?php if ($isBundleB) : ?>
+        <section class="bundle-build" aria-labelledby="bundle-build-title">
+            <h2 id="bundle-build-title"><?= $escaper->escapeHtml(__('Build your set')) ?></h2>
+            <?= /* @noEscape */ $buyFormHtml ?>
+        </section>
+        <div class="bundle-slim" x-show="heroOut" x-cloak>
+            <div>
+                <p>
+                    <strong><?= $escaper->escapeHtml($product->getName()) ?></strong>
+                    <span x-show="chosenNames" x-text="chosenNames"></span>
+                </p>
+                <span class="bundle-total" x-text="formattedTotal"></span>
+                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
+                    'mirror' => true,
+                    'aria_label' => __('Quantity'),
+                ]) ?>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+                    'label' => $submitLabel,
+                    'variant' => 'primary',
+                    'form' => $formId,
+                    'class' => 'bundle-add',
+                ]) ?>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <?= /* @noEscape */ $block->getChildHtml('highlights') ?>
+
+    <?php // Second row: Description | More-Information. When BOTH are present they become
+          // a Fylgja-UI tabs panel (.tabs — a same-name radio group; zero-JS, native
+          // keyboard, stacks below 480px with each panel headed by its title). When only
+          // one is present it renders plain. The wrapping .c-pdp-details owns the single top
+          // rule and puts the brand spotlight beside the details on wide screens; attributes.phtml carries only its spec <dl> (its heading moves here so
+          // both the tab label and the stacked fallback stay consistent). See
+          // web/css/source/components/tabs.css. ?>
+    <?php $moreInfoHtml = $block->getChildHtml('additional'); ?>
+    <?php $hasMoreInfo = trim($moreInfoHtml) !== ''; ?>
+    <?php $spotlightHtml = $block->getChildHtml('brand_spotlight'); ?>
+    <?php
+    // Band (#599): a CMS block picked by the pdp_band view model (category override, then shop
+    // setting). A missing, disabled or empty block emits nothing; Free has no band block.
+    /** @var \Magento\Cms\Block\Block|false $bandBlock */
+    $bandBlock = $block->getChildBlock('pdp_band_block');
+    /** @var \Nebula\NftPro\ViewModel\PdpBand|null $pdpBand */
+    $pdpBand = $bandBlock ? $bandBlock->getData('pdp_band') : null;
+    $bandId = $pdpBand ? $pdpBand->identifier($product) : null;
+    if ($bandBlock && $pdpBand) {
+        $bandBlock->setData('category_identities', $pdpBand->categoryIdentities($product));
+    }
+    $bandHtml = $bandBlock && $bandId !== null ? trim((string) $bandBlock->setBlockId($bandId)->toHtml()) : '';
+    ?>
+    <?php
+    $reviewsListHtml = trim((string) $block->getChildHtml('reviews_list'));
+    $reviewFormHtml = trim((string) $block->getChildHtml('review_form'));
+
+    // pdp-details variants with a jump bar: `jump` stacks the sections, `jump-tabs` keeps the tabs
+    // in one boxed panel. The bar itself comes from the variant's template (Nebula Pro).
+    $detailsVariant = $themeConfig ? $themeConfig->pdpDetailsVariant() : '';
+    $detailsJump = $detailsVariant === 'jump';
+    $detailsPanel = $detailsVariant === 'jump-tabs';
+    ?>
+    <?php if ($detailsJump || $detailsPanel) : ?>
+        <?= /* @noEscape */ $partial->render($themeConfig->variantTemplate('pdp-details', $detailsVariant), [
+            'theme_config' => $themeConfig,
+            'variant' => $detailsVariant,
+            'has_description' => (bool) $description,
+            'has_more_info' => $hasMoreInfo,
+            'band_html' => $bandHtml,
+            'reviews_list_html' => $reviewsListHtml,
+            'review_form_html' => $reviewFormHtml,
+            'related_block' => $block->getLayout()->getBlock('catalog.product.related'),
+        ]) ?>
+    <?php endif; ?>
+    <?php if ($detailsJump && ($description || $hasMoreInfo)) : ?>
+    <div class="c-pdp-details">
+        <div>
+            <?php if ($description) : ?>
+                <section id="pdp-section-details" class="c-jump-section" aria-labelledby="pdp-section-details-title">
+                    <h2 id="pdp-section-details-title" class="c-pdp-heading"><?= $escaper->escapeHtml(__('Details')) ?></h2>
+                    <div class="cms-content">
+                        <?= /* @noEscape */ $helper->productAttribute($product, $description, 'description') ?>
+                    </div>
+                </section>
+            <?php endif; ?>
+            <?php if ($hasMoreInfo) : ?>
+                <section id="pdp-section-more" class="c-jump-section" aria-labelledby="pdp-section-more-title">
+                    <h2 id="pdp-section-more-title" class="c-pdp-heading"><?= $escaper->escapeHtml(__('More Information')) ?></h2>
+                    <div><?= /* @noEscape */ $moreInfoHtml ?></div>
+                </section>
+            <?php endif; ?>
+        </div>
+        <?= $spotlightHtml ?>
+    </div>
+    <?php elseif ($description || $hasMoreInfo) : ?>
+    <?php if ($detailsPanel) : ?>
+    <div class="c-pdp-details c-pdp-details--panel" id="pdp-section-details">
+    <?php else : ?>
+    <div class="c-pdp-details">
+    <?php endif; ?>
+        <section>
+            <?php if ($description && $hasMoreInfo) : ?>
+                <div class="tabs">
+                    <input type="radio" name="pdp-detail" id="pdp-detail-desc" checked>
+                    <input type="radio" name="pdp-detail" id="pdp-detail-more">
+                    <div role="group" aria-label="<?= $escaper->escapeHtmlAttr(__('Product details')) ?>">
+                        <label for="pdp-detail-desc"><?= $escaper->escapeHtml(__('Details')) ?></label>
+                        <label for="pdp-detail-more"><?= $escaper->escapeHtml(__('More Information')) ?></label>
+                    </div>
+                    <section>
+                        <h2><?= $escaper->escapeHtml(__('Details')) ?></h2>
+                        <div class="cms-content">
+                            <?= /* @noEscape */ $helper->productAttribute($product, $description, 'description') ?>
+                        </div>
+                    </section>
+                    <section>
+                        <h2><?= $escaper->escapeHtml(__('More Information')) ?></h2>
+                        <?= /* @noEscape */ $moreInfoHtml ?>
+                    </section>
+                </div>
+            <?php elseif ($description) : ?>
+                <div>
+                    <h2 class="c-pdp-heading"><?= $escaper->escapeHtml(__('Details')) ?></h2>
+                    <div class="cms-content">
+                        <?= /* @noEscape */ $helper->productAttribute($product, $description, 'description') ?>
+                    </div>
+                </div>
+            <?php else : ?>
+                <div>
+                    <h2 class="c-pdp-heading"><?= $escaper->escapeHtml(__('More Information')) ?></h2>
+                    <div><?= /* @noEscape */ $moreInfoHtml ?></div>
+                </div>
+            <?php endif; ?>
+        </section>
+        <?= $spotlightHtml ?>
+    </div>
+    <?php else : ?>
+        <?= $spotlightHtml ?>
+    <?php endif; ?>
+
+    <?php // CMS slot nft.product.details.after: widgets placed in the admin render here. ?>
+    <?= $block->getChildHtml('after_details') ?>
+
+    <?php if ($bandHtml !== '') : ?>
+        <div class="c-pdp-band" id="pdp-section-band"><?= /* @noEscape */ $bandHtml ?></div>
+    <?php endif; ?>
+
+    <?php // Reviews: server-rendered list + write-a-review form (Magento_Review). ?>
+    <?= /* @noEscape */ $reviewsListHtml ?>
+    <?= /* @noEscape */ $reviewFormHtml ?>
+
+    <?php
+    // Recently viewed (Magento_Reports): per-visitor, hydrated client-side from
+    // localStorage so it is correct under FPC. The data island records THIS
+    // product; the section renders previously-viewed ones (nftRecentlyViewed,
+    // vanilla). Replaces the RequireJS recently-viewed widget + view beacon.
+    /** @var \Nebula\NftCore\ViewModel\ProductStrip $productStrip */
+    $productStrip = $block->getData('product_strip');
+    $rvData = $productStrip->record(
+        $product,
+        $product->getProductUrl(),
+        $block->getImage($product, 'category_page_grid')->getImageUrl()
+    );
+    $stripMoney = json_encode($productStrip->money());
+    ?>
+    <div data-nft-rv-record="<?= $escaper->escapeHtmlAttr(json_encode($rvData)) ?>" hidden></div>
+    <section data-nft-recently-viewed data-nft-rv-current="<?= (int) $product->getId() ?>"
+             data-nft-strip-money="<?= $escaper->escapeHtmlAttr($stripMoney) ?>" hidden
+             class="c-pdp-strip">
+        <h2 class="c-pdp-heading"><?= $escaper->escapeHtml(__('Recently Viewed')) ?></h2>
+        <div data-nft-rv-grid></div>
+    </section>
+
+    <?php // Recently compared (Magento_Reports): hydrated client-side from localStorage
+          // (nftRecentlyCompared, recorded on the compare page), excluding this product. ?>
+    <section data-nft-recently-compared data-nft-rc-exclude="<?= (int) $product->getId() ?>"
+             data-nft-strip-money="<?= $escaper->escapeHtmlAttr($stripMoney) ?>" hidden
+             class="c-pdp-strip">
+        <h2 class="c-pdp-heading"><?= $escaper->escapeHtml(__('Recently Compared')) ?></h2>
+        <div data-nft-rc-grid></div>
+    </section>
+</div>
+<?php // Catalog JS (gallery, configurable/bundle/downloadable options, live price, AJAX add to cart) only on the PDP. ?>
+<?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/catalog.ts') ?>

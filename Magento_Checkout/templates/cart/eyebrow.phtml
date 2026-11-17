@@ -1,0 +1,14 @@
+<?php
+/**
+ * Nebula NFT — line above the cart heading, from Nebula NFT > Cart > Cart Eyebrow.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\CartConfig $cartConfig */
+$cartConfig = $block->getData('cart_config');
+$eyebrow = $cartConfig->eyebrow();
+?>
+<?php if ($eyebrow !== '') : ?>
+    <p class="cart-eyebrow"><?= $escaper->escapeHtml($eyebrow) ?></p>
+<?php endif; ?>

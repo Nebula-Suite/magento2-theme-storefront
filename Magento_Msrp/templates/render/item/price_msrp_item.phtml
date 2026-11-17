@@ -1,0 +1,44 @@
+<?php
+/**
+ * Nebula NFT — MSRP (MAP) price render (verification-backlog, Msrp).
+ *
+ * Shows the MSRP as the struck old price and, depending on the MAP "Display
+ * Actual Price" mode, either a "Click for price" trigger (opens nftMsrpPopup
+ * with the product's actual price + add-to-cart) or a "See price in cart"
+ * message. The legacy data-mage-init addToCart widget, hidden price span and
+ * renderStyleAsTag are dropped; the trigger dispatches a plain nft-msrp-open
+ * event the shared popup listens for.
+ *
+ * @var \Magento\Catalog\Block\Product\Price $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$pricingHelper = $this->helper(\Magento\Framework\Pricing\Helper\Data::class);
+$catalogHelper = $this->helper(\Magento\Catalog\Helper\Data::class);
+$product = $block->getProduct();
+$productId = (int) $product->getId();
+$msrpPrice = $product->getMsrp() ? $pricingHelper->currency($product->getMsrp(), true, false) : '';
+$realPrice = $pricingHelper->currency($product->getFinalPrice(), true, false);
+$payload = json_encode([
+    'name' => (string) $product->getName(),
+    'price' => (string) $realPrice,
+    'productId' => (string) $productId,
+    'addUrl' => $block->getUrl('checkout/cart/add', ['product' => $productId]),
+]);
+?>
+<span class="msrp" x-data>
+    <?php if ($msrpPrice !== '') : ?>
+        <span class="text-sm text-muted line-through"><?= /* @noEscape */ $msrpPrice ?></span>
+    <?php endif; ?>
+    <?php if ($catalogHelper->isShowPriceOnGesture($product)) : ?>
+        <button type="button"
+                @click="$dispatch('nft-msrp-open', <?= $escaper->escapeHtmlAttr((string) $payload) ?>)"
+                class="text-sm font-medium text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <?= $escaper->escapeHtml(__('Click for price')) ?>
+        </button>
+    <?php else : ?>
+        <span class="text-sm text-muted"><?= $escaper->escapeHtml($catalogHelper->getMsrpPriceMessage($product)) ?></span>
+    <?php endif; ?>
+    <span class="text-xs text-muted" title="<?= $escaper->escapeHtmlAttr(__('The manufacturer does not allow showing this price before adding to cart.')) ?>">
+        <?= $escaper->escapeHtml(__("(What's this?)")) ?>
+    </span>
+</span>

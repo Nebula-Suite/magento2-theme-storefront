@@ -1,0 +1,42 @@
+/*
+ * Image or initials circle.
+ *
+ *   <span class="avatar --md" aria-hidden="true">JD</span>
+ *   <span class="avatar --lg --ring"><img src="…" alt=""></span>
+ *
+ * Modifiers are plain selectors, not :where(), so they beat the base size.
+ */
+:where(.avatar) {
+    --avatar-size: 2.5rem;                  /* --md */
+    --avatar-bg: var(--color-muted);
+    --avatar-color: var(--color-bg);
+    --avatar-ring-color: var(--color-border);
+    --avatar-ring-width: 0px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--avatar-size);
+    block-size: var(--avatar-size);
+    border-radius: 50%;
+    background-color: var(--avatar-bg);
+    color: var(--avatar-color);
+    font-size: calc(var(--avatar-size) * 0.4);
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+    user-select: none;
+    overflow: hidden;
+    box-shadow: 0 0 0 var(--avatar-ring-width) var(--avatar-ring-color);
+}
+:where(.avatar) img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.avatar.--sm { --avatar-size: 2rem; }
+.avatar.--md { --avatar-size: 2.5rem; }
+.avatar.--lg { --avatar-size: 3.5rem; }
+.avatar.--ring { --avatar-ring-width: 2px; }

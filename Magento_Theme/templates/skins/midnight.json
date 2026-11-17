@@ -1,0 +1,25 @@
+{
+    "key": "midnight",
+    "label": "Midnight (indigo brand, rounder surfaces)",
+    "default": false,
+    "order": 20,
+    "tokens": {
+        "--color-primary": "light-dark(#4f46e5, #7a74f2)",
+        "--color-on-primary": "light-dark(#ffffff, #111827)",
+        "--color-secondary": "#585be8",
+        "--color-on-secondary": "#ffffff",
+        "--radius-control": "0.5rem",
+        "--radius-surface": "0.875rem",
+        "--category-tagline-opacity": "0.85"
+    },
+    "variants": {
+        "header": "compact",
+        "menu": "inline",
+        "footer": "columns",
+        "card": "framed"
+    },
+    "flags": {
+        "monochromeFooterLogo": true
+    },
+    "preview": ""
+}

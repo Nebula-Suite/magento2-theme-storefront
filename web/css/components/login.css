@@ -1,0 +1,61 @@
+/*
+ * Sign in page. The page container by default, with the form column at a reading width;
+ * `--split` is set by the template only when the story container renders something.
+ * The split runs full bleed: story panel against the viewport edge, form centered beside it.
+ */
+.login-layout:not(.--split) > div {
+    max-inline-size: 36rem;
+}
+
+.login-layout.--split {
+    display: grid;
+}
+
+.login-layout.--split > div {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    margin-inline: auto;
+    padding: var(--size-12, 3rem) var(--size-4, 1rem);
+}
+
+/* Stacked below the form on narrow screens, so the form stays the first thing on the page. */
+@media (width >= 64rem) {
+    .login-layout.--split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .login-layout.--split > aside {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .login-layout.--split > div {
+        align-self: center;
+        padding-block: var(--size-24, 6rem);
+    }
+}
+
+.login-layout > aside {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface, transparent);
+    color: var(--color-fg, currentColor);
+    padding-block-end: var(--size-12, 3rem);
+}
+
+.login-layout > aside :where(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* Images stay flush with the panel edge; the copy around them gets the page gutter. */
+.login-layout > aside :where(h1, h2, h3, p) {
+    padding-inline: var(--size-4, 1rem);
+}
+
+@media (width >= 64rem) {
+    .login-layout > aside :where(h1, h2, h3, p) {
+        padding-inline: var(--size-16, 4rem);
+    }
+}

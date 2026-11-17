@@ -1,0 +1,42 @@
+<?php
+/**
+ * Nebula NFT — home selling points.
+ *
+ * Composed via the JSON page definition (nft-layout). A merchant replaces the
+ * four default items by creating an active CMS block `nft_home_features`;
+ * without one the built-in list renders, styled by .c-features.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Nebula\NftCore\ViewModel\Icons $icons
+ */
+$icons = $block->getData('icons');
+$cms = trim((string) $block->getChildHtml('cms'));
+$features = [
+    ['icon' => 'truck', 'title' => __('Delivery'), 'text' => __('Your order is packed with care and sent to the address you choose.')],
+    ['icon' => 'returns', 'title' => __('Returns'), 'text' => __('Something not right? Our returns policy explains how to send it back.')],
+    ['icon' => 'shield-check', 'title' => __('Secure checkout'), 'text' => __('Pay with the payment method that suits you.')],
+    ['icon' => 'chat', 'title' => __('Customer service'), 'text' => __('Questions about a product or an order? Get in touch with us.')],
+];
+?>
+<section class="c-features" aria-labelledby="home-features-title">
+    <div class="container px-(--page-gutter)">
+        <?php if ($cms !== '') : ?>
+            <h2 id="home-features-title" class="sr-only"><?= $escaper->escapeHtml(__('Why shop with us')) ?></h2>
+            <?= /* @noEscape */ $cms ?>
+        <?php else : ?>
+            <h2 id="home-features-title" class="c-features-title"><?= $escaper->escapeHtml(__('Why shop with us')) ?></h2>
+            <ul class="c-features-list" role="list">
+                <?php foreach ($features as $feature) : ?>
+                    <li>
+                        <span>
+                            <?= /* @noEscape */ $icons ? $icons->render($feature['icon']) : '' ?>
+                        </span>
+                        <h3><?= $escaper->escapeHtml($feature['title']) ?></h3>
+                        <p><?= $escaper->escapeHtml($feature['text']) ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div>
+</section>

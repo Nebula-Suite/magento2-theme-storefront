@@ -1,0 +1,38 @@
+<?php
+/**
+ * Nebula NFT — product qty stepper (shared partial).
+ *
+ * The native <input type=number> works with no JS; web/ts/qty-stepper.ts wires the
+ * −/+ buttons. `form` lets the field post with a form it does not sit inside, as the
+ * bundle layout A panel does.
+ *
+ * Data:
+ *   value      (float)  starting qty
+ *   decimal    (bool)   allow decimal quantities
+ *   form       (string) id of the form to post with, when outside it
+ *   aria_label (string) accessible name, when no visible <label for="qty"> exists
+ *   mirror     (bool)   a second field that posts nothing and copies the real one
+ *                       (nftBundleOptions syncs [data-qty-mirror]), for a sticky bar
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$decimal = (bool) $block->getData('decimal');
+$form = (string) ($block->getData('form') ?? '');
+$ariaLabel = (string) ($block->getData('aria_label') ?? '');
+$mirror = (bool) $block->getData('mirror');
+?>
+<div class="qty-stepper">
+    <button type="button" data-qty-step="-1"
+            aria-label="<?= $escaper->escapeHtmlAttr(__('Decrease quantity')) ?>">&minus;</button>
+    <input type="number"<?php if ($mirror) :
+?> data-qty-mirror<?php else :
+?> id="qty" name="qty"<?php endif; ?>
+           value="<?= $escaper->escapeHtmlAttr((string) (float) $block->getData('value')) ?>"
+           min="<?= $decimal ? '0' : '1' ?>" step="<?= $decimal ? 'any' : '1' ?>"
+           inputmode="<?= $decimal ? 'decimal' : 'numeric' ?>"<?php if ($form !== '' && !$mirror) : ?>
+           form="<?= $escaper->escapeHtmlAttr($form) ?>"<?php endif; ?><?php if ($ariaLabel !== '') : ?>
+           aria-label="<?= $escaper->escapeHtmlAttr($ariaLabel) ?>"<?php endif; ?>>
+    <button type="button" data-qty-step="1"
+            aria-label="<?= $escaper->escapeHtmlAttr(__('Increase quantity')) ?>">&plus;</button>
+</div>

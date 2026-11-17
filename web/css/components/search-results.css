@@ -1,0 +1,94 @@
+/*
+ * The search results card under the header search box, shared by the classic list (`--legacy`)
+ * and the Find popover. The popover's own parts (`.c-find`) ship with Nebula_Find.
+ */
+.c-search-results.card {
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: 40;
+    border-width: 0 0 1px;
+    --card-radius: 0 0 var(--radius-control) var(--radius-control);
+}
+
+@media (width >= 64rem) {
+    .c-search-form.--sheet {
+        position: relative;
+    }
+    .c-search-form.--sheet > .c-search-results.card {
+        inset-inline: 0 auto;
+        inset-block-start: calc(100% + 0.5rem);
+        inline-size: min(36rem, calc(100vw - 2rem));
+        border-width: 1px;
+        --card-radius: var(--radius-control);
+        --card-shadow: var(--shadow-pop);
+    }
+}
+
+/* The classic list (no Find) stays a small card under its field. */
+.c-search-form:has(> .c-search-results.--legacy) {
+    position: relative;
+}
+.c-search-results.--legacy.card {
+    inset-inline: auto 0;
+    inline-size: 20rem;
+    margin-block-start: 0.5rem;
+    border-width: 1px;
+    --card-radius: var(--radius-control);
+}
+
+.c-search-results.--legacy {
+    overflow: hidden;
+}
+.c-search-results.--legacy > ul {
+    max-block-size: 24rem;
+    overflow-y: auto;
+}
+.c-search-results.--legacy li + li {
+    border-block-start: 1px solid var(--color-border);
+}
+.c-search-results.--legacy a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+}
+.c-search-results.--legacy a:hover {
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+}
+.c-search-results.--legacy img {
+    flex-shrink: 0;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 0.25rem;
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    object-fit: cover;
+}
+.c-search-results.--legacy a > span {
+    flex: 1;
+    min-inline-size: 0;
+}
+.c-search-results.--legacy a > span > :first-child {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-fg);
+}
+.c-search-results.--legacy a > span > :last-child {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--color-muted);
+}
+
+/* Inside the search surface the results are in flow: the surface owns the border and shadow. */
+.c-search-panel .c-search-results.card {
+    position: static;
+    inline-size: auto;
+    margin-block-start: 0.5rem;
+    border-width: 0;
+    --card-shadow: none;
+    --card-radius: 0;
+}

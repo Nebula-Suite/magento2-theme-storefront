@@ -1,0 +1,40 @@
+<?php
+/**
+ * Nebula NFT — product rating summary (Tier 1 set #5).
+ *
+ * Stars (filled to the rating %) + a review-count link and an add-review link.
+ * Rendered under the product name on the PDP/cards via getReviewsSummaryHtml.
+ * No legacy markup.
+ *
+ * @var \Magento\Review\Block\Product\ReviewRenderer $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->isReviewEnabled()) {
+    return;
+}
+$count = (int) $block->getReviewsCount();
+$reviewsUrl = $block->getReviewsUrl() . '#reviews';
+$formUrl = $block->getReviewsUrl() . '#review-form';
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?php if ($count) : ?>
+    <div class="flex flex-wrap items-center gap-3 text-sm mbs-2">
+        <?php $rating = (float) $block->getRatingSummary(); ?>
+        <?php if ($rating) : ?>
+            <?= /* @noEscape */ $partial->render('Magento_Review::partials/stars.phtml', [
+                'percent' => $rating,
+                'label'   => __('%1% of 100', round($rating)),
+            ]) ?>
+        <?php endif; ?>
+        <a href="<?= $escaper->escapeUrl($reviewsUrl) ?>" class="text-muted hover:text-fg hover:underline">
+            <?= (int) $count . ' ' . $escaper->escapeHtml($count === 1 ? __('Review') : __('Reviews')) ?>
+        </a>
+        <a href="<?= $escaper->escapeUrl($formUrl) ?>" class="font-medium text-accent hover:underline">
+            <?= $escaper->escapeHtml(__('Add Your Review')) ?>
+        </a>
+    </div>
+<?php elseif ($block->getDisplayIfEmpty()) : ?>
+    <a href="<?= $escaper->escapeUrl($formUrl) ?>" class="inline-block text-sm font-medium text-accent hover:underline mbs-2">
+        <?= $escaper->escapeHtml(__('Be the first to review this product')) ?>
+    </a>
+<?php endif; ?>

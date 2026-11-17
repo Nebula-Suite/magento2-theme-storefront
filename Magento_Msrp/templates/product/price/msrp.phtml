@@ -1,0 +1,41 @@
+<?php
+/**
+ * Nebula NFT — MSRP (MAP) price box (verification-backlog, Msrp).
+ *
+ * The actual price-render template (Pricing\Render\PriceBox) used on the PDP and
+ * listings. Shows the MSRP as the struck old price, then either a "Click for
+ * price" trigger that opens nftMsrpPopup (product name + real price + add-to-cart)
+ * or a "See price in cart" message. The legacy data-mage-init addToCart widget,
+ * the hidden price span and renderStyleAsTag are dropped; the trigger dispatches
+ * a plain nft-msrp-open event the shared popup listens for.
+ *
+ * @var \Magento\Msrp\Pricing\Render\PriceBox $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$priceType = $block->getPrice();
+$product = $block->getSaleableItem();
+$productId = (int) $product->getId();
+$amount = $block->getMsrpPriceCalculator()->getMsrpPriceValue($product);
+$msrpPrice = $amount ? $block->renderAmount(
+    $priceType->getCustomAmount($amount),
+    ['price_id' => 'old-price-' . $productId, 'include_container' => false, 'skip_adjustments' => true]
+) : '';
+?>
+<span class="msrp inline-flex flex-wrap items-baseline gap-2">
+    <?php if ($msrpPrice !== '') : ?>
+        <span class="text-sm text-muted line-through"><?= /* @noEscape */ $msrpPrice ?></span>
+    <?php endif; ?>
+
+    <?php if ($priceType->isShowPriceOnGesture()) : ?>
+        <button type="button" data-nft-msrp-open
+                data-name="<?= $escaper->escapeHtmlAttr((string) $product->getName()) ?>"
+                data-price="<?= $escaper->escapeHtmlAttr((string) $block->getRealPriceHtml()) ?>"
+                data-product-id="<?= $productId ?>"
+                data-add-url="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/add', ['product' => $productId])) ?>"
+                class="text-sm font-medium text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <?= $escaper->escapeHtml(__('Click for price')) ?>
+        </button>
+    <?php else : ?>
+        <span class="text-sm text-muted"><?= $escaper->escapeHtml($priceType->getMsrpPriceMessage()) ?></span>
+    <?php endif; ?>
+</span>

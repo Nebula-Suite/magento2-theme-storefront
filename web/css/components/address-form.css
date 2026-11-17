@@ -1,0 +1,55 @@
+/* Customer address add/edit form (Magento_Customer::address/edit.phtml). */
+.address-form {
+    max-inline-size: 32rem;
+
+    & [data-row] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: calc(var(--spacing) * 4);
+    }
+
+    & [data-street] > input + input {
+        margin-block-start: calc(var(--spacing) * 2);
+    }
+
+    & [data-hint] {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 1.5);
+    }
+
+    & [data-defaults] > label {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 2);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-fg);
+
+        & + label {
+            margin-block-start: calc(var(--spacing) * 2);
+        }
+    }
+
+    & [data-defaults] input {
+        border-radius: 0.25rem;
+    }
+
+    & [data-actions] {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 4);
+
+        & > a {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: 500;
+            color: var(--color-muted);
+
+            &:hover {
+                color: var(--color-fg);
+                text-decoration-line: underline;
+            }
+        }
+    }
+}

@@ -1,0 +1,75 @@
+/* Multishipping address picker (Magento_Multishipping::checkout/address/select.phtml). */
+.address-select {
+    --container-size: var(--container-4xl);
+    padding-block: calc(var(--spacing) * 8);
+    padding-inline: calc(var(--spacing) * 4);
+
+    @media (width >= 30rem) {
+        padding-inline: calc(var(--spacing) * 6);
+    }
+
+    @media (width >= 64rem) {
+        padding-inline: calc(var(--spacing) * 8);
+    }
+
+    & .address-select-card > div > a:not(.btn),
+    & .address-select-footer > a {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-muted);
+
+        @media (hover: hover) {
+            &:hover {
+                color: var(--color-fg);
+                text-decoration-line: underline;
+            }
+        }
+    }
+}
+
+.address-select-list {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 4);
+    margin-block-start: calc(var(--spacing) * 8);
+
+    @media (width >= 30rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.address-select-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: calc(var(--spacing) * 5);
+
+    & > address {
+        font-size: var(--text-sm);
+        line-height: var(--leading-relaxed);
+        font-style: normal;
+        color: var(--color-fg);
+
+        & strong {
+            color: var(--color-muted);
+        }
+    }
+
+    & > div {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 4);
+        margin-block-start: calc(var(--spacing) * 4);
+    }
+}
+
+.address-select-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+    margin-block-start: calc(var(--spacing) * 6);
+}

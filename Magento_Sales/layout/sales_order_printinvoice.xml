@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — printed order invoices.
+ * The base layout reset left this handle bare; the shared documents template renders it.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="print"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Sales\Block\Order\View" name="sales.order.documents" cacheable="false"
+                   template="Magento_Sales::order/documents.phtml">
+                <arguments>
+                    <argument name="order_documents" xsi:type="object">Nebula\NftCore\ViewModel\OrderDocuments</argument>
+                    <argument name="order_pages" xsi:type="object">Nebula\NftCore\ViewModel\OrderPages</argument>
+                    <argument name="document_type" xsi:type="string">invoice</argument>
+                    <argument name="print" xsi:type="boolean">true</argument>
+                    <argument name="page_container" xsi:type="boolean">true</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

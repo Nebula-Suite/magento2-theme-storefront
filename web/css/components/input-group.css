@@ -1,0 +1,19 @@
+/* Input and submit fused into one control (newsletter, coupon) with --merge. */
+.input-group {
+    --rounded: var(--radius-control);
+}
+.input-group > :where(input, select, textarea) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+/* The group outline is the focus indicator; the input's own ring would stack on it. */
+.input-group :where(.c-input):focus {
+    box-shadow: none;
+}
+.input-group :where(.c-input):focus:not(:user-invalid) {
+    border-color: var(--color-border);
+}
+.input-group:focus-within {
+    outline-width: 2px;
+    outline-offset: 2px;
+}

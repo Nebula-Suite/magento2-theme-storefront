@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * NFT footer payment-marks row — StoreInfo Payments (active gateways) rendered via
+ * the framework-agnostic payment icons.
+ *
+ * Colours use the design-token CSS custom properties (--color-*) via inline style so
+ * it renders under both the Tailwind and Fylgja skins; layout uses the theme's
+ * utilities, as the theme's own footer does.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+/** @var \Nebula\NftCore\ViewModel\FooterBands|null $footerBands */
+$footerBands = $block->getFooterBands();
+if ($themeConfig && $footerBands && $footerBands->owns($footerBands::PAYMENTS, $themeConfig->footerVariant())) {
+    return;
+}
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfoPayments\ViewModel\StorePayments|null $payments */
+$payments = $optional->get(\Siteation\StoreInfoPayments\ViewModel\StorePayments::class);
+/** @var \Siteation\IconsPayment\ViewModel\PaymentIcons|null $paymentIcons */
+$paymentIcons = $optional->get(\Siteation\IconsPayment\ViewModel\PaymentIcons::class);
+if (!$payments || !$paymentIcons) {
+    return;
+}
+$codes = $payments->getPaymentMethods();
+if (!$codes) {
+    return;
+}
+?>
+<div class="border-t border-border bg-muted/10">
+    <div class="mx-auto flex flex-wrap items-center justify-center gap-2 max-w-7xl px-4 py-4 lg:px-8"
+         role="group"
+         aria-label="<?= $escaper->escapeHtmlAttr(__('Accepted payment methods')) ?>">
+        <?php foreach ($codes as $code) : ?>
+            <?php $icon = $paymentIcons->renderHtml((string) $code, 'block h-7 w-auto', 42, 28, ['aria-hidden' => 'true']); ?>
+            <?php if ($icon === '') {
+continue; } ?>
+            <span class="inline-flex p-1 rounded-sm border border-border bg-surface"><?= /* @noEscape */ $icon ?></span>
+        <?php endforeach; ?>
+    </div>
+</div>

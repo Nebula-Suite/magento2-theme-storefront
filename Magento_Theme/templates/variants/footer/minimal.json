@@ -1,0 +1,24 @@
+{
+    "key": "minimal",
+    "type": "footer",
+    "label": "Minimal — centred logo, links and copyright",
+    "template": "Magento_Theme::variants/footer/minimal.phtml",
+    "default": false,
+    "order": 30,
+    "bundle": "none",
+    "viewModels": ["themeConfig", "logo"],
+    "classes": {
+        "footer": "border-t border-border",
+        "band": "mx-auto max-w-7xl px-(--page-gutter) py-12",
+        "brand": "flex flex-col items-center text-center",
+        "tagline": "text-sm text-muted mbs-2",
+        "nav": "mbs-6",
+        "links": "flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-fg",
+        "link": "hover:text-accent hover:underline",
+        "bottom": "flex flex-col items-center gap-2 border-t border-border text-center text-xs text-muted mbs-10 pbs-6 md:flex-row md:justify-between md:text-start",
+        "legal": "hover:text-fg hover:underline"
+    },
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/footer/minimal.png"
+}

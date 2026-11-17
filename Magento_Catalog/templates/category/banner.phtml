@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Nebula NFT — category banner (the category `image` attribute as a full-width hero strip).
+ *
+ * Cover-cropped to ~16:5 around the asset's focal point and served as webp/avif via the optional
+ * Nebula image layer (CategoryBanner ViewModel). Renders nothing when the category has no image.
+ *
+ * @var \Magento\Catalog\Block\Category\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Nebula\NftCore\Model\Css\CustomProperties;
+use Nebula\NftCore\ViewModel\CategoryBanner;
+
+/** @var CategoryBanner|null $banner */
+$banner = $block->getData('banner');
+$category = $block->getCurrentCategory();
+
+if (!$banner instanceof CategoryBanner || $category === null) {
+    return;
+}
+
+// A Nebula hero (when the Pro module is installed and switched on) replaces the plain image banner.
+$heroHtml = $banner->heroHtml($category);
+if ($heroHtml !== '') {
+    echo '<div class="category-hero mb-6 w-full">' . /* @noEscape */ $heroHtml . '</div>';
+    return;
+}
+
+if (!$banner->has($category)) {
+    return;
+}
+$focal = $banner->focalPosition($category);
+?>
+<div class="category-banner mb-6 w-full overflow-hidden rounded-xl border border-border bg-muted/5">
+    <img src="<?= $escaper->escapeUrl($banner->src($category)) ?>"
+         srcset="<?= $escaper->escapeHtmlAttr($banner->srcset($category)) ?>"
+         sizes="100vw"
+         alt="<?= $escaper->escapeHtmlAttr($banner->alt($category)) ?>"
+         width="1600" height="500"
+         class="block aspect-[16/5] w-full object-cover"<?= /* @noEscape */ CustomProperties::attribute(['--banner-focal' => $focal]) ?>
+         loading="eager" fetchpriority="high" decoding="async">
+</div>

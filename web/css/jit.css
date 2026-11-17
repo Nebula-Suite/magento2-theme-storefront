@@ -1,0 +1,10 @@
+/*
+ * Compile input for the classes merchants type into css_classes. The output lands in an inline
+ * <style> on a page that already carries app.css, so it takes utilities only, scans nothing
+ * (the class list is appended as `@source inline(...)`), and pulls the theme by reference:
+ * emitting it would redeclare tokens after tokens.css and blank the real values.
+ */
+@import "tailwindcss/theme" theme(reference);
+@import "@fylgja/tailwindcss/theme" theme(reference);
+@reference "./theme.css";
+@import "tailwindcss/utilities" source(none);

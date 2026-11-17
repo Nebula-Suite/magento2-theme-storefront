@@ -1,0 +1,34 @@
+<?php
+/**
+ * Nebula NFT — AJAX add-to-cart form (shared partial).
+ *
+ * The identical grid/widget add-to-cart form, previously copy-pasted in the
+ * listing (simple + interactive cards) and the catalog-product widget. Posts
+ * form_key + product; nftConfigurable.addToCart intercepts @submit. The caller
+ * provides the surrounding x-data="nftConfigurable(...)" context.
+ *
+ * Data:
+ *   action     (string) add-to-cart URL
+ *   product_id (int)    product id
+ *   btn_class  (string) button classes (trusted constant)
+ *   form_class (string) optional <form> classes (trusted constant)
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$action = (string) $block->getData('action');
+$productId = (int) $block->getData('product_id');
+$btnClass = (string) $block->getData('btn_class');
+$formClass = (string) $block->getData('form_class');
+?>
+<form action="<?= $escaper->escapeUrl($action) ?>"
+      method="post"
+      @submit.prevent="addToCart"<?php if ($formClass) :
+?> class="<?= /* @noEscape */ $formClass ?>"<?php endif; ?>>
+    <input type="hidden" name="form_key" value=""/>
+    <input type="hidden" name="product" value="<?= $productId ?>"/>
+    <button type="submit" :disabled="submitting" class="<?= /* @noEscape */ $btnClass ?>">
+        <span x-show="!submitting"><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+        <span x-show="submitting" x-cloak><?= $escaper->escapeHtml(__('Adding...')) ?></span>
+    </button>
+</form>

@@ -1,0 +1,29 @@
+<?php
+/**
+ * Nebula NFT — downloadable samples list (Tier 1 set #2).
+ *
+ * Plain list of sample links. New-window uses a real target attribute (the
+ * vendor secureRenderer onclick is dropped).
+ *
+ * @var \Magento\Downloadable\Block\Catalog\Product\Samples $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->hasSamples()) {
+    return;
+}
+?>
+<?php // Samples always render after the links block, so this top margin never lands on a first child. ?>
+<div class="mbs-6">
+    <h3 class="text-sm font-medium text-fg"><?= $escaper->escapeHtml($block->getSamplesTitle()) ?></h3>
+    <ul role="list" class="flow mbs-2 flow-1">
+        <?php foreach ($block->getSamples() as $sample) : ?>
+            <li>
+                <a href="<?= $escaper->escapeUrl($block->getSampleUrl($sample)) ?>"
+                   <?= $block->getIsOpenInNewWindow() ? 'target="_blank" rel="noopener"' : '' ?>
+                   class="text-sm text-accent hover:underline">
+                    <?= $escaper->escapeHtml($sample->getTitle()) ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

@@ -1,0 +1,28 @@
+<?php
+/**
+ * Nebula NFT — grouped product price ("Starting at").
+ *
+ * Theme override of Magento_GroupedProduct's base final_price.phtml. Core prints the label and the
+ * amount with nothing between them, and the label sits outside the `.nft-price` component, so its
+ * gap never applied: "Starting at€14.00". The label is passed as the amount's display_label
+ * instead, rendered inside `.nft-price` like "As low as" and spaced by it.
+ *
+ * @var \Magento\Framework\Pricing\Render\PriceBox $block
+ */
+$minProduct = $block->getSaleableItem()
+    ->getPriceInfo()
+    ->getPrice(\Magento\Catalog\Pricing\Price\FinalPrice::PRICE_CODE)
+    ->getMinProduct();
+?>
+<div class="price-box">
+    <?php if ($minProduct && \Magento\Framework\Pricing\Render::ZONE_ITEM_VIEW != $block->getZone()) : ?>
+        <p class="minimal-price">
+            <?= /* @noEscape */ $block->getRendererPool()->createAmountRender(
+                $minProduct->getPriceInfo()->getPrice('final_price')->getAmount(),
+                $minProduct,
+                $minProduct->getPriceInfo()->getPrice('final_price'),
+                ['include_container' => true, 'display_label' => __('Starting at')]
+            )->toHtml() ?>
+        </p>
+    <?php endif; ?>
+</div>

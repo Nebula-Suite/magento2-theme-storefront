@@ -1,0 +1,49 @@
+<?php
+/**
+ * Nebula NFT — home promo.
+ *
+ * Composed via the JSON page definition (nft-layout). A merchant replaces the
+ * default panel by creating an active CMS block `nft_home_promo`; without one
+ * the built-in account sign-up panel renders, styled by .c-promo. The panel and its link follow
+ * the sign in page's CreateAccountLink view model, so a closed registration hides it.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Nebula\NftCore\ViewModel\Icons $icons
+ * @var \Nebula\NftCore\ViewModel\CreateAccountLink|null $createAccount
+ */
+$icons = $block->getData('icons');
+$cms = trim((string) $block->getChildHtml('cms'));
+$createAccount = $block->getData('create_account');
+$showCreate = $createAccount ? $createAccount->isVisible($block->getData('create_account_visible')) : true;
+$createUrl = $createAccount
+    ? $createAccount->url($block->getData('create_account_route'))
+    : $block->getUrl('customer/account/create');
+if ($cms === '' && !$showCreate) {
+    return;
+}
+?>
+<section class="c-promo" aria-labelledby="home-promo-title">
+    <div class="container px-(--page-gutter)">
+        <?php if ($cms !== '') : ?>
+            <h2 id="home-promo-title" class="sr-only"><?= $escaper->escapeHtml(__('Featured')) ?></h2>
+            <?= /* @noEscape */ $cms ?>
+        <?php else : ?>
+            <div class="c-promo-panel">
+                <span>
+                    <?= /* @noEscape */ $icons ? $icons->render('sparkles', '', 28) : '' ?>
+                </span>
+                <div>
+                    <h2 id="home-promo-title"><?= $escaper->escapeHtml(__('Members get more')) ?></h2>
+                    <p>
+                        <?= $escaper->escapeHtml(__('Create a free account for early access to new arrivals, member-only offers and a faster checkout.')) ?>
+                    </p>
+                </div>
+                <a href="<?= $escaper->escapeUrl($createUrl) ?>">
+                    <?= $escaper->escapeHtml(__('Create an account')) ?>
+                    <?= /* @noEscape */ $icons ? $icons->render('arrow-right', '', 18) : '' ?>
+                </a>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>

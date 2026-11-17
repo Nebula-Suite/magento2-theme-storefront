@@ -1,0 +1,193 @@
+/*
+ * The base .card is chrome-less (the `standard` product card), so Fylgja's bordered,
+ * clipped, positioned surface is neutralised here and the modifiers add chrome back.
+ */
+.card {
+    --card-color: var(--color-fg);
+    --card-bg: transparent;
+    --card-radius: 0;
+    --card-shadow: none;
+    --card-py: 0;
+    --card-px: 0;
+    border-width: 0;
+    overflow: visible;
+    position: static;
+}
+/* Header flyouts. Re-asserts absolute, which the static base above would otherwise override. */
+.card.--popover {
+    position: absolute;
+    border-width: 1px;
+    --card-stroke: var(--color-border);
+    --card-bg: var(--color-surface);
+    --card-radius: var(--radius-control);
+    --card-shadow: var(--shadow-pop);
+}
+.card.--panel {
+    border-width: 1px;
+    --card-stroke: var(--color-border);
+    --card-bg: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    --card-radius: var(--radius-surface);
+}
+
+/*
+ * A skin restyles the primary button inside a card (the add to cart) through --card-btn-*, an
+ * outline look with a hover fill for instance. Each fallback is the value .btn.--primary and
+ * .btn already give, so an unset token changes nothing; a knob with no fallback falls through
+ * to the Fylgja default.
+ */
+.card .btn.--primary {
+    --btn-bg: var(--card-btn-bg, var(--color-primary));
+    --btn-color: var(--card-btn-color, var(--color-on-primary));
+    --btn-hover-bg: var(--card-btn-hover-bg, var(--color-primary-hover));
+    --btn-hover-color: var(--card-btn-hover-color);
+    --btn-stroke: var(--card-btn-stroke);
+    --btn-hover-stroke: var(--card-btn-hover-stroke);
+    --btn-border-width: var(--card-btn-border-width, 0);
+    padding-block: var(--card-btn-py, var(--btn-py, 0.375rem));
+    padding-inline: var(--card-btn-px, var(--btn-px, 0.8rem));
+    min-block-size: var(--card-btn-min-size, var(--control-height, auto));
+    font-size: var(--card-btn-font-size, 0.875rem);
+    line-height: var(--card-btn-line-height, 1.25rem);
+}
+
+/*
+ * Optional product card lines (partials/card-fields.phtml) and the badge over the image
+ * (partials/card-media.phtml). A skin restyles them through the --card-brand-*, --card-chip-*
+ * and --card-badge-* properties.
+ */
+.card-brand {
+    margin-block-start: 0.75rem;
+    font-size: var(--card-brand-size, 0.6875rem);
+    font-weight: 600;
+    letter-spacing: var(--card-brand-tracking, 0.08em);
+    text-transform: var(--card-brand-transform, uppercase);
+    color: var(--card-brand-color, var(--color-muted));
+}
+.card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+.card-chips > li {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--card-chip-border, var(--color-border));
+    border-radius: var(--card-chip-radius, var(--radius-control));
+    background: var(--card-chip-bg, transparent);
+    color: var(--card-chip-color, var(--color-muted));
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+.card-size {
+    margin-block-start: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+}
+.card-labels {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-label-gap, 0.25rem);
+    max-inline-size: calc(100% - 2 * var(--card-badge-inset, 0.75rem));
+}
+.card-labels[data-position^="top"] {
+    inset-block-start: var(--card-badge-inset, 0.75rem);
+}
+.card-labels[data-position^="middle"] {
+    inset-block: 0;
+    block-size: fit-content;
+    margin-block: auto;
+}
+.card-labels[data-position^="bottom"] {
+    inset-block-end: var(--card-badge-inset, 0.75rem);
+}
+.card-labels[data-position$="start"] {
+    inset-inline-start: var(--card-badge-inset, 0.75rem);
+    align-items: flex-start;
+}
+.card-labels[data-position$="center"] {
+    inset-inline: 0;
+    inline-size: fit-content;
+    margin-inline: auto;
+    align-items: center;
+}
+.card-labels[data-position$="end"] {
+    inset-inline-end: var(--card-badge-inset, 0.75rem);
+    align-items: flex-end;
+}
+.nft-card-media {
+    container: card-media / inline-size;
+}
+@container card-media (max-width: 15rem) {
+    .card-labels:is([data-position$="start"], [data-position$="end"]) {
+        max-inline-size: calc(50% - 1.5 * var(--card-badge-inset, 0.75rem));
+    }
+    .nft-card-media:has(.card-labels[data-position="top-start"], .card-labels[data-position="top-end"]) .card-labels[data-position="top-center"],
+    .nft-card-media:has(.card-labels[data-position="middle-start"], .card-labels[data-position="middle-end"]) .card-labels[data-position="middle-center"],
+    .nft-card-media:has(.card-labels[data-position="bottom-start"], .card-labels[data-position="bottom-end"]) .card-labels[data-position="bottom-center"] {
+        display: none;
+    }
+}
+.card-labels-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--card-label-gap, 0.25rem);
+    margin-block-start: 0.25rem;
+}
+:is(.card-labels, .card-labels-row) > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+:is(.card-labels, .card-labels-row) > * > img {
+    display: block;
+    max-block-size: 1.5rem;
+}
+.card-badge {
+    overflow: hidden;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--card-badge-radius, var(--radius-control));
+    background: var(--card-badge-bg, var(--color-bg));
+    color: var(--card-badge-color, var(--color-fg));
+    font-size: var(--card-badge-size, 0.75rem);
+    font-weight: 600;
+    line-height: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nebula-product-slider-track {
+    column-gap: var(--slider-gap, 1rem);
+}
+.nebula-product-slider-track > li {
+    flex: 0 0 var(--slider-card-basis, auto);
+    scroll-snap-align: start;
+}
+
+/*
+ * `framed` product card: the same content as `standard`, boxed. Only the container and the
+ * hover feedback change; the image frame (4:5, 8px radius, tinted) comes from card-media.
+ */
+.card.--framed {
+    --card-bg: var(--color-surface);
+    --card-stroke: var(--color-border);
+    --card-radius: var(--card-framed-radius, 0.75rem);
+    --card-py: var(--card-framed-padding, 0.75rem);
+    --card-px: var(--card-framed-padding, 0.75rem);
+    border-width: 1px;
+    transition: box-shadow 200ms ease;
+}
+@media (hover: hover) {
+    .card.--framed:hover {
+        --card-shadow: var(
+            --card-framed-hover-shadow,
+            0 4px 6px -1px rgb(0 0 0 / 0.1),
+            0 2px 4px -2px rgb(0 0 0 / 0.1)
+        );
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card.--framed {
+        transition: none;
+    }
+}

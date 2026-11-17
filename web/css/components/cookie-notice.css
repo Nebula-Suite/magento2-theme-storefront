@@ -1,0 +1,24 @@
+@layer components {
+
+    /* Cookie consent bar: the fixed bottom overlay chrome,
+     * token-consuming. Fylgja UI's Callout was checked first and ruled out by its
+     * own docs ("a callout is regular content, not a live region"); a consent bar
+     * is interactive overlay chrome, so it is authored. The z-index is the page's
+     * literal overlay tier (Fylgja's --layer-5 is 8, a different scale; adopting
+     * it would reorder this bar against the header's numeric z utilities). */
+    .c-cookie-notice {
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 50;
+        border-block-start: 1px solid var(--color-border, #e5e7eb);
+        background: color-mix(in oklab, var(--color-surface, #ffffff) 95%, transparent);
+        padding: 1rem;
+        box-shadow: var(--shadow-pop, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+        backdrop-filter: blur(8px);
+    }
+    @media (width >= 30rem) {
+        .c-cookie-notice { padding-inline: 1.5rem; }
+    }
+
+}

@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * Nebula NFT — header variant: compact (the lowest header: one tight row with the logo left, the
+ * menu after it, a pill search field that takes whatever width is left, then the actions).
+ *
+ * The search field is the row's only flexible box from lg, so on a wide screen the field grows
+ * and on a narrow one it shrinks to its minimum before the menu wraps. Below lg the actions'
+ * search icon stands in for it. Below `@6xl` the nav box is `contents`, so its empty slot adds no
+ * gap while the menu lives in the mobile drawer.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\Icons $icons */
+$icons = $block->getIcons();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+$classes = $themeConfig ? $themeConfig->headerClasses() : [];
+$headerBgClass = $themeConfig ? $themeConfig->headerBgClass() : 'bg-bg';
+// The toggle's `@6xl` class stays in the template: the content scan drops a manifest string that
+// holds one, and it follows the menu's own threshold rather than the merchant's styling.
+$cls = static fn (string $slot, string $structure = ''): string => trim($structure . ' ' . ($classes[$slot] ?? ''));
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<div x-data="nftNavigation" @keydown.escape.window="escapeClose()" data-nav-anchor
+     class="<?= $escaper->escapeHtmlAttr($cls('header', $headerBgClass)) ?>">
+    <div class="<?= $escaper->escapeHtmlAttr($cls('band')) ?>">
+        <div class="<?= $escaper->escapeHtmlAttr($cls('logo')) ?>">
+            <button type="button" popovertarget="nft-nav-mobile"
+                    :aria-expanded="mobileOpen ? 'true' : 'false'"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Toggle menu')) ?>"
+                    class="nft-nav-toggle header-action @6xl:hidden">
+                <?= /* @noEscape */ $icons->render('menu', 'h-6 w-6', 24, ['x-show' => '!mobileOpen']) ?>
+                <?= /* @noEscape */ $icons->render('close', 'h-6 w-6', 24, ['x-show' => 'mobileOpen', 'x-cloak' => '']) ?>
+            </button>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/logo.phtml', [
+                'logo' => $block->getLogo(),
+                'context' => 'header',
+                'text_class' => $cls('brand'),
+            ]) ?>
+        </div>
+
+        <div class="<?= $escaper->escapeHtmlAttr($cls('nav')) ?>">
+            <?= /* @noEscape */ $block->getData('navigation_html') ?>
+        </div>
+
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/header-search.phtml', [
+            'wrapper_class' => 'header-compact-search',
+            'input_class' => $cls('search'),
+            'input_id' => 'search-header',
+            'icons' => $icons,
+            'theme_config' => $themeConfig,
+        ]) ?>
+
+        <div class="<?= $escaper->escapeHtmlAttr($cls('actions')) ?>">
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/header-actions.phtml', [
+                'icons' => $icons,
+                'theme_config' => $themeConfig,
+                'search_toggle_class' => 'lg:hidden',
+            ]) ?>
+        </div>
+    </div>
+</div>

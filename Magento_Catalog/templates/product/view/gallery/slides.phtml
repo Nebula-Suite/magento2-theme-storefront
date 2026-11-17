@@ -1,0 +1,70 @@
+<?php
+/**
+ * Nebula NFT gallery partial: the slides of the stage track. Server rendered
+ * for the product's own images, plus the Alpine template for a variant set.
+ *
+ * Data keys:
+ *  - images:       GalleryData image arrays (required)
+ *  - product_name: alt fallback for images without a caption
+ *  - sizes:        the slide image sizes, from the layout manifest
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var array<int, array<string, mixed>> $images */
+$images = $block->getData('images') ?: [];
+$count = count($images);
+$productName = (string) $block->getData('product_name');
+$sizes = (string) ($block->getData('sizes') ?: '(min-width: 64rem) 40vw, 100vw');
+$playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+?>
+<?php foreach ($images as $i => $image) : ?>
+    <?php
+    $srcset = ($image['large'] ?? '') !== '' && ($image['width'] ?? 0) && ($image['large_width'] ?? 0)
+        ? $image['main'] . ' ' . $image['width'] . 'w, ' . $image['large'] . ' ' . $image['large_width'] . 'w'
+        : '';
+    ?>
+    <?php $alt = $image['caption'] !== '' ? $image['caption'] : ($productName !== '' ? $productName : (string) __('Product image %1', $i + 1)); ?>
+    <?php // Off-screen slides are inert once Alpine runs; without JavaScript every slide stays reachable. ?>
+    <?php $isVideo = ($image['media_type'] ?? '') === 'external-video'; ?>
+    <div class="gallery-slide" x-show="!clientThumbs.length" data-index="<?= (int) $i ?>"
+         role="group" aria-roledescription="<?= $escaper->escapeHtmlAttr(__('slide')) ?>"
+         aria-label="<?= $escaper->escapeHtmlAttr(__('Image %1 of %2', $i + 1, $count)) ?>"
+         :inert="isInert(<?= (int) $i ?>)">
+        <img src="<?= $escaper->escapeUrl($image['main']) ?>"
+             <?php if ($srcset !== '') : ?>
+             srcset="<?= $escaper->escapeHtmlAttr($srcset) ?>"
+             sizes="<?= $escaper->escapeHtmlAttr($sizes) ?>"
+             <?php endif; ?>
+             <?php if (($image['width'] ?? 0) && ($image['height'] ?? 0)) : ?>
+             width="<?= (int) $image['width'] ?>" height="<?= (int) $image['height'] ?>"
+             <?php endif; ?>
+             <?php if ($i === 0) : ?>
+             loading="eager" fetchpriority="high"
+             <?php else : ?>
+             loading="lazy"
+             <?php endif; ?>
+             alt="<?= $escaper->escapeHtmlAttr($alt) ?>"
+             <?php if (($image['focus'] ?? '') !== '') : ?>
+             data-focus="<?= $escaper->escapeHtmlAttr($image['focus']) ?>"
+             <?php endif; ?>
+             class="gallery-media">
+        <?php // Only stacked layouts show it: each slide is its own route to the lightbox or the video. ?>
+        <button type="button"
+                aria-label="<?= $escaper->escapeHtmlAttr($isVideo ? __('Play video') : __('View full size image')) ?>">
+            <?= /* @noEscape */ $isVideo ? $playIcon : '' ?>
+        </button>
+    </div>
+<?php endforeach; ?>
+<template x-for="(image, i) in clientThumbs" :key="i">
+    <div class="gallery-slide" role="group" :data-index="i"
+         aria-roledescription="<?= $escaper->escapeHtmlAttr(__('slide')) ?>"
+         :aria-label="slideLabel(i)" :inert="isInert(i)">
+        <img :src="image.main" :srcset="srcsetFor(image)" sizes="<?= $escaper->escapeHtmlAttr($sizes) ?>"
+             :width="image.width" :height="image.height" :alt="altFor(image, i)" :data-focus="image.focus" loading="lazy"
+             class="gallery-media">
+        <button type="button" :aria-label="slideActionLabel(image)">
+            <template x-if="image.media_type === 'external-video'"><?= /* @noEscape */ $playIcon ?></template>
+        </button>
+    </div>
+</template>

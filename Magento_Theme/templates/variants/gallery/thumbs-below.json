@@ -1,0 +1,10 @@
+{
+    "key": "thumbs-below",
+    "type": "gallery",
+    "label": "Thumbs below — main image with the thumbnail row underneath",
+    "default": false,
+    "order": 20,
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/gallery/thumbs-below.png"
+}

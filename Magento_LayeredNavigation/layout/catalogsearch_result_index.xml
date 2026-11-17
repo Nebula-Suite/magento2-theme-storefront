@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — layered navigation on search results.
+ *
+ * The reset stripped core's catalogsearch.leftnav from this handle. Re-add it
+ * with the same template, renderer and config as the category sidebar,
+ * `optional` included (Nebula Find's filter links when installed).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="2columns-left"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <attribute name="class" value="page-with-filter"/>
+        <referenceContainer name="sidebar.main">
+            <block class="Magento\LayeredNavigation\Block\Navigation\Search" name="catalogsearch.leftnav" before="-" template="Magento_LayeredNavigation::layer/view.phtml">
+                <arguments>
+                    <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                </arguments>
+                <block class="Magento\LayeredNavigation\Block\Navigation\State" name="catalogsearch.navigation.state" as="state"/>
+                <block class="Magento\LayeredNavigation\Block\Navigation\State" name="catalogsearch.navigation.bar" as="bar" template="Magento_LayeredNavigation::layer/bar.phtml"/>
+                <block class="Magento\LayeredNavigation\Block\Navigation\FilterRenderer" name="catalogsearch.navigation.renderer" as="renderer" template="Magento_LayeredNavigation::layer/filter.phtml">
+                    <arguments>
+                        <argument name="product_layer_view_model" xsi:type="object">Magento\LayeredNavigation\ViewModel\Layer\Filter</argument>
+                        <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    </arguments>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,309 @@
+/*
+ * Header account menu and mini cart (partials/header-actions.phtml), in the display the shop picks
+ * under Account and Cart Display: a popover anchored to its icon (.--popover) or a modal side panel
+ * (.--side, a <dialog>). The panel body is the same markup in both.
+ */
+.c-header-panel-trigger.--account > span {
+    display: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+}
+@media (width >= 30rem) {
+    .c-header-panel-trigger.--account > span {
+        display: inline;
+    }
+}
+.c-header-panel-trigger.--account {
+    anchor-name: --nft-account-panel;
+}
+.c-header-panel-trigger.--cart {
+    anchor-name: --nft-minicart-panel;
+}
+
+.c-header-panel {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: var(--shadow-pop);
+}
+
+.c-header-panel.--popover {
+    --panel-size: 12rem;
+    inline-size: var(--panel-size);
+    max-inline-size: calc(100vw - 2rem);
+    max-block-size: calc(100dvh - 6rem);
+    overflow-y: auto;
+    border-radius: var(--radius-control);
+    margin-block-start: 0.5rem;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline;
+}
+.c-header-panel.--popover.--account {
+    position-anchor: --nft-account-panel;
+}
+.c-header-panel.--popover.--cart {
+    --panel-size: 20rem;
+    position-anchor: --nft-minicart-panel;
+}
+/* The cart icon sits near the left edge of a phone header, so the cart spans the screen there (#390). */
+@media (width < 30rem) {
+    .c-header-panel.--popover.--cart {
+        inline-size: auto;
+        justify-self: stretch;
+        max-inline-size: none;
+        margin-inline: 1rem;
+        position-area: block-end span-all;
+    }
+}
+@supports not (anchor-name: --a) {
+    .c-header-panel.--popover {
+        inset: 4.5rem 1rem auto auto;
+        margin-block-start: 0;
+    }
+}
+
+.c-header-panel.--side {
+    position: fixed;
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(24rem, 100vw);
+    max-inline-size: 100vw;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    border-block-width: 0;
+    border-inline-end-width: 0;
+    overscroll-behavior: contain;
+}
+.c-header-panel.--side[open] {
+    display: flex;
+    flex-direction: column;
+}
+.c-header-panel.--side::backdrop {
+    background-color: rgb(0 0 0 / 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .c-header-panel.--side[open] {
+        animation: c-header-panel-in 200ms ease-out;
+    }
+    [dir="rtl"] .c-header-panel.--side[open] {
+        animation-name: c-header-panel-in-rtl;
+    }
+}
+@keyframes c-header-panel-in {
+    from {
+        translate: 100% 0;
+    }
+}
+@keyframes c-header-panel-in-rtl {
+    from {
+        translate: -100% 0;
+    }
+}
+
+.c-header-panel > :has(> h2) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid var(--color-border);
+}
+.c-header-panel h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.75rem;
+}
+/* The popover cart heading is hidden unless a skin sets --cart-popover-heading-display (e.g. flex). */
+.c-header-panel.--popover.--cart > :has(> h2) {
+    display: var(--cart-popover-heading-display, none);
+}
+.c-header-panel.--side > :last-child {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.c-account-menu {
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.c-header-panel.--side .c-account-menu {
+    padding-block: 0.5rem;
+}
+.c-account-menu p {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    color: var(--color-muted);
+}
+.c-account-menu p span {
+    font-weight: 500;
+    color: var(--color-fg);
+}
+.c-account-menu a {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: var(--color-fg);
+    text-decoration: none;
+}
+.c-account-menu a:hover {
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+}
+
+.c-account-menu form {
+    padding: 0.5rem 1rem 0;
+}
+.c-account-menu form + p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+    color: var(--color-fg);
+}
+.c-account-menu form + p a {
+    display: inline;
+    padding: 0;
+}
+.c-account-menu form + p a:hover {
+    background: none;
+    text-decoration: underline;
+}
+
+.c-minicart {
+    padding: 1rem;
+}
+.c-minicart [data-section="status"] {
+    margin: 0;
+    padding-block: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+}
+.c-minicart [data-section="status"] p {
+    margin: 0;
+}
+.c-minicart [data-section="status"] button {
+    margin-block-start: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.c-minicart [data-section="status"] button:hover {
+    color: var(--color-accent);
+}
+.c-minicart ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.c-header-panel.--popover .c-minicart ul {
+    max-block-size: 18rem;
+    overflow-y: auto;
+}
+.c-minicart li {
+    display: flex;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+}
+.c-minicart li + li {
+    border-block-start: 1px solid var(--color-border);
+}
+.c-minicart li > img {
+    flex-shrink: 0;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: var(--radius-control);
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    object-fit: cover;
+}
+.c-minicart li > div:nth-child(2) {
+    flex: 1;
+    min-inline-size: 0;
+}
+.c-minicart li > div:nth-child(2) > a {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-fg);
+    text-decoration: none;
+}
+.c-minicart li > div:nth-child(2) > a:hover {
+    color: var(--color-accent);
+}
+.c-minicart dl {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--color-muted);
+}
+.c-minicart dl div {
+    display: flex;
+    gap: 0.25rem;
+}
+.c-minicart dt {
+    font-weight: 500;
+}
+.c-minicart dd {
+    min-inline-size: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.c-minicart [data-section="labels"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-block-start: 0.25rem;
+}
+.c-minicart [data-section="actions"],
+.c-minicart [data-section="actions"] form {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.c-minicart [data-section="actions"] {
+    margin-block-start: 0.5rem;
+}
+.c-minicart [data-section="actions"] label {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+}
+.c-minicart [data-section="actions"] .c-input {
+    inline-size: 3.5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+.c-minicart li > div:last-child {
+    white-space: nowrap;
+    font-size: 0.875rem;
+    color: var(--color-fg);
+}
+.c-minicart [data-section="subtotal"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-fg);
+}
+.c-minicart [data-section="buttons"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-block-start: 1rem;
+}

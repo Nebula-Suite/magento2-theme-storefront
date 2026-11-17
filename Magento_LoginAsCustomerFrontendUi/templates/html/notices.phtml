@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * Nebula NFT — "Login as Customer" notice bar.
+ *
+ * Server-rendered Tailwind bar shown only during an active admin impersonation
+ * session. Replaces the vendor Knockout notice (data-bind / text/x-magento-init).
+ * No RequireJS, no Alpine — a plain bar + a "Close Session" link (logging the
+ * impersonated customer out ends the session). See docs/modules/t4-infra.md.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\LoginAsCustomer|null $viewModel */
+$viewModel = $block->getViewModel();
+if (!$viewModel || !$viewModel->isActive()) {
+    return;
+}
+$name = $viewModel->getCustomerName();
+$website = $viewModel->getWebsiteName();
+?>
+<div class="c-impersonation-notice">
+    <span>
+        <?= $escaper->escapeHtml(
+            __('You are connected as %1%2.', $name, $website !== '' ? ' (' . $website . ')' : '')
+        ) ?>
+    </span>
+    <a href="<?= $escaper->escapeUrl($viewModel->getLogoutUrl()) ?>">
+        <?= $escaper->escapeHtml(__('Close Session')) ?>
+    </a>
+</div>

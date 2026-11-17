@@ -1,0 +1,41 @@
+<?php
+/**
+ * Nebula NFT — breadcrumbs (S-12).
+ *
+ * Overrides Magento_Theme's breadcrumbs template with Tailwind styling. Uses the
+ * stock Magento\Theme\Block\Html\Breadcrumbs block, which is already server side
+ * (no legacy JS). Core code (CMS, catalog) populates crumbs via addCrumb(); this
+ * template only renders them. Renders nothing when there are no crumbs.
+ *
+ * @var \Magento\Theme\Block\Html\Breadcrumbs $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var array|null $crumbs
+ */
+if (!$crumbs || !is_array($crumbs)) {
+    return;
+}
+?>
+<nav aria-label="<?= $escaper->escapeHtmlAttr(__('Breadcrumb')) ?>"
+     class="container px-(--page-gutter) py-4">
+    <?php // .breadcrumbs (Fylgja): flex row + CSS `li + li::before` separator +
+          // link / [aria-current] states. The chevron is now the CSS separator
+          // (--breadcrumbs-separator), so no per-crumb SVG is emitted. ?>
+    <ol class="breadcrumbs">
+        <?php foreach ($crumbs as $crumbName => $crumb) : ?>
+            <li>
+                <?php if (!empty($crumb['link'])) : ?>
+                    <a href="<?= $escaper->escapeUrl($crumb['link']) ?>"
+                       title="<?= $escaper->escapeHtmlAttr($crumb['title']) ?>">
+                        <?= $escaper->escapeHtml($crumb['label']) ?>
+                    </a>
+                <?php elseif (!empty($crumb['last'])) : ?>
+                    <span aria-current="page">
+                        <?= $escaper->escapeHtml($crumb['label']) ?>
+                    </span>
+                <?php else : ?>
+                    <span><?= $escaper->escapeHtml($crumb['label']) ?></span>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</nav>

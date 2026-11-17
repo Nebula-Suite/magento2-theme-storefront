@@ -1,0 +1,42 @@
+/*
+ * Classic header variant (variants/header/classic.phtml). The manifest's class slots name these
+ * elements, so a merchant restyles one by overriding the slot. The band is the query container
+ * for the menu's own 72rem threshold.
+ */
+.header-classic {
+    position: relative;
+    border-block-end: 1px solid var(--color-border);
+}
+
+.header-classic-band {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    max-inline-size: var(--container-page);
+    margin-inline: auto;
+    padding: 1rem var(--page-gutter);
+}
+.header-classic-start {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+}
+.header-classic-brand {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-fg);
+}
+
+@media (width >= 30rem) {
+    .header-classic-band {
+        gap: 1rem;
+    }
+    .header-classic-start {
+        gap: 0.75rem;
+    }
+}

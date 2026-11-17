@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — search results (S-34).
+ *
+ * The reset stripped the search blocks. Re-add the result wrapper plus the
+ * search product list, which reuses Magento_Catalog::product/list.phtml (the
+ * Phase 3 grid) and the toolbar, so search results look like category listings.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="2columns-left"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <move element="breadcrumbs" destination="columns.top" before="page.main.title"/>
+        <referenceContainer name="columns.top">
+            <block class="Magento\Theme\Block\Html\Title" name="page.main.title" template="Magento_Theme::html/title.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="content">
+            <block class="Magento\CatalogSearch\Block\Result" name="search.result" template="Magento_CatalogSearch::result.phtml">
+                <block class="Magento\CatalogSearch\Block\SearchResult\ListProduct" name="search_result_list" template="Magento_Catalog::product/list.phtml">
+                    <!-- Cacheable per-item card (list/card.phtml), wired the same as the category listing so search cards get interactive swatches + add to cart. -->
+                    <block class="Nebula\NftCore\Block\Product\ListItem" name="nft.product.list.item" as="nft_product_list_item" template="Magento_Catalog::product/list/card.phtml">
+                        <arguments>
+                            <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+                            <argument name="listing_swatches" xsi:type="object">Nebula\NftCore\ViewModel\ListingSwatches</argument>
+                            <argument name="swatch_data" xsi:type="object">Nebula\NftCore\ViewModel\SwatchData</argument>
+                        </arguments>
+                        <block class="Nebula\NftCore\Block\Product\Listing\ConfigurableCard" name="nft.card.configurable" as="nft_card_configurable">
+                            <arguments>
+                                <argument name="configurable_view_model" xsi:type="object">Magento\Swatches\ViewModel\Product\Renderer\Configurable</argument>
+                            </arguments>
+                        </block>
+                    </block>
+                    <block class="Magento\Catalog\Block\Product\ProductList\Toolbar" name="product_list_toolbar" template="Magento_Catalog::product/list/toolbar.phtml">
+                        <block class="Magento\Theme\Block\Html\Pager" name="product_list_toolbar_pager" template="Magento_Theme::html/pager.phtml"/>
+                    </block>
+                    <action method="setToolbarBlockName">
+                        <argument name="name" xsi:type="string">product_list_toolbar</argument>
+                    </action>
+                </block>
+                <action method="setListOrders"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

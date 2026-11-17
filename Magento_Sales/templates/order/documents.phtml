@@ -1,0 +1,152 @@
+<?php
+/**
+ * Nebula NFT — an order's invoices, shipments or refunds, on the account and guest pages and
+ * their print pages.
+ *
+ * The base layout reset strips core's per-type block trees, so one template serves every
+ * sales_{order,guest}_{invoice,shipment,creditmemo} handle and its print handle. Layout arguments
+ * pick the type (document_type), the guest routes (guest) and the print variant (print).
+ *
+ * @var \Magento\Sales\Block\Order\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$order = $block->getOrder();
+/** @var \Nebula\NftCore\ViewModel\OrderDocuments $documentsVm */
+$documentsVm = $block->getData('order_documents');
+/** @var \Nebula\NftCore\ViewModel\OrderPages $orderPages */
+$orderPages = $block->getData('order_pages');
+if (!$order || !$documentsVm || !$orderPages) {
+    return;
+}
+$type = (string) $block->getData('document_type');
+$guest = (bool) $block->getData('guest');
+$print = (bool) $block->getData('print');
+// Pages outside the account shell (guest, print) have no column to give them width.
+$contained = (bool) $block->getData('page_container');
+$documents = $documentsVm->documents($order, $type);
+$tabs = $print ? [] : $orderPages->tabs($order, $type, $guest);
+$priced = $type !== 'shipment';
+$qtyLabel = match ($type) {
+    'shipment' => __('Qty Shipped'),
+    'creditmemo' => __('Qty Refunded'),
+    default => __('Qty Invoiced'),
+};
+?>
+<?php if ($contained) :
+?><div class="container px-(--page-gutter) py-6"><?php endif; ?>
+<div class="sales-page">
+    <header class="sales-head">
+        <p>
+            <?= $escaper->escapeHtml($block->formatDate($order->getCreatedAt(), \IntlDateFormatter::MEDIUM)) ?>
+            <span>·</span>
+            <span><?= $escaper->escapeHtml($order->getStatusLabel()) ?></span>
+        </p>
+        <?php if (!$print) : ?>
+            <div>
+                <a href="<?= $escaper->escapeUrl($documentsVm->orderUrl($order, $guest)) ?>"
+                   class="btn --tertiary --sm"><?= $escaper->escapeHtml(__('Back to Order')) ?></a>
+                <?php if (count($documents) > 1) : ?>
+                    <a href="<?= $escaper->escapeUrl($documentsVm->printUrl($order, $type, null, $guest)) ?>" target="_blank" rel="noopener"
+                       class="btn --tertiary --sm"><?= $escaper->escapeHtml(__('Print All')) ?></a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+    </header>
+
+    <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)->render('Magento_Sales::order/tabs.phtml', ['tabs' => $tabs]) ?>
+
+    <?php if (!$documents) : ?>
+        <p class="text-sm text-muted"><?= $escaper->escapeHtml(__('There is nothing here for this order yet.')) ?></p>
+    <?php endif; ?>
+
+    <?php foreach ($documents as $document) : ?>
+        <section class="flow flow-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="text-base font-semibold text-fg"><?= $escaper->escapeHtml($documentsVm->title($type, $document)) ?></h2>
+                <?php if (!$print) : ?>
+                    <a href="<?= $escaper->escapeUrl($documentsVm->printUrl($order, $type, $document, $guest)) ?>" target="_blank" rel="noopener"
+                       class="text-sm text-accent hover:underline"><?= $escaper->escapeHtml(__('Print')) ?></a>
+                <?php endif; ?>
+            </div>
+
+            <?php $tracks = $documentsVm->tracks($document); ?>
+            <?php if ($tracks) : ?>
+                <ul role="list" class="flow text-sm text-muted flow-1">
+                    <?php foreach ($tracks as $track) : ?>
+                        <li><?= $escaper->escapeHtml($track['title']) ?>: <span class="text-fg"><?= $escaper->escapeHtml($track['number']) ?></span></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+
+            <div tabindex="0" role="region" class="overflow-x-auto" aria-label="<?= $escaper->escapeHtmlAttr($documentsVm->title($type, $document)) ?>">
+                <table class="sales-items">
+                    <thead>
+                        <tr>
+                            <th><?= $escaper->escapeHtml(__('Item')) ?></th>
+                            <th><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                            <?php if ($priced) : ?>
+                                <th><?= $escaper->escapeHtml(__('Price')) ?></th>
+                            <?php endif; ?>
+                            <th><?= $escaper->escapeHtml($qtyLabel) ?></th>
+                            <?php if ($priced) : ?>
+                                <th><?= $escaper->escapeHtml(__('Subtotal')) ?></th>
+                            <?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($documentsVm->lines($document) as $line) : ?>
+                            <tr<?= $line['child'] ? ' class="--child"' : '' ?>>
+                                <td>
+                                    <span><?= $escaper->escapeHtml($line['name']) ?></span>
+                                    <?php $optionLines = $line['child'] ? [] : ($orderPages->itemOptions($line['item']) ?? []); ?>
+                                    <?php if ($optionLines) : ?>
+                                        <ul role="list" class="sales-options">
+                                            <?php foreach ($optionLines as $optionLine) : ?>
+                                                <li><?= $escaper->escapeHtml($optionLine['label']) ?>: <?= $escaper->escapeHtml($optionLine['value']) ?></li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= $escaper->escapeHtml($line['sku']) ?></td>
+                                <?php if ($priced) : ?>
+                                    <td><?= $line['price'] === null ? '' : /* @noEscape */ $order->formatPrice($line['price']) ?></td>
+                                <?php endif; ?>
+                                <td><?= $escaper->escapeHtml((string) $line['qty']) ?></td>
+                                <?php if ($priced) : ?>
+                                    <td><?= $line['total'] === null ? '' : /* @noEscape */ $order->formatPrice($line['total']) ?></td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <?php if ($priced) : ?>
+                <dl class="sales-totals --flush">
+                    <?php foreach ($documentsVm->totals($document) as $total) : ?>
+                        <div<?= $total['grand'] ? ' class="--grand"' : '' ?>>
+                            <dt><?= $escaper->escapeHtml($total['label']) ?></dt>
+                            <dd><?= /* @noEscape */ $order->formatPrice($total['amount']) ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            <?php endif; ?>
+
+            <?php $comments = $documentsVm->comments($document); ?>
+            <?php if ($comments) : ?>
+                <div class="sales-updates --bare">
+                    <ul role="list">
+                        <?php foreach ($comments as $comment) : ?>
+                            <li>
+                                <span><?= $escaper->escapeHtml($block->formatDate($comment['date'], \IntlDateFormatter::MEDIUM)) ?></span>
+                                <span>—</span><?= $escaper->escapeHtml($comment['comment']) ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+        </section>
+    <?php endforeach; ?>
+</div>
+<?php if ($contained) :
+?></div><?php endif; ?>

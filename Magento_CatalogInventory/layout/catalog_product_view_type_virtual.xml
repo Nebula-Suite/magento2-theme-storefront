@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — virtual product low-stock count (Tier 1 set #3).
+ * Twin of the simple handle: re-adds DefaultStockqty as `stock_qty`.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="product.info">
+            <block class="Magento\CatalogInventory\Block\Stockqty\DefaultStockqty"
+                   name="product.info.stockqty" as="stock_qty"
+                   template="Magento_CatalogInventory::stockqty/default.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

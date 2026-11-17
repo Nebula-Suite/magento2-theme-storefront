@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — Remember Me on the create-account form (verification-backlog,
+ * Persistent). Same self-suppressing block as the login form; register.phtml
+ * renders it via getChildHtml('remember_me').
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="customer_form_register">
+            <block class="Magento\Persistent\Block\Form\Remember" name="persistent.remember.me" as="remember_me"
+                   template="Magento_Persistent::remember_me.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

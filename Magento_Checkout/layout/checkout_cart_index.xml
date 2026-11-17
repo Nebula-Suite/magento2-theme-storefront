@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — cart page (S-21).
+ *
+ * The reset stripped the checkout cart blocks (and their KnockoutJS UI
+ * components). Rebuild a clean server side cart: one Cart block renders line
+ * items, a native qty update form (S-22), per item remove (S-23) and totals.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Checkout\Block\Cart" name="checkout.cart" template="Magento_Checkout::cart.phtml" cacheable="false">
+                <block class="Magento\Framework\View\Element\FormKey" name="checkout.cart.formkey" as="formkey"/>
+                <!-- Ship-to-multiple-addresses entry link (Multishipping Set A). The
+                     vendor Link block self-suppresses when multishipping is unavailable. -->
+                <block class="Magento\Multishipping\Block\Checkout\Link" name="multishipping.link" as="multishipping_link" template="Magento_Multishipping::checkout/link.phtml"/>
+                <!-- Above the cart heading and in place of the empty cart message. A module or CMS block
+                     can fill either; the default blocks render the Nebula NFT > Cart settings and
+                     nothing when those are empty. -->
+                <container name="nft.cart.header" as="cart_header" label="Cart Header">
+                    <block class="Magento\Framework\View\Element\Template" name="nft.cart.eyebrow" template="Magento_Checkout::cart/eyebrow.phtml">
+                        <arguments>
+                            <argument name="cart_config" xsi:type="object">Nebula\NftCore\ViewModel\CartConfig</argument>
+                        </arguments>
+                    </block>
+                </container>
+                <container name="nft.cart.empty" as="cart_empty" label="Empty Cart">
+                    <block class="Magento\Framework\View\Element\Template" name="nft.cart.empty.default" template="Magento_Checkout::cart/empty.phtml">
+                        <arguments>
+                            <argument name="cart_config" xsi:type="object">Nebula\NftCore\ViewModel\CartConfig</argument>
+                        </arguments>
+                    </block>
+                </container>
+                <!-- Per line, under the product name. Each child block gets the quote item as `item`
+                     before it renders; empty by default, Nebula Pro product labels fill it. -->
+                <container name="nft.cart.item.labels" label="Cart Item Labels"/>
+                <arguments>
+                    <argument name="price" xsi:type="object">Nebula\NftCore\ViewModel\Price</argument>
+                    <argument name="product_image" xsi:type="object">Nebula\NftCore\ViewModel\ProductImage</argument>
+                    <argument name="shipping_estimator" xsi:type="object">Nebula\NftCore\ViewModel\ShippingEstimator</argument>
+                    <argument name="cart_config" xsi:type="object">Nebula\NftCore\ViewModel\CartConfig</argument>
+                    <argument name="qty_view_model" xsi:type="object">Nebula\NftCore\ViewModel\Qty</argument>
+                    <argument name="icons" xsi:type="object">Nebula\NftCore\ViewModel\Icons</argument>
+                </arguments>
+            </block>
+            <!-- Cross-sell below the cart, through the same card as the category grid. A sibling
+                 of checkout.cart rather than a child, so it gets its own page container. -->
+            <block class="Magento\Checkout\Block\Cart\Crosssell" name="checkout.cart.crosssell"
+                   template="Magento_Catalog::product/list/linked.phtml" after="checkout.cart" cacheable="false"
+                   ifconfig="checkout/cart/crosssell_enabled">
+                <arguments>
+                    <argument name="heading" xsi:type="string" translate="true">More Choices</argument>
+                    <argument name="load_catalog_script" xsi:type="boolean">true</argument>
+                </arguments>
+                <block class="Nebula\NftCore\Block\Product\ListItem" name="nft.crosssell.item" as="nft_product_list_item"
+                       template="Magento_Catalog::product/list/card.phtml">
+                    <arguments>
+                        <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+                        <argument name="listing_swatches" xsi:type="object">Nebula\NftCore\ViewModel\ListingSwatches</argument>
+                        <argument name="swatch_data" xsi:type="object">Nebula\NftCore\ViewModel\SwatchData</argument>
+                    </arguments>
+                    <block class="Nebula\NftCore\Block\Product\Listing\ConfigurableCard" name="nft.crosssell.item.configurable" as="nft_card_configurable">
+                        <arguments>
+                            <argument name="configurable_view_model" xsi:type="object">Magento\Swatches\ViewModel\Product\Renderer\Configurable</argument>
+                        </arguments>
+                    </block>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

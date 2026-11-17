@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * Nebula NFT — JS globals island (M2).
+ *
+ * Emits store/locale/cookie/directory data the theme JS reads once at runtime
+ * (base URL, store code + website id for section reconciliation, locale for
+ * Intl, cookie config for consent-aware writes). A <script type="application/json">
+ * block is inert data (not executed), so it is not subject to CSP script-src.
+ * Renders the #nft-globals island.
+ *
+ * @var \Nebula\NftCore\Block\Globals $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<script id="nft-globals" type="application/json"><?= /* @noEscape */ $block->getGlobalsJson() ?></script>

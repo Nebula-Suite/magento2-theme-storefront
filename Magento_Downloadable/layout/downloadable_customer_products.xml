@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — My Downloadable Products account page (Tier 1 set #2).
+ *
+ * The reset stripped the list block. Re-add it in the NFT account shell
+ * (customer_account: 2columns-left, nav sidebar, page title). Per-customer, so
+ * cacheable="false".
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Downloadable\Block\Customer\Products\ListProducts"
+                   name="downloadable_customer_products_list"
+                   template="Magento_Downloadable::customer/products/list.phtml" cacheable="false"/>
+        </referenceContainer>
+        <referenceBlock name="root">
+            <action method="setHeaderTitle">
+                <argument translate="true" name="title" xsi:type="string">My Downloadable Products</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

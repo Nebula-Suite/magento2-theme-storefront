@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — shipment detail page (Phase C).
+ * Re-add the bare sales_order_shipment page in the account shell: the Items
+ * Shipped table + tracking numbers per shipment. cacheable=false (per-customer).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <head>
+        <title>Shipments</title>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Shipping\Block\Order\Shipment" name="sales.order.shipment" cacheable="false"
+                   template="Magento_Shipping::order/shipment.phtml">
+                <arguments>
+                    <argument name="order_pages" xsi:type="object">Nebula\NftCore\ViewModel\OrderPages</argument>
+                </arguments>
+                <block class="Magento\Shipping\Block\Items" name="shipment_items" as="shipment_items"
+                       template="Magento_Shipping::items.phtml"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

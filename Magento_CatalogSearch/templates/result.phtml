@@ -1,0 +1,31 @@
+<?php
+/**
+ * Nebula NFT — search results wrapper (S-34).
+ *
+ * The page title ("Search results for: ...") is the H1 (page.main.title).
+ * The product grid and toolbar come from the search_result_list child, which
+ * reuses the catalog product list template.
+ *
+ * @var \Magento\CatalogSearch\Block\Result $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+// Render the list first: the toolbar applies sort, limit and page to the
+// collection, which the result count and suggestion blocks would otherwise load.
+$productList = $block->getProductListHtml();
+// AdvancedSearch related-terms / "did you mean" strips (set #11), then Nebula Find's matching
+// categories and pages (its own layout adds the child; absent without the module). Each
+// self-suppresses when it has nothing; shown above the grid and on the no-results page.
+$related = $block->getChildHtml('search_suggestions') . $block->getChildHtml('search_recommendations')
+    . $block->getChildHtml('nebula_find_groups');
+?>
+<?php if ($related !== '') : ?>
+    <div class="mx-auto max-w-7xl px-(--page-gutter) pbs-6"><?= /* @noEscape */ $related ?></div>
+<?php endif; ?>
+<?php if ($block->getResultCount()) : ?>
+    <?= /* @noEscape */ $productList ?>
+<?php else : ?>
+    <?php // data-nft-products: a filter that empties the results still swaps in place (filters.ts), as on a category. ?>
+    <div class="container px-(--page-gutter) py-12" data-nft-products>
+        <p class="text-muted"><?= $escaper->escapeHtml(__('Your search returned no results.')) ?></p>
+    </div>
+<?php endif; ?>

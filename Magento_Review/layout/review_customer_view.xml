@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — My Product Reviews detail page ("See Details" from the account list).
+ * Re-adds the customer review view in the NFT account shell (per-customer,
+ * cacheable="false").
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Review\Block\Customer\View" name="customers_review"
+                   template="Magento_Review::customer/view.phtml" cacheable="false"
+                   ifconfig="catalog/review/active"/>
+        </referenceContainer>
+        <referenceBlock name="root">
+            <action method="setHeaderTitle">
+                <argument translate="true" name="title" xsi:type="string">Review Details</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

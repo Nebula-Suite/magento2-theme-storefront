@@ -1,0 +1,27 @@
+<?php
+/**
+ * Nebula NFT: category description under PageBuilder.
+ *
+ * Theme override of Magento_PageBuilder::catalog/category/view/description.phtml. Core wraps
+ * legacy content in a PageBuilder row that needs PageBuilder CSS, so the description ran full
+ * width. Legacy and plain descriptions sit in the page container instead. PageBuilder and
+ * Nebula builder content keep their own rows, which size themselves.
+ *
+ * @var \Magento\Catalog\Block\Category\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<?php if ($_description = $block->getCurrentCategory()->getDescription()) : ?>
+    <?php
+    $_descriptionHtml = $this->helper(Magento\Catalog\Helper\Output::class)->categoryAttribute(
+        $block->getCurrentCategory(),
+        $_description,
+        'description'
+    );
+    $_ownsLayout = stripos($_description, 'data-appearance') !== false
+        || str_contains($_description, '"_nebula"');
+    ?>
+    <div class="category-description cms-content<?= $_ownsLayout ? '' : ' container px-(--page-gutter)' ?>">
+        <?= /* @noEscape */ $_descriptionHtml ?>
+    </div>
+<?php endif; ?>

@@ -1,0 +1,81 @@
+/* Associated items of a grouped product (Magento_GroupedProduct::product/view/type/grouped.phtml). */
+.grouped-items > h2 {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-fg);
+}
+
+.grouped-items > p {
+    margin-block-start: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-muted);
+}
+
+.grouped-items > table {
+    inline-size: 100%;
+    margin-block-start: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+
+    & :is(th, td):not(:last-child) {
+        padding-inline-end: calc(var(--spacing) * 4);
+    }
+
+    & > thead > tr {
+        border-block-end: 1px solid var(--color-border);
+        text-align: start;
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        color: var(--color-muted);
+
+        & > th {
+            padding-block: calc(var(--spacing) * 2);
+            font-weight: var(--font-weight-medium);
+        }
+    }
+
+    & > tbody > tr {
+        border-color: var(--color-border);
+
+        &:not(:last-child) {
+            border-block-end: 1px solid var(--color-border);
+        }
+
+        & > td {
+            padding-block: calc(var(--spacing) * 3);
+            vertical-align: top;
+        }
+
+        & > td:first-child {
+            font-weight: var(--font-weight-medium);
+            color: var(--color-fg);
+        }
+
+        & > td:nth-child(2) {
+            color: var(--color-fg);
+        }
+    }
+
+    & .c-input {
+        inline-size: calc(var(--spacing) * 20);
+    }
+
+    & [data-tier] {
+        margin-block-start: var(--spacing);
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-accent);
+    }
+
+    & [data-stock="out"] {
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-error);
+    }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — guest order print page.
+ * Same as sales_order_print, on the guest handle: the reset left it bare.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="print"/>
+    <head>
+        <title>Order Details</title>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Sales\Block\Order\PrintShipment" name="sales.order.print" cacheable="false"
+                   template="Magento_Sales::order/view.phtml">
+                <arguments>
+                    <argument name="order_pages" xsi:type="object">Nebula\NftCore\ViewModel\OrderPages</argument>
+                    <argument name="guest" xsi:type="boolean">true</argument>
+                    <argument name="page_container" xsi:type="boolean">true</argument>
+                    <argument name="print" xsi:type="boolean">true</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

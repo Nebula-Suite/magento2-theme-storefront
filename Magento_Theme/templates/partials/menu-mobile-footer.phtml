@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * Nebula NFT — default block of the mobile menu footer slot: one call to action.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\MobileMenu $mobileMenu */
+$mobileMenu = $block->getMobileMenu();
+$text = $mobileMenu->footerText();
+$url = $mobileMenu->footerUrl();
+if ($text === '' || $url === '') {
+    return;
+}
+$href = preg_match('#^(?:[a-z][a-z0-9+.-]*:|//)#i', $url) ? $url : $block->getUrl('', ['_direct' => ltrim($url, '/')]);
+?>
+<a href="<?= $escaper->escapeUrl($href) ?>" class="btn --primary w-full"><?= $escaper->escapeHtml($text) ?></a>

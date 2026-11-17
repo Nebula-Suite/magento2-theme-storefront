@@ -1,0 +1,12 @@
+<?php
+
+/**
+ * Nebula NFT — bundle multi option, rendered as picture cards by option/card-option.phtml.
+ *
+ * Overridden at the default path rather than set in layout, because the block can be declared by
+ * more than one layout file and a template attribute only reaches the declaration that wins.
+ *
+ * @var \Magento\Bundle\Block\Catalog\Product\View\Type\Bundle\Option
+ */
+?>
+<?= /* @noEscape */ $block->fetchView($block->getTemplateFile('Magento_Bundle::catalog/product/view/type/bundle/option/card-option.phtml'));

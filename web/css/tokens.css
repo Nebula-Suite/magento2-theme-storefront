@@ -1,0 +1,143 @@
+/*
+ * The design token contract: plain :root custom properties read by the theme, module CSS
+ * and CMS CSS alike. A skin (Magento_Theme/templates/skins/*.json, midnight.json is the
+ * reference) and the admin brand colour override them at runtime through <html style>.
+ *
+ * A skin may set:
+ *   brand       --color-primary, --color-secondary, --color-tertiary, --color-on-primary,
+ *               --color-on-secondary, --color-on-tertiary
+ *   neutrals    --color-bg, --color-fg, --color-muted, --color-surface, --color-border
+ *   shape       --radius-control, --radius-surface, --shadow-card, --shadow-pop, --ring-focus,
+ *               --control-height (min height of inputs, selects, buttons and the qty box; unset keeps
+ *               each control at its own height)
+ *   layout      --container-page, --page-gutter (one value for every width)
+ *   type        --font-body, --font-heading, --font-accent (unquoted family names; the sanitiser
+ *               strips quotes). A skin declaring `fonts` sets these for you.
+ *   status      --color-success, --color-warning, --color-error, --color-info
+ *   banner      --banner-* (--banner-title-transform uppercases the banner headline)
+ *   titles      --page-title-size, --page-title-line-height, --page-title-weight,
+ *               --page-title-letter-spacing, --page-title-transform (.c-title, the page h1);
+ *               --section-title-size, --section-title-line-height, --section-title-letter-spacing,
+ *               --section-title-transform (Pro section h2; the transform also reaches the
+ *               newsletter band heading). Unset keeps the default look.
+ *   footer      --footer-heading-size, --footer-heading-leading, --footer-heading-weight,
+ *               --footer-heading-tracking, --footer-heading-transform, --footer-heading-color,
+ *               --footer-heading-gap, --footer-link-weight, --footer-link-color, --footer-link-arrow
+ *               (external links), --footer-bottom-size, --footer-bottom-leading, --footer-centre-font,
+ *               --footer-centre-size, --footer-centre-tracking, --footer-centre-transform and
+ *               --footer-columns-gap (inline layout) in the Columns footer. Unset keeps the default look.
+ *   arrows      --link-arrow, --banner-btn-arrow, --banner-link-arrow (unset: no arrow)
+ *   cards       --card-btn-* (product card button), --card-framed-* (framed product card),
+ *               --nebula-card-* (CMS card)
+ * Derived tokens (--color-primary-hover, --color-primary-active, --color-accent,
+ * --color-error-fill) follow those and are not set directly. Shape tokens sit on the
+ * @fylgja/tokens scale (--radius-1..6, --shadow-1..6); fylgja-knobs.css binds Fylgja to all of it.
+ *
+ * Keep apostrophes and the star-slash sequence out of comments here: Tailwind reads a lone
+ * quote as an unterminated string.
+ */
+@import "@fylgja/tokens/css";
+
+:root {
+    /*
+     * The neutral default inverts in dark mode: a near-black fill would vanish on the dark
+     * page. A skin or the admin brand colour sets primary and on-primary as a pair.
+     */
+    --color-primary: light-dark(#111827, #e5e7eb);
+    --color-secondary: #4b5563;
+    --color-tertiary: #9ca3af;
+    --color-on-primary: light-dark(#ffffff, #111827);
+    --color-on-secondary: #ffffff;
+    --color-on-tertiary: #111827;
+
+    /* light-dark() follows the color-scheme that <html class="dark"> sets; both halves hold AAA. */
+    --color-bg: light-dark(#f7f7f0, #0b0f19);
+    --color-fg: light-dark(#111827, #f3f4f6);
+    --color-muted: light-dark(#4b5563, #b9c2cf);
+    --color-surface: light-dark(#ffffff, #111827);
+    --color-border: light-dark(#e5e7eb, #374151);
+
+    /* Hover moves away from on-primary (dark on a light label, light on a dark one), so the label contrast only rises. */
+    --color-primary-hover: color-mix(
+        in oklab,
+        var(--color-primary),
+        oklch(from var(--color-on-primary) round(nearest, calc(1 - l), 1) 0 0) 12%
+    );
+    --color-primary-active: color-mix(in oklab, var(--color-primary), black 10%);
+    /*
+     * The brand hue with lightness clamped so it stays legible as text, border or ring on the
+     * page surface whatever the brand colour is. Solid fills use primary with on-primary.
+     */
+    --color-accent: light-dark(
+        oklch(from var(--color-primary) min(l, 0.45) c h),
+        oklch(from var(--color-primary) max(l, 0.80) c h)
+    );
+
+    --radius-control: var(--radius-2);
+    --radius-surface: var(--radius-3);
+    /* Fylgja darkens shadows on the OS dark preference; ours follow html.dark, as the colours do. */
+    --shadow-color: light-dark(#0000001a, #03040740);
+    --shadow-card: var(--shadow-1);
+    --shadow-pop: var(--shadow-3);
+    --ring-focus: var(--color-accent);
+
+    /* Page container width; max-w-7xl resolves to it through theme.css. */
+    --container-page: 80rem;
+    /* Sidebar and grid row width. A skin with a wider --container-page sets 80rem to share the page title's edge. */
+    --container-columns: var(--container-page);
+    /* Side padding of the page frame: header bands, main containers and the footer. */
+    --page-gutter: 1rem;
+
+    /* One seed per status; @fylgja/toast derives background, text and border from it. */
+    --color-success: #16a34a;
+    --color-warning: #f09e2e;
+    /* Both halves hold AA with margin on bg and surface, not just at the threshold. */
+    --color-error: light-dark(#d40000, #ff6467);
+    --color-info: #2563eb;
+
+    /*
+     * The error token is tuned for text and turns light in dark mode, where white text on it
+     * fails contrast, so the destructive fill clamps lightness like --color-accent.
+     */
+    --color-error-fill: oklch(from var(--color-error) min(l, 0.55) c h);
+
+    /* The colours inherit so an author colour on the banner wrapper reaches title and subtitle. */
+    --banner-title-size: clamp(1.875rem, 4vw, 3rem);
+    --banner-title-weight: 700;
+    --banner-title-line-height: 1.15;
+    --banner-title-letter-spacing: -0.02em;
+    --banner-title-color: inherit;
+    --banner-subtitle-size: clamp(1.125rem, 2vw, 1.5rem);
+    --banner-subtitle-weight: 400;
+    --banner-subtitle-line-height: 1.4;
+    --banner-subtitle-letter-spacing: normal;
+    --banner-subtitle-color: inherit;
+    --banner-subtitle-opacity: 0.95;
+    --banner-h-sm: 16rem;
+    --banner-h-md: 24rem;
+    --banner-h-lg: 32rem;
+    --banner-h-xl: 40rem;
+
+    --font-body: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-heading: var(--font-body);
+    --font-accent: var(--font-heading);
+
+    /*
+     * Arrow glyphs a skin points --link-arrow, --banner-btn-arrow or --banner-link-arrow at, as
+     * var(--arrow-diagonal). The sanitiser on skin tokens strips quotes and backslashes, so a
+     * skin cannot write the string itself. The empty alt text keeps screen readers off them.
+     */
+    --arrow-diagonal: "\2197\FE0E" / "";
+    --arrow-forward: "\2192" / "";
+}
+
+@media (width >= 30rem) {
+    :root {
+        --page-gutter: 1.5rem;
+    }
+}
+@media (width >= 64rem) {
+    :root {
+        --page-gutter: 2rem;
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "key": "compact",
+    "type": "header",
+    "label": "Compact — one tight row: logo, menu, a search field that fills the slack, actions",
+    "template": "Magento_Theme::variants/header/compact.phtml",
+    "default": false,
+    "order": 30,
+    "bundle": "core",
+    "viewModels": ["navigation", "icons", "themeConfig"],
+    "classes": {
+        "header": "header-compact",
+        "band": "nft-header-compact header-compact-band",
+        "logo": "header-compact-logo",
+        "brand": "header-compact-brand",
+        "nav": "header-compact-nav",
+        "search": "c-input header-compact-input",
+        "actions": "header-compact-actions"
+    },
+    "preview": "Nebula_NftCore::images/variants/header/compact.png"
+}

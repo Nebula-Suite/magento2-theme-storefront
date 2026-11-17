@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * NFT theme integration for Siteation StoreInfo (base).
+ *
+ * Renders a store contact/info band (address, phone, email, opening hours, socials)
+ * into the NFT footer. Theme-level + reset-safe; consumes the module ViewModels as
+ * block arguments (NFT uses no Hyvä ViewModelRegistry). Scoped to Siteation_StoreInfo.
+ *
+ * NOTE (draft): placed as a band after nft.footer to avoid editing the actively-
+ * themed footer variants. A tighter integration into the footer column grid would
+ * mean reconciling with the theme's hardcoded footer columns — review before merge.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="footer-container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.footer.storeinfo.info"
+                   after="nft.footer"
+                   template="Siteation_StoreInfo::footer-info.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    <argument name="footer_bands" xsi:type="object">Nebula\NftCore\ViewModel\FooterBands</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

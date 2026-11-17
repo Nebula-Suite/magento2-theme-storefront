@@ -1,0 +1,14 @@
+{
+    "key": "columns",
+    "type": "footer",
+    "label": "Columns — logo and newsletter row above link columns",
+    "template": "Magento_Theme::variants/footer/columns.phtml",
+    "owns": ["menus"],
+    "default": false,
+    "order": 20,
+    "bundle": "none",
+    "viewModels": [],
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/footer/columns.png"
+}

@@ -1,0 +1,19 @@
+<?php
+/**
+ * Nebula NFT — downloadable options wrapper (Tier 1 set #2).
+ *
+ * The `product_type_options` child of product.info for downloadable products.
+ * Renders the links selector and the samples list inside the PDP add-to-cart
+ * form (Magento_Catalog::product/view.phtml).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ */
+?>
+<?php // Wrapper stays PLAIN: as a direct child of the `.flow` add-to-cart form (view.phtml) with a
+      // different gap it would hijack its own parent-gap if made `.flow`. It inherits the form's
+      // --flow for its own gap; the links→samples internal rhythm is the `mbs` on samples' root
+      // (samples always renders after links) (nested-flow-hijack gotcha). ?>
+<div>
+    <?= $block->getChildHtml('links') ?>
+    <?= $block->getChildHtml('samples') ?>
+</div>

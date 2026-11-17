@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — MSRP popup on the PDP (verification-backlog, Msrp).
+ *
+ * The reset strips vendor layout (the msrp_popup handle is empty), so re-add the
+ * shared Popup block directly. The NFT popup.phtml override renders the
+ * nftMsrpPopup modal, hidden until a "Click for price" trigger opens it.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Msrp\Block\Popup" name="product.tooltip" template="Magento_Msrp::popup.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

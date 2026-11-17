@@ -1,0 +1,14 @@
+/* Optional footer wordmark (Magento_Theme::partials/footer-wordmark.phtml). */
+.footer-wordmark {
+    container-type: inline-size;
+    margin-block-start: 2.5rem;
+}
+.footer-wordmark-text {
+    font-family: var(--font-heading, inherit);
+    font-size: clamp(2rem, 13cqi, 14rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--footer-wordmark-color, var(--color-fg, #111827));
+    overflow-wrap: break-word;
+}

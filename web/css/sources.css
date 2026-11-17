@@ -1,0 +1,21 @@
+/* Paths are relative to this file (web/css/). */
+
+@source "../../**/*.phtml";
+
+/* Variant manifests carry class slots a template applies. */
+@source "../../Magento_Theme/templates/variants/**/*.json";
+
+/* Nebula CMS component modules. Generated per install and committed empty, see its header. */
+@import "./generated/nebula-source.css";
+
+/* Free-text design-token fields a merchant fills in the CMS. */
+@source "./cms-safelist.txt";
+
+/*
+ * Template classes harvested by `bin/magento nebula:nft-tailwind:sources`, so classes in
+ * templates outside web/ compile. See okf/architecture/tailwind-content-scan.md.
+ */
+@source "./generated/tailwind-scanned.txt";
+
+/* Specs name class strings to assert on them; they must not dress the shipped bundle. */
+@source not "../tests/**";

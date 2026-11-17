@@ -1,0 +1,44 @@
+/*
+ * Registers the token contract (tokens.css) so utilities like bg-primary compile.
+ * `inline` makes them reference var(--token) instead of re-emitting the variables, so
+ * tokens.css and the runtime <html style> override stay the only sources of values.
+ */
+@theme inline {
+    --color-primary: var(--color-primary);
+    --color-secondary: var(--color-secondary);
+    --color-tertiary: var(--color-tertiary);
+    --color-on-primary: var(--color-on-primary);
+
+    --color-bg: var(--color-bg);
+    --color-fg: var(--color-fg);
+    --color-ink: var(--color-fg);
+    --color-muted: var(--color-muted);
+    --color-error: var(--color-error);
+    --color-surface: var(--color-surface);
+    --color-border: var(--color-border);
+
+    --color-primary-hover: var(--color-primary-hover);
+    --color-primary-active: var(--color-primary-active);
+    --color-accent: var(--color-accent);
+
+    --font-heading: var(--font-heading);
+
+    --container-7xl: var(--container-page);
+}
+
+/* Merchant CMS content can carry `ink` in its css_classes; templates use text-fg. */
+@utility ink {
+    color: var(--color-fg);
+}
+
+/*
+ * Spacing steps for Fylgja's `.flow` and `.container`, so templates need no static
+ * style="" setter. Fylgja ships the third one, `max-col-size-*`, for `.auto-grid`.
+ */
+@utility flow-* {
+    --flow: calc(var(--spacing) * --value(number));
+}
+
+@utility container-size-* {
+    --container-size: --value(--container-*);
+}

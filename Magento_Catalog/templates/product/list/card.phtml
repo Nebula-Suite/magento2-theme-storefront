@@ -1,0 +1,236 @@
+<?php
+
+/**
+ * Nebula NFT — one product-grid card (cached per item).
+ *
+ * The card body extracted from list.phtml so it can be rendered by the cacheable
+ * Nebula\NftCore\Block\Product\ListItem block: the per-card configurable
+ * jsonConfig + swatch build, price and image all happen here and are cached per
+ * product/group/store/position. Behaviour is identical to the old inline loop;
+ * only the add-to-cart URL drops uenc (getCardAddToCartUrl) so a cached card is
+ * not pinned to the page it first rendered on.
+ *
+ * @var \Nebula\NftCore\Block\Product\ListItem $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$_product = $block->getProduct();
+if (!$_product) {
+    return;
+}
+
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$imageDisplayArea = 'category_page_grid';
+
+/** @var \Nebula\NftCore\ViewModel\CatalogConfig $catalogConfig */
+$catalogConfig = $block->getCatalogConfig();
+/** @var \Nebula\NftCore\ViewModel\ListingSwatches $listingSwatches */
+$listingSwatches = $block->getListingSwatches();
+/** @var \Nebula\NftCore\ViewModel\SwatchData $swatchData */
+$swatchData = $block->getSwatchData();
+$cfgBlock = $block->getConfigurableCard();
+
+$showSwatches = $catalogConfig && $catalogConfig->showCardSwatches();
+$swatchSize = $showSwatches ? $block->getLayout()->createBlock(\Nebula\NftCore\Block\SwatchSize::class)->properties() : [];
+$showButtons = $catalogConfig && $catalogConfig->showCardButtons();
+$affordances = $showSwatches || $showButtons;
+// Full Magento-style cards: interactive swatches and add to cart from the grid.
+$interactive = $showSwatches && $showButtons;
+
+$btnClass = 'btn --primary --sm';
+$cardLiClass = $block->getLiClass();
+$cardFields = $block->getCardFields($_product);
+$cardLabels = $block->getCardLabels($_product);
+$nameLabelsHtml = $partial->render('Magento_Catalog::partials/card-labels-inline.phtml', ['labels' => $cardLabels, 'position' => 'near-name']);
+$priceLabelsHtml = $partial->render('Magento_Catalog::partials/card-labels-inline.phtml', ['labels' => $cardLabels, 'position' => 'near-price']);
+$brandHtml = $cardFields['brand'] !== ''
+    ? $partial->render('Magento_Catalog::partials/card-fields.phtml', ['fields' => $cardFields, 'part' => 'brand'])
+    : '';
+$detailsHtml = $cardFields['chips'] || $cardFields['size']['value'] !== ''
+    ? $partial->render('Magento_Catalog::partials/card-fields.phtml', ['fields' => $cardFields, 'part' => 'details'])
+    : '';
+
+$stockLine = $block->getStockLine($_product);
+$stockLineHtml = $stockLine !== '' ? '<p class="c-stock-line">' . $escaper->escapeHtml($stockLine) . '</p>' : '';
+$productUrl = $_product->getProductUrl();
+$isConfigurable = $_product->getTypeId() === 'configurable';
+$cardJsonConfig = [];
+$cardSwatchAttributes = [];
+if ($interactive && $isConfigurable && $cfgBlock && $_product->isSaleable()) {
+    $cfgBlock->setProduct($_product);
+    $cardJsonConfig = json_decode((string) $cfgBlock->getJsonConfig(), true) ?: [];
+    $cardSwatchConfig = json_decode((string) $cfgBlock->getJsonSwatchConfig(), true) ?: [];
+    $cardSwatchAttributes = $swatchData ? $swatchData->build($cardJsonConfig, $cardSwatchConfig) : [];
+}
+$interactiveCard = $interactive && $isConfigurable && (bool) $cardSwatchAttributes;
+// The first row (above the fold) loads eagerly; the very first image is the
+// category-page LCP candidate (fetchpriority=high).
+$cardIndex = (int) $block->getCardIndex();
+$eagerImg = $cardIndex < 4;
+$priorityImg = $cardIndex === 0;
+?>
+<li class="<?= $escaper->escapeHtml($cardLiClass) ?>">
+    <?php if (!$affordances) : ?>
+        <?php // No affordances: the entire card (image, name, price) is one link. ?>
+        <?php $cardImg = $block->getImage($_product, $imageDisplayArea); ?>
+        <a href="<?= $escaper->escapeUrl($productUrl) ?>" class="card-body">
+            <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/card-media.phtml', [
+                'image_url' => $cardImg->getImageUrl(),
+                'srcset'    => (string) $cardImg->getData('srcset'),
+                'sizes'     => (string) $cardImg->getData('sizes'),
+                'alt'       => $cardImg->getLabel() ?: $_product->getName(),
+                'width'     => $cardImg->getWidth(),
+                'height'    => $cardImg->getHeight(),
+                'eager'     => $eagerImg,
+                'priority'  => $priorityImg,
+                'labels'    => $cardLabels,
+            ]) ?>
+            <?= /* @noEscape */ $brandHtml ?>
+            <h2 class="card-name"><?= $escaper->escapeHtml($_product->getName()) ?></h2>
+            <?= /* @noEscape */ $nameLabelsHtml ?>
+            <?= /* @noEscape */ $detailsHtml ?>
+            <div class="card-price">
+                <?= /* @noEscape */ $block->getProductPrice($_product) ?>
+            </div>
+            <?= /* @noEscape */ $priceLabelsHtml ?>
+            <?= /* @noEscape */ $stockLineHtml ?>
+        </a>
+
+    <?php elseif ($interactiveCard) : ?>
+        <?php
+        // Interactive configurable card: pick options, swap the image
+        // and add to cart from the grid. The image is bound so it can
+        // swap; only the link navigates to the PDP.
+        $cardImage = $block->getImage($_product, $imageDisplayArea);
+        $defaultImageUrl = $cardImage->getImageUrl();
+        $defaultSrcset = (string) $cardImage->getData('srcset');
+        $imgLabel = $cardImage->getLabel() ?: $_product->getName();
+        ?>
+        <div class="card-body" x-data="nftConfigurable"
+             data-default-image="<?= $escaper->escapeHtmlAttr($defaultImageUrl) ?>"
+             data-default-srcset="<?= $escaper->escapeHtmlAttr($defaultSrcset) ?>"
+             data-product-url="<?= $escaper->escapeUrl($productUrl) ?>">
+            <script type="application/json"><?= /* @noEscape */ json_encode((object) $cardJsonConfig, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+            <a href="<?= $escaper->escapeUrl($productUrl) ?>" :href="productLink" class="card-link">
+                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/card-media.phtml', [
+                    'image_url' => $defaultImageUrl,
+                    'srcset'    => $defaultSrcset,
+                    'sizes'     => (string) $cardImage->getData('sizes'),
+                    'alt'       => $imgLabel,
+                    'bound'     => true,
+                    'width'     => $cardImage->getWidth(),
+                    'height'    => $cardImage->getHeight(),
+                    'eager'     => $eagerImg,
+                    'priority'  => $priorityImg,
+                    'labels'    => $cardLabels,
+                ]) ?>
+                <?= /* @noEscape */ $brandHtml ?>
+                <h2 class="card-name"><?= $escaper->escapeHtml($_product->getName()) ?></h2>
+                <?= /* @noEscape */ $nameLabelsHtml ?>
+            </a>
+            <?= /* @noEscape */ $detailsHtml ?>
+            <div class="card-price">
+                <?= /* @noEscape */ $block->getProductPrice($_product) ?>
+            </div>
+            <?= /* @noEscape */ $priceLabelsHtml ?>
+            <?= /* @noEscape */ $stockLineHtml ?>
+
+            <?php foreach ($cardSwatchAttributes as $attr) : ?>
+                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/swatch-group.phtml', [
+                    'attr'       => $attr,
+                    'size'       => 'card',
+                    'product_id' => (int) $_product->getId(),
+                ]) ?>
+            <?php endforeach; ?>
+
+            <?php // The notice sits in the button's top padding so showing it never shifts the button out of row alignment. ?>
+            <div class="card-action">
+                <p x-show="needsSelection" x-cloak class="card-notice">
+                    <?= $escaper->escapeHtml(__('Please select all options.')) ?>
+                </p>
+
+                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/add-to-cart-form.phtml', [
+                    'action'     => $block->getCardAddToCartUrl($_product),
+                    'product_id' => (int) $_product->getId(),
+                    'btn_class'  => $btnClass,
+                ]) ?>
+            </div>
+        </div>
+
+    <?php else : ?>
+        <?php // Static image card with simple add-to-cart, choose-options, or chips. ?>
+        <?php $cardImg = $block->getImage($_product, $imageDisplayArea); ?>
+        <a href="<?= $escaper->escapeUrl($productUrl) ?>" class="card-link">
+            <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/card-media.phtml', [
+                'image_url' => $cardImg->getImageUrl(),
+                'srcset'    => (string) $cardImg->getData('srcset'),
+                'sizes'     => (string) $cardImg->getData('sizes'),
+                'alt'       => $cardImg->getLabel() ?: $_product->getName(),
+                'width'     => $cardImg->getWidth(),
+                'height'    => $cardImg->getHeight(),
+                'eager'     => $eagerImg,
+                'priority'  => $priorityImg,
+                'labels'    => $cardLabels,
+            ]) ?>
+            <?= /* @noEscape */ $brandHtml ?>
+            <h2 class="card-name"><?= $escaper->escapeHtml($_product->getName()) ?></h2>
+            <?= /* @noEscape */ $nameLabelsHtml ?>
+        </a>
+        <?= /* @noEscape */ $detailsHtml ?>
+        <div class="card-price">
+            <?= /* @noEscape */ $block->getProductPrice($_product) ?>
+        </div>
+        <?= /* @noEscape */ $priceLabelsHtml ?>
+        <?= /* @noEscape */ $stockLineHtml ?>
+
+        <?php if (!$isConfigurable && $showButtons && $_product->isSaleable()) : ?>
+            <?php // Simple saleable product: add to cart from the grid via AJAX. ?>
+            <div class="card-action" x-data="nftConfigurable">
+                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/add-to-cart-form.phtml', [
+                    'action'     => $block->getCardAddToCartUrl($_product),
+                    'product_id' => (int) $_product->getId(),
+                    'btn_class'  => $btnClass,
+                ]) ?>
+            </div>
+        <?php else : ?>
+            <?php if ($showSwatches) : ?>
+                <?php foreach (($listingSwatches ? $listingSwatches->forProduct($_product) : []) as $group) : ?>
+                    <div class="card-swatches"<?= /* @noEscape */ CustomProperties::attribute($swatchSize) ?> aria-label="<?= $escaper->escapeHtmlAttr($group['label']) ?>">
+                        <?php foreach ($group['options'] as $option) : ?>
+                            <?php if ($option['swatchType'] === 'color') : ?>
+                                <span class="c-swatch --compact rounded-full"
+                                      <?= /* @noEscape */ CustomProperties::attribute(['--swatch-bg' => (string) $option['swatchValue']]) ?>><span class="sr-only"><?= $escaper->escapeHtml($option['label']) ?></span><span class="c-swatch-tip" aria-hidden="true"><span></span><?= $escaper->escapeHtml($option['label']) ?></span></span>
+                            <?php elseif ($option['swatchType'] === 'image') : ?>
+                                <span class="c-swatch --compact rounded-full"
+                                      <?= /* @noEscape */ CustomProperties::attribute(['--swatch-img' => CustomProperties::url((string) $option['swatchValue'])]) ?>><span class="sr-only"><?= $escaper->escapeHtml($option['label']) ?></span><span class="c-swatch-tip" aria-hidden="true"><span></span><?= $escaper->escapeHtml($option['label']) ?></span></span>
+                            <?php else : ?>
+                                <span class="c-swatch --compact --text rounded px-2 text-xs font-medium text-muted"
+                                      title="<?= $escaper->escapeHtmlAttr($group['label'] . ': ' . $option['label']) ?>">
+                                    <?= $escaper->escapeHtml($option['swatchValue']) ?>
+                                </span>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            <?php if ($showButtons) : ?>
+                <div class="card-action">
+                    <?php if (!$_product->isSaleable()) : ?>
+                        <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/not-salable.phtml', [
+                            'reason'  => $block->getNotSalableReason($_product),
+                            'context' => 'card',
+                        ]) ?>
+                    <?php else : ?>
+                        <a href="<?= $escaper->escapeUrl($productUrl) ?>"
+                           class="btn --secondary --sm">
+                            <?= $escaper->escapeHtml(__('Choose Options')) ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php endif; ?>
+
+    <?= $block->getProductDetailsHtml($_product) ?>
+</li>

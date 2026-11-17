@@ -1,0 +1,147 @@
+<?php
+/**
+ * Nebula NFT — shared search form.
+ *
+ * Used inside the header actions' search disclosure panel. Rendered via the Partial renderer; pass
+ * `wrapper_class` / `input_class` to restyle for the context. The defaults
+ * reproduce the original inline header search exactly. Pass `theme_config` (and `icons`) for the
+ * merchant's placeholder and the optional submit button; a skin sizes and tints the field through
+ * the `--header-search-*` tokens (header-search.css). `leading_icon` puts a search icon before the
+ * text, for the field that opens from the header icon, unless the submit button already shows one.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$wrapperClass = (string) ($block->getData('wrapper_class') ?: 'relative hidden sm:block');
+// Shared `.c-input` chrome (border/bg/radius/focus, WS4d Phase 2) + the header's
+// own narrow width + tighter padding as utilities (Phase 3 layout). The utility
+// layer overrides `.c-input`'s w-full / py-2 on the Tailwind skin, so the shipping
+// look is unchanged; a caller can still pass a fully custom `input_class`.
+$inputClass = (string) ($block->getData('input_class')
+    ?: 'c-input w-48 py-1.5 lg:w-64');
+// Per-instance so a second form on the page never duplicates the label target.
+$inputId = (string) ($block->getData('input_id') ?: 'search');
+$resultsId = $inputId . '-results';
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+/** @var \Nebula\NftCore\ViewModel\Icons|null $icons */
+$icons = $block->getData('icons');
+$placeholder = ($themeConfig ? $themeConfig->headerSearchPlaceholder() : '') ?: (string) __('Search the store');
+$showButton = $icons && $themeConfig && $themeConfig->headerSearchButton();
+// With the merchant's submit button the field already carries a search icon, at its end.
+$showLeadingIcon = $icons && $block->getData('leading_icon') && !$showButton;
+// A field in the header row follows the Header Search Layout for its results: `--sheet` makes
+// them a card under the field instead of the header-wide drop. Inside the icon's surface the
+// surface decides.
+$sheetResults = $themeConfig && !$block->getData('in_panel')
+    && $themeConfig->headerSearchLayout() === \Nebula\NftCore\ViewModel\ThemeConfig::SEARCH_LAYOUT_SHEET;
+// Nebula Find's sections, in the order search.ts walks them. Rendered only when the
+// #nft-globals island carries a `find` key; otherwise the classic list below is untouched.
+// `pages` answers only when a module registers that source (Pro's CMS pages); without it the
+// group never has options and stays hidden.
+$findSections = [
+    'popular' => __('Popular searches'),
+    'terms' => __('Suggestions'),
+    'categories' => __('Categories'),
+    'pages' => __('Pages'),
+    'products' => __('Products'),
+];
+?>
+<form action="<?= $escaper->escapeUrl($block->getUrl('catalogsearch/result')) ?>"
+      method="get" role="search" class="c-search-form<?= $sheetResults ? ' --sheet' : '' ?> <?= $escaper->escapeHtml($wrapperClass) ?>"
+      x-data="nftSearch" @click.outside="close()"
+      data-find-count="<?= $escaper->escapeHtmlAttr(__('%1 suggestions available.')) ?>"
+      data-find-empty="<?= $escaper->escapeHtmlAttr(__('No suggestions.')) ?>"
+      data-find-search="<?= $escaper->escapeHtmlAttr(__('Search for “%1”')) ?>">
+    <label for="<?= $escaper->escapeHtmlAttr($inputId) ?>" class="sr-only"><?= $escaper->escapeHtml(__('Search')) ?></label>
+    <div class="c-header-search<?= $showButton ? ' --button' : '' ?><?= $showLeadingIcon ? ' --icon' : '' ?>">
+    <?php if ($showLeadingIcon) : ?>
+        <?= /* @noEscape */ $icons->render('search', 'h-5 w-5') ?>
+    <?php endif; ?>
+    <input type="search" id="<?= $escaper->escapeHtmlAttr($inputId) ?>" name="q" maxlength="128" autocomplete="off"
+           x-model="query" @input="onInput()" @focus="onFocus()"
+           role="combobox" aria-autocomplete="list" aria-controls="<?= $escaper->escapeHtmlAttr($resultsId) ?>"
+           aria-expanded="false" :aria-expanded="open ? 'true' : 'false'" :aria-activedescendant="activeId"
+           value="<?= $escaper->escapeHtmlAttr($block->getRequest()->getParam('q', '')) ?>"
+           placeholder="<?= $escaper->escapeHtmlAttr($placeholder) ?>"
+           class="<?= $escaper->escapeHtml($inputClass) ?>">
+        <button type="button" x-show="query" x-cloak @click="clear()"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Clear search')) ?>">
+            <?php if ($icons) : ?>
+                <?= /* @noEscape */ $icons->render('close', 'h-4 w-4') ?>
+            <?php else : ?>
+                <span aria-hidden="true">&times;</span>
+            <?php endif; ?>
+        </button>
+        <?php if ($showButton) : ?>
+            <button type="submit" aria-label="<?= $escaper->escapeHtmlAttr(__('Search')) ?>">
+                <?= /* @noEscape */ $icons->render('search', 'h-5 w-5') ?>
+            </button>
+        <?php endif; ?>
+    </div>
+    <template x-if="legacy">
+    <div x-show="open" x-cloak x-transition.opacity.duration.150ms
+         class="c-search-results --legacy card --popover">
+        <ul id="<?= $escaper->escapeHtmlAttr($resultsId) ?>" role="list">
+            <template x-for="item in results" :key="item.url">
+                <li>
+                    <a :href="item.url">
+                        <img :src="item.image" :alt="item.name">
+                        <span>
+                            <span x-text="item.name"></span>
+                            <span x-text="item.price"></span>
+                        </span>
+                    </a>
+                </li>
+            </template>
+        </ul>
+    </div>
+    </template>
+    <template x-if="find">
+    <div x-show="open" x-cloak x-transition.opacity.duration.150ms
+         class="c-find c-search-results overflow-hidden card --popover">
+        <div id="<?= $escaper->escapeHtmlAttr($resultsId) ?>" role="listbox"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Search suggestions')) ?>"
+             :data-products="hasSection('products')">
+            <?php foreach ($findSections as $section => $heading) : ?>
+                <?php $headingId = $resultsId . '-' . $section; ?>
+                <div role="group" aria-labelledby="<?= $escaper->escapeHtmlAttr($headingId) ?>"
+                     x-show="hasSection('<?= $escaper->escapeHtmlAttr($section) ?>')"
+                     data-section="<?= $escaper->escapeHtmlAttr($section) ?>">
+                    <div id="<?= $escaper->escapeHtmlAttr($headingId) ?>" role="presentation"><?= $escaper->escapeHtml($heading) ?></div>
+                    <template x-for="option in section('<?= $escaper->escapeHtmlAttr($section) ?>')" :key="option.id">
+                        <a role="option" tabindex="-1" :id="option.id" :href="option.url"
+                           :aria-selected="isActive(option) ? 'true' : 'false'">
+                            <?php if ($section === 'products') : ?>
+                                <img :src="option.image" alt="" loading="lazy">
+                            <?php endif; ?>
+                            <span>
+                                <span x-text="option.label"></span>
+                                <?php if ($section !== 'popular' && $section !== 'terms') : ?>
+                                    <span x-text="option.meta"></span>
+                                <?php endif; ?>
+                            </span>
+                        </a>
+                    </template>
+                </div>
+            <?php endforeach; ?>
+            <?php // A lookup that found nothing: the visible twin of the live region, plus a way to submit anyway. ?>
+            <div role="group" aria-labelledby="<?= $escaper->escapeHtmlAttr($resultsId) ?>-fallback"
+                 x-show="hasSection('fallback')" data-section="fallback">
+                <div id="<?= $escaper->escapeHtmlAttr($resultsId) ?>-fallback" role="presentation"
+                     x-text="emptyMessage"></div>
+                <template x-for="option in section('fallback')" :key="option.id">
+                    <a role="option" tabindex="-1" :id="option.id" :href="option.url"
+                       :aria-selected="isActive(option) ? 'true' : 'false'">
+                        <span>
+                            <span x-text="option.label"></span>
+                        </span>
+                    </a>
+                </template>
+            </div>
+        </div>
+    </div>
+    </template>
+    <?php // The count is announced politely; it exists from page load so screen readers track it. ?>
+    <div role="status" class="sr-only" x-text="announcement"></div>
+</form>

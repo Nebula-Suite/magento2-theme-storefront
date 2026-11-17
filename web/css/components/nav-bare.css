@@ -1,0 +1,8 @@
+/* From md the header row carries the secondary controls and the drawer footer is hidden,
+ * so a drawer with no menu and no slots would open empty: drop its hamburger. Imported into
+ * the utilities layer so it outranks the button's display utility by specificity. */
+@media (width >= 48rem) {
+    [x-data="nftNavigation"]:has(.nft-nav-mobile.--bare) .nft-nav-toggle {
+        display: none;
+    }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * NFT theme integration for Siteation StoreInfo Menus.
+ *
+ * Renders the merchant's configured footer menus (about / services / legal /
+ * custom) as footer columns. Theme-level + reset-safe; consumes the ViewModel as a
+ * block argument. Scoped to Siteation_StoreInfoMenus.
+ *
+ * The band shows only under footer variants without their own link columns; the
+ * `columns` and `mega` variants (or any whose manifest owns `menus`) read the menus
+ * through FooterMenus instead.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="footer-container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.footer.storeinfo.menus"
+                   after="nft.footer"
+                   template="Siteation_StoreInfoMenus::footer-menus.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    <argument name="footer_menus" xsi:type="object">Nebula\NftCore\ViewModel\FooterMenus</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

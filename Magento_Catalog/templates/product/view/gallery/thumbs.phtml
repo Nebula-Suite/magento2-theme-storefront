@@ -1,0 +1,64 @@
+<?php
+/**
+ * Nebula NFT gallery partial: the thumbnail rail. Server rendered for the
+ * product's own images, plus the Alpine template for a variant set.
+ *
+ * Data keys:
+ *  - images: GalleryData image arrays (required)
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var array<int, array<string, mixed>> $images */
+$images = $block->getData('images') ?: [];
+$many = count($images) > 1;
+?>
+<?php // The product's own thumbnails are server rendered, so the rail takes its place before Alpine starts
+      // and the frame beside it never narrows after load. Alpine only tracks the active one. A variant set,
+      // which the server never saw, replaces them through clientThumbs. x-cloak only where the rail starts
+      // hidden anyway (one image), so it cannot cause a shift. ?>
+<?php // Roving tabindex: the rail is one tab stop, arrow keys move within it. ?>
+<ul x-show="displayed.length > 1"<?= $many ? '' : ' x-cloak' ?> class="gallery-thumbs" role="list"
+    @keydown="onKeydown">
+    <?php foreach ($images as $i => $image) : ?>
+        <li x-show="!clientThumbs.length">
+            <button type="button"
+                    @click="select(<?= (int) $i ?>)"
+                    class="gallery-thumb"<?= $i === 0 ? ' data-active' : '' ?>
+                    :data-active="isActive(<?= (int) $i ?>)"
+                    tabindex="<?= $i === 0 ? 0 : -1 ?>"
+                    :tabindex="isActive(<?= (int) $i ?>) ? 0 : -1"
+                    <?= $i === 0 ? 'aria-current="true"' : '' ?>
+                    :aria-current="isActive(<?= (int) $i ?>) ? 'true' : null"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('View image %1', $i + 1)) ?>">
+                <img src="<?= $escaper->escapeUrl($image['thumb']) ?>"
+                     alt="<?= $escaper->escapeHtmlAttr($image['caption']) ?>" loading="lazy"
+                     <?php if (($image['thumb_width'] ?? 0) && ($image['thumb_height'] ?? 0)) : ?>
+                     width="<?= (int) $image['thumb_width'] ?>" height="<?= (int) $image['thumb_height'] ?>"
+                     <?php endif; ?>>
+                <?php if (($image['media_type'] ?? '') === 'external-video') : ?>
+                    <span>
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                <?php endif; ?>
+            </button>
+        </li>
+    <?php endforeach; ?>
+    <template x-for="(image, i) in clientThumbs" :key="i">
+        <li>
+            <button type="button"
+                    @click="select(i)"
+                    class="gallery-thumb"
+                    :data-active="isActive(i)"
+                    :tabindex="isActive(i) ? 0 : -1"
+                    :aria-current="isActive(i) ? 'true' : null"
+                    :aria-label="thumbLabel(i)">
+                <img :src="image.thumb" :alt="image.caption" loading="lazy"
+                     :width="image.thumb_width" :height="image.thumb_height">
+                <span x-show="image.media_type === 'external-video'">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+            </button>
+        </li>
+    </template>
+</ul>

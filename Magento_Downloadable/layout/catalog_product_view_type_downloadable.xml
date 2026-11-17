@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — downloadable product (Tier 1 set #2).
+ *
+ * The reset stripped the downloadable links + samples blocks. Re-add them as a
+ * single `product_type_options` wrapper child of the PDP `product.info` block;
+ * Magento_Catalog::product/view.phtml renders it inside the add-to-cart form.
+ * The link picker posts links[]; its cards and the live total both read the
+ * DownloadableData view model, so it is bound to the links block too. The
+ * legacy "downloadable" jQuery widget and head js/components are not re-added.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="product.info">
+            <arguments>
+                <argument name="downloadable_data" xsi:type="object">Nebula\NftCore\ViewModel\DownloadableData</argument>
+            </arguments>
+            <block class="Magento\Framework\View\Element\Template"
+                   name="product.info.downloadable" as="product_type_options"
+                   template="Magento_Downloadable::catalog/product/options.phtml">
+                <block class="Magento\Downloadable\Block\Catalog\Product\Links"
+                       name="product.info.downloadable.links" as="links"
+                       template="Magento_Downloadable::catalog/product/links.phtml">
+                    <arguments>
+                        <argument name="downloadable_data" xsi:type="object">Nebula\NftCore\ViewModel\DownloadableData</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Downloadable\Block\Catalog\Product\Samples"
+                       name="product.info.downloadable.samples" as="samples"
+                       template="Magento_Downloadable::catalog/product/samples.phtml"/>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

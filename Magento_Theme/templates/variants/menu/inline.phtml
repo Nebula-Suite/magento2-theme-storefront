@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * Nebula NFT — menu variant: inline (centered horizontal links + mobile panel).
+ * Renders the shared menu bar.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)
+    ->render('Magento_Theme::partials/menu-bar.phtml', [
+        'navigation' => $block->getNavigation(),
+        'icons' => $block->getIcons(),
+        'menu_link' => $block->getMenuLink(),
+        'menu_entry' => $block->getMenuEntry(),
+        'theme_config' => $block->getThemeConfig(),
+        'mobile_slots' => (array) $block->getMobileSlots(),
+        'caps' => false,
+    ]);

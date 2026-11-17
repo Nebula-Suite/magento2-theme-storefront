@@ -1,0 +1,234 @@
+<?php
+/**
+ * Nebula NFT — order view detail page (Tier 1 set #9).
+ *
+ * Clean server-rendered replacement for the vendor sales.order.view block tree
+ * (stripped by the base-layout reset). Reads everything from the order: header,
+ * items, totals, addresses, shipping/payment method, and front-visible comments.
+ * No KnockoutJS / UI components. The Cancel button + tracking link are layered
+ * in by later set-#9 commits.
+ *
+ * @var \Magento\Sales\Block\Order\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$order = $block->getOrder();
+if (!$order) {
+    return;
+}
+$items = $order->getAllVisibleItems();
+/** @var \Nebula\NftCore\ViewModel\OrderPages|null $orderPages */
+$orderPages = $block->getData('order_pages');
+$orderTab = (string) $block->getData('order_tab');
+$guest = (bool) $block->getData('guest');
+$print = (bool) $block->getData('print');
+// Pages outside the account shell (guest, print) have no column to give them width.
+$contained = (bool) $block->getData('page_container');
+$tabs = $orderPages && $orderTab !== '' ? $orderPages->tabs($order, $orderTab, $guest) : [];
+$shipping = $order->getShippingAddress();
+$billing = $order->getBillingAddress();
+// Fixed Product Taxes (Weee). Self-suppresses when no FPT was applied.
+$weeeHelper = $this->helper(\Magento\Weee\Helper\Data::class);
+
+$address = function ($addr) use ($escaper): string {
+    if (!$addr) {
+        return '';
+    }
+    $lines = [];
+    $lines[] = trim($addr->getFirstname() . ' ' . $addr->getLastname());
+    foreach ((array) $addr->getStreet() as $street) {
+        if (trim((string) $street) !== '') {
+            $lines[] = $street;
+        }
+    }
+    $cityLine = trim(implode(', ', array_filter([$addr->getCity(), $addr->getRegion(), $addr->getPostcode()])));
+    if ($cityLine !== '') {
+        $lines[] = $cityLine;
+    }
+    if ($addr->getCountryId()) {
+        $lines[] = $addr->getCountryId();
+    }
+    if ($addr->getTelephone()) {
+        $lines[] = $addr->getTelephone();
+    }
+    return implode('<br>', array_map([$escaper, 'escapeHtml'], $lines));
+};
+
+try {
+    $paymentTitle = (string) $order->getPayment()->getMethodInstance()->getTitle();
+} catch (\Exception $e) {
+    $paymentTitle = (string) $order->getPayment()->getMethod();
+}
+?>
+<?php if ($contained) :
+?><div class="container px-(--page-gutter) py-6"><?php endif; ?>
+<div class="sales-page">
+    <header class="sales-head">
+        <p>
+            <?= $escaper->escapeHtml($block->formatDate($order->getCreatedAt(), \IntlDateFormatter::MEDIUM)) ?>
+            <span>·</span>
+            <span><?= $escaper->escapeHtml($order->getStatusLabel()) ?></span>
+        </p>
+        <?php if (!$print) : ?>
+            <div>
+                <?php // Core's own back link: My Orders for a customer, the order lookup for a guest. ?>
+                <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"
+                   class="btn --tertiary --sm"><?= $escaper->escapeHtml($block->getBackTitle()) ?></a>
+                <?php // Core's reorder actions take POST only. ?>
+                <form action="<?= $escaper->escapeUrl($guest ? $block->getUrl('sales/guest/reorder') : $block->getUrl('sales/order/reorder', ['order_id' => $order->getId()])) ?>" method="post">
+                    <?= $block->getBlockHtml('formkey') ?>
+                    <button type="submit" class="btn --tertiary --sm"><?= $escaper->escapeHtml(__('Reorder')) ?></button>
+                </form>
+                <a href="<?= $escaper->escapeUrl($guest ? $block->getUrl('sales/guest/print') : $block->getUrl('sales/order/print', ['order_id' => $order->getId()])) ?>" target="_blank" rel="noopener"
+                   class="btn --tertiary --sm"><?= $escaper->escapeHtml(__('Print')) ?></a>
+                <?= $block->getChildHtml('order.action.track') ?>
+                <?= $block->getChildHtml('order.action.cancel') ?>
+            </div>
+        <?php endif; ?>
+    </header>
+
+    <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)->render('Magento_Sales::order/tabs.phtml', ['tabs' => $tabs]) ?>
+
+    <section>
+        <div tabindex="0" role="region" class="overflow-x-auto" aria-label="<?= $escaper->escapeHtmlAttr(__('Items ordered')) ?>">
+            <table class="sales-items">
+                <thead>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Item')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Price')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Subtotal')) ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($items as $item) : ?>
+                        <?php $options = $item->getProductOptions(); ?>
+                        <tr>
+                            <td>
+                                <span><?= $escaper->escapeHtml($item->getName()) ?></span>
+                                <?php $optionLines = $orderPages ? $orderPages->itemOptions($item) : null; ?>
+                                <?php if ($optionLines !== null) : ?>
+                                    <?php if ($optionLines) : ?>
+                                        <ul role="list" class="sales-options">
+                                            <?php foreach ($optionLines as $line) : ?>
+                                                <li><?= $escaper->escapeHtml($line['label']) ?>: <?= $escaper->escapeHtml($line['value']) ?></li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                <?php else : ?>
+                                    <?php if (!empty($options['attributes_info'])) : ?>
+                                        <ul role="list" class="sales-options">
+                                            <?php foreach ($options['attributes_info'] as $opt) : ?>
+                                                <li><?= $escaper->escapeHtml($opt['label']) ?>: <?= $escaper->escapeHtml($opt['value']) ?></li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                    <?php if (!empty($options['bundle_options'])) : ?>
+                                        <ul role="list" class="sales-options">
+                                            <?php foreach ($options['bundle_options'] as $bundleOpt) : ?>
+                                                <?php foreach (($bundleOpt['value'] ?? []) as $val) : ?>
+                                                    <li><?= $escaper->escapeHtml((string) (float) ($val['qty'] ?? 1)) ?> &times; <?= $escaper->escapeHtml($val['title'] ?? '') ?></li>
+                                                <?php endforeach; ?>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                                <?php // Fixed Product Tax lines (Weee), per applied FPT attribute. ?>
+                                <?php $weeeApplied = $weeeHelper->getApplied($item); ?>
+                                <?php if ($weeeApplied) : ?>
+                                    <ul role="list" class="sales-options">
+                                        <?php foreach ($weeeApplied as $weee) : ?>
+                                            <li><?= $escaper->escapeHtml($weee['title']) ?>: <?= /* @noEscape */ $order->formatPrice((float) ($weee['amount_incl_tax'] ?? $weee['amount'])) ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
+                            </td>
+                            <td><?= $escaper->escapeHtml($item->getSku()) ?></td>
+                            <td><?= /* @noEscape */ $order->formatPrice($item->getPrice()) ?></td>
+                            <td><?= $escaper->escapeHtml((string) (float) $item->getQtyOrdered()) ?></td>
+                            <td><?= /* @noEscape */ $order->formatPrice($item->getRowTotal()) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <dl class="sales-totals">
+            <div>
+                <dt><?= $escaper->escapeHtml(__('Subtotal')) ?></dt>
+                <dd><?= /* @noEscape */ $order->formatPrice($order->getSubtotal()) ?></dd>
+            </div>
+            <?php if ((float) $order->getDiscountAmount() != 0.0) : ?>
+                <div>
+                    <dt><?= $escaper->escapeHtml($order->getDiscountDescription() ? __('Discount (%1)', $order->getDiscountDescription()) : __('Discount')) ?></dt>
+                    <dd><?= /* @noEscape */ $order->formatPrice($order->getDiscountAmount()) ?></dd>
+                </div>
+            <?php endif; ?>
+            <?php if (!$order->getIsVirtual()) : ?>
+                <div>
+                    <dt><?= $escaper->escapeHtml(__('Shipping')) ?></dt>
+                    <dd><?= /* @noEscape */ $order->formatPrice($order->getShippingAmount()) ?></dd>
+                </div>
+            <?php endif; ?>
+            <?php if ((float) $order->getTaxAmount() != 0.0) : ?>
+                <div>
+                    <dt><?= $escaper->escapeHtml(__('Tax')) ?></dt>
+                    <dd><?= /* @noEscape */ $order->formatPrice($order->getTaxAmount()) ?></dd>
+                </div>
+            <?php endif; ?>
+            <div class="--grand">
+                <dt><?= $escaper->escapeHtml(__('Grand Total')) ?></dt>
+                <dd><?= /* @noEscape */ $order->formatPrice($order->getGrandTotal()) ?></dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="sales-info">
+        <?php if ($shipping) : ?>
+            <div>
+                <h3><?= $escaper->escapeHtml(__('Shipping Address')) ?></h3>
+                <address><?= /* @noEscape */ $address($shipping) ?></address>
+            </div>
+        <?php endif; ?>
+        <div>
+            <h3><?= $escaper->escapeHtml(__('Billing Address')) ?></h3>
+            <address><?= /* @noEscape */ $address($billing) ?></address>
+        </div>
+        <?php if (!$order->getIsVirtual()) : ?>
+            <div>
+                <h3><?= $escaper->escapeHtml(__('Shipping Method')) ?></h3>
+                <p><?= $escaper->escapeHtml($order->getShippingDescription() ?: __('N/A')) ?></p>
+            </div>
+        <?php endif; ?>
+        <div>
+            <h3><?= $escaper->escapeHtml(__('Payment Method')) ?></h3>
+            <p><?= $escaper->escapeHtml($paymentTitle) ?></p>
+        </div>
+    </section>
+
+    <?php
+    $comments = $order->getStatusHistoryCollection();
+    $visible = [];
+    foreach ($comments as $c) {
+        if ($c->getComment() && $c->getIsVisibleOnFront()) {
+            $visible[] = $c;
+        }
+    }
+    ?>
+    <?php if ($visible) : ?>
+        <section class="sales-updates">
+            <h3><?= $escaper->escapeHtml(__('Order Updates')) ?></h3>
+            <ul role="list">
+                <?php foreach ($visible as $c) : ?>
+                    <li>
+                        <span><?= $escaper->escapeHtml($block->formatDate($c->getCreatedAt(), \IntlDateFormatter::MEDIUM)) ?></span>
+                        <span>—</span><?= $escaper->escapeHtml($c->getComment()) ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+    <?php endif; ?>
+</div>
+<?php if ($contained) :
+?></div><?php endif; ?>
+<?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/orders.ts') ?>

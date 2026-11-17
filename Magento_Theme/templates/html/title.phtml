@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * Nebula NFT — page title (H1).
+ *
+ * Overrides Magento_Theme's title template with Tailwind. Renders only when a
+ * page heading is set, so it stays absent on pages that do not declare one. A block
+ * given a `category_banner` ViewModel stays absent under a category hero that carries its
+ * own H1, and turns visually hidden under a filled hero without one.
+ *
+ * @var \Magento\Theme\Block\Html\Title $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$pageHeading = $block->getPageHeading() ? trim((string) $block->getPageHeading()) : '';
+$banner = $block->getData('category_banner');
+if ($pageHeading === '' || ($banner !== null && $banner->heroHasHeading())) {
+    return;
+}
+$hidden = $banner !== null && $banner->heroFilled();
+?>
+<div class="<?= $hidden ? 'sr-only' : 'container px-(--page-gutter) pbs-8' ?>">
+    <h1 class="c-title c-title--page"
+        id="<?= $escaper->escapeHtmlAttr($block->getId() ?: 'page-title-heading') ?>">
+        <?= $escaper->escapeHtml($pageHeading) ?>
+    </h1>
+    <?= $block->getChildHtml() ?>
+</div>

@@ -1,0 +1,24 @@
+<?php
+/**
+ * Nebula NFT — the Filter button that opens the layered navigation drawer
+ * (`#nft-filters` in layer/view.phtml) with the Popover API, zero JS.
+ *
+ * A child of the filters block on sidebar pages. The off-canvas handles move it onto the
+ * product list toolbar row (Siteation/nebula-frontend#943).
+ *
+ * @var \Magento\LayeredNavigation\Block\Navigation\State $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$activeCount = count($block->getActiveFilters());
+?>
+<div class="nft-filters-bar" data-nft-filters-bar>
+    <button type="button" popovertarget="nft-filters" class="btn --secondary --sm inline-flex items-center gap-2">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h18l-7 8.25V19.5l-4-2v-4.75L3 4.5Z"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Filter')) ?>
+        <?php if ($activeCount > 0) : ?>
+            <span>(<?= (int) $activeCount ?>)</span>
+        <?php endif; ?>
+    </button>
+</div>

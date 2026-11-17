@@ -1,0 +1,57 @@
+<?php
+/**
+ * Nebula NFT — button / button-link (shared partial).
+ *
+ * One consistent button system for the simple label CTAs across the theme, with
+ * a unified accessible focus-visible ring. Renders a <button>, or a styled <a>
+ * when `href` is given. For buttons with dynamic content (e.g. the add-to-cart
+ * spinner) keep the bespoke markup; this is for plain label CTAs.
+ *
+ * Data:
+ *   label   (string) visible text
+ *   variant (string) 'primary' (default) | 'secondary' | 'tertiary'
+ *   size    (string) 'sm' (px-4 py-2) | 'md' (px-6 py-3, default) | 'lg' (px-8 py-3)
+ *   full        (bool)   full width
+ *   button_type (string) button type when not a link, default 'submit'
+ *   href        (string) when set, render an <a> instead of a <button>
+ *   class       (string) extra trusted classes appended
+ *   style       (string) inline style appended (trusted; e.g. spacing --vars)
+ *   form        (string) id of the form a button submits when it sits outside it
+ *
+ * Note: read `button_type`, not `type` — a layout block reserves the `type`
+ * data key for its own class name, so it cannot be used for arbitrary data.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$label = (string) $block->getData('label');
+$variant = (string) ($block->getData('variant') ?: 'primary');
+$size = (string) ($block->getData('size') ?: 'md');
+$full = (bool) $block->getData('full');
+$href = (string) ($block->getData('href') ?? '');
+$type = (string) ($block->getData('button_type') ?: 'submit');
+$extra = (string) ($block->getData('class') ?? '');
+$style = (string) ($block->getData('style') ?? '');
+$form = (string) ($block->getData('form') ?? '');
+
+// Fylgja-native button vocabulary (.btn + `--`-modifier classes) — implemented
+// per skin (Tailwind @apply in web/css/source/components.css; Fylgja skin via
+// @fylgja/base/btn-class-only + --btn-* knobs in css/skins/fylgja/skin.css).
+$variants = ['primary' => '--primary', 'secondary' => '--secondary', 'tertiary' => '--tertiary'];
+$sizes = ['sm' => '--sm', 'md' => '--md', 'lg' => '--lg'];
+
+$classes = trim(
+    'btn'
+    . ' ' . ($variants[$variant] ?? $variants['primary'])
+    . ' ' . ($sizes[$size] ?? $sizes['md'])
+    . ($full ? ' w-full' : '')
+    . ($extra ? ' ' . $extra : '')
+);
+?>
+<?php $styleAttr = $style !== '' ? ' style="' . $escaper->escapeHtmlAttr($style) . '"' : ''; ?>
+<?php if ($href !== '') : ?>
+<a href="<?= $escaper->escapeUrl($href) ?>" class="<?= /* @noEscape */ $classes ?>"<?= /* @noEscape */ $styleAttr ?>><?= $escaper->escapeHtml($label) ?></a>
+<?php else : ?>
+<?php $formAttr = $form !== '' ? ' form="' . $escaper->escapeHtmlAttr($form) . '"' : ''; ?>
+<button type="<?= $escaper->escapeHtmlAttr($type) ?>" class="<?= /* @noEscape */ $classes ?>"<?= /* @noEscape */ $styleAttr ?><?= /* @noEscape */ $formAttr ?>><?= $escaper->escapeHtml($label) ?></button>
+<?php endif; ?>

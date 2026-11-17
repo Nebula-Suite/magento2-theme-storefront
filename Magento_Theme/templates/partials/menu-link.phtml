@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * Nebula NFT — the configured extra menu link, as one list item after the categories.
+ *
+ * Shared by every menu variant, desktop and mobile; each passes its own link class.
+ * Renders nothing unless Nebula NFT > Menu Link has both text and a link.
+ *
+ * Data keys:
+ *  - menu_link: Nebula\NftCore\ViewModel\MenuLink (renders nothing without it)
+ *  - class:     the variant's link class
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Nebula\NftCore\ViewModel\MenuLink;
+
+/** @var MenuLink|null $menuLink */
+$menuLink = $block->getData('menu_link');
+if (!$menuLink instanceof MenuLink || !$menuLink->isEnabled()) {
+    return;
+}
+?>
+<li>
+    <a href="<?= $escaper->escapeUrl($menuLink->href()) ?>" class="<?= $escaper->escapeHtmlAttr((string) $block->getData('class')) ?>">
+        <?= $escaper->escapeHtml($menuLink->label()) ?>
+        <?php if ($menuLink->hasArrow()) : ?>
+            <span aria-hidden="true">↗</span>
+        <?php endif; ?>
+    </a>
+</li>

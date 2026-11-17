@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * Nebula NFT — CMS page title (H1).
+ *
+ * An h1 inside `.cms-content`, so the prose layer sizes it and it lines up
+ * with the page copy's reading column. `cms-page-title` scopes --page-title-weight to
+ * this heading, not to h1s authors write in the content. Renders only when the page has
+ * a content heading.
+ *
+ * @var \Magento\Theme\Block\Html\Title $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$pageHeading = $block->getPageHeading() ? trim((string) $block->getPageHeading()) : '';
+if ($pageHeading === '') {
+    return;
+}
+?>
+<h1 class="cms-page-title"><?= $escaper->escapeHtml($pageHeading) ?></h1>

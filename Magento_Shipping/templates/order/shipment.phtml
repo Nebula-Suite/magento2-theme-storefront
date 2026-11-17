@@ -1,0 +1,27 @@
+<?php
+/**
+ * Nebula NFT — shipment detail page shell (Phase C).
+ *
+ * @var \Magento\Shipping\Block\Order\Shipment $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$order = $block->getOrder();
+/** @var \Nebula\NftCore\ViewModel\OrderPages|null $orderPages */
+$orderPages = $block->getData('order_pages');
+$tabs = $orderPages ? $orderPages->tabs($order, 'shipment', (bool) $block->getData('guest')) : [];
+// Pages outside the account shell (guest) have no column to give them width.
+$contained = (bool) $block->getData('page_container');
+?>
+<?php if ($contained) :
+?><div class="container px-(--page-gutter) py-6"><?php endif; ?>
+<div class="flow flow-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-border pbe-4">
+        <h2 class="text-xl font-semibold text-fg"><?= $escaper->escapeHtml(__('Shipments for Order #%1', $order->getRealOrderId())) ?></h2>
+        <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"
+           class="btn --tertiary --sm"><?= $escaper->escapeHtml($block->getBackTitle() ?: __('Back to Order')) ?></a>
+    </header>
+    <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)->render('Magento_Sales::order/tabs.phtml', ['tabs' => $tabs]) ?>
+    <?= $block->getChildHtml('shipment_items') ?>
+</div>
+<?php if ($contained) :
+?></div><?php endif; ?>

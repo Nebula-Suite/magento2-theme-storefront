@@ -1,0 +1,18 @@
+/*
+ * Magento session messages. Each message type seeds --toast-style and @fylgja/toast derives
+ * background, text and border from it; Fylgja has no success seed and no notice type.
+ */
+.toast {
+    --toast-radius: var(--radius-surface);
+}
+.toast:where([data-type="success"]) { --toast-style: var(--color-success); }
+.toast:where([data-type="warning"]) { --toast-style: var(--color-warning); }
+.toast:where([data-type="error"])   { --toast-style: var(--color-error); }
+.toast:where([data-type="notice"])  { --toast-style: var(--color-info); }
+.toast > button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+}

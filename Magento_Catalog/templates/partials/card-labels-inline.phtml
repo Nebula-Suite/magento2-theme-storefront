@@ -1,0 +1,24 @@
+<?php
+/**
+ * Nebula NFT — the labels of one text position (near-name, near-price) on a product card, as a row.
+ *
+ * Data:
+ *   labels   (array)  the card's labels per position, from CardStyle::labels().
+ *   position (string) the position to render. Renders nothing when it has no labels.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$position = (string) $block->getData('position');
+$rowLabels = ((array) $block->getData('labels'))[$position] ?? [];
+if (!$rowLabels) {
+    return;
+}
+?>
+<div class="card-labels-row">
+    <?php foreach ($rowLabels as $label) : ?>
+        <span class="<?= $escaper->escapeHtmlAttr($label['class']) ?>"><?php if ($label['image'] !== '') :
+?><img src="<?= $escaper->escapeUrl($label['image']) ?>" alt="<?= $escaper->escapeHtmlAttr($label['text']) ?>"><?php else :
+?><?= $escaper->escapeHtml($label['text']) ?><?php endif; ?></span>
+    <?php endforeach; ?>
+</div>

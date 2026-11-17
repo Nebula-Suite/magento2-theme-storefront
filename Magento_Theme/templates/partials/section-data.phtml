@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * Nebula NFT — default private-content section data (M1).
+ *
+ * Emits depersonalized default section data as a JSON island the customerData
+ * Alpine store reads on a cache-cold page, so the header (cart badge, account
+ * menu, wishlist) paints valid empty state with no flash before the first
+ * /customer/section/load fetch. A <script type="application/json"> block is
+ * inert data (not executed), so it is not subject to CSP script-src.
+ *
+ * @var \Nebula\NftCore\Block\SectionData $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$snapshot = $block->getGuestSectionSnapshot();
+?>
+<script id="nft-section-data" type="application/json"><?= /* @noEscape */ $snapshot->toJson() ?></script>

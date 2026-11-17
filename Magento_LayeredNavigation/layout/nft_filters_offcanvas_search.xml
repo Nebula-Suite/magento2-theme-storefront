@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — layered filters as an off-canvas panel on a search results page
+ * (Siteation/nebula-frontend#943). Added by Nebula\NftCore\Observer\FiltersPresentation.
+ *
+ * The drawer leaves the sidebar, so the page needs no sidebar column. The nav is a closed
+ * popover until the Filter button opens it, so its place in content does not show. The
+ * button joins sort and count on the toolbar row.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="catalogsearch.leftnav">
+            <arguments>
+                <argument name="presentation" xsi:type="string">offcanvas</argument>
+            </arguments>
+        </referenceBlock>
+        <move element="catalogsearch.leftnav" destination="content" before="-"/>
+        <move element="catalogsearch.navigation.bar" destination="product_list_toolbar" as="filters_bar"/>
+    </body>
+</page>

@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<!-- Generated from an nft-layout JSON definition by nebula:nft-layout:generate. Do not edit by hand. -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+  <body>
+    <referenceContainer name="content">
+      <block name="catalog.breadcrumbs" class="Magento\Catalog\Block\Breadcrumbs"/>
+      <block name="product.info" class="Magento\Catalog\Block\Product\View" template="Magento_Catalog::product/view.phtml">
+        <arguments>
+          <argument name="swatch_data" xsi:type="object">Nebula\NftCore\ViewModel\SwatchData</argument>
+          <argument name="tier_prices" xsi:type="object">Nebula\NftCore\ViewModel\TierPrices</argument>
+          <argument name="qty_view_model" xsi:type="object">Nebula\NftCore\ViewModel\Qty</argument>
+          <argument name="product_strip" xsi:type="object">Nebula\NftCore\ViewModel\ProductStrip</argument>
+          <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+          <argument name="not_salable" xsi:type="object">Nebula\NftCore\Model\Product\NotSalableReasons</argument>
+          <argument name="category_accent" xsi:type="object">Nebula\NftCore\ViewModel\CategoryAccent</argument>
+          <argument name="product_heading" xsi:type="object">Nebula\NftCore\ViewModel\ProductHeading</argument>
+        </arguments>
+        <block name="product.media" class="Magento\Catalog\Block\Product\View" template="Magento_Catalog::product/view/gallery.phtml" as="media">
+          <arguments>
+            <argument name="gallery_data" xsi:type="object">Nebula\NftCore\ViewModel\GalleryData</argument>
+            <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+          </arguments>
+          <container name="gallery.additional"/>
+        </block>
+        <block name="product.addtocart.formkey" class="Magento\Framework\View\Element\FormKey" as="formkey"/>
+        <block name="product.info.options" class="Magento\Catalog\Block\Product\View\Options" template="Magento_Catalog::product/view/options.phtml" as="custom_options">
+          <arguments>
+            <argument name="custom_options_data" xsi:type="object">Nebula\NftCore\ViewModel\CustomOptions</argument>
+            <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+          </arguments>
+        </block>
+        <block name="product.info.configurable" class="Magento\Swatches\Block\Product\Renderer\Configurable" as="configurable"/>
+        <block name="product.attributes" class="Magento\Catalog\Block\Product\View\Attributes" template="Magento_Catalog::product/view/attributes.phtml" as="additional"/>
+        <block name="product.info.qtyincrements" class="Magento\CatalogInventory\Block\Qtyincrements" template="Magento_CatalogInventory::qtyincrements.phtml" as="qty_increments"/>
+        <block name="productalert.price" class="Magento\ProductAlert\Block\Product\View\Price" template="Magento_ProductAlert::product/view.phtml" as="alert_price"/>
+        <block name="productalert.stock" class="Magento\ProductAlert\Block\Product\View\Stock" template="Magento_ProductAlert::product/view.phtml" as="alert_stock"/>
+        <block name="product.info.product_additional_data" class="Magento\Review\Block\Product\View\ListView" template="Magento_Review::product/view/list.phtml" as="reviews_list" ifconfig="catalog/review/active"/>
+        <block name="product_review_list.toolbar" class="Magento\Theme\Block\Html\Pager" template="Magento_Theme::html/pager.phtml" ifconfig="catalog/review/active" after="product.info.product_additional_data"/>
+        <block name="product.review.form" class="Magento\Review\Block\Form" template="Magento_Review::form.phtml" as="review_form" ifconfig="catalog/review/active">
+          <arguments>
+            <argument name="recaptcha" xsi:type="object">Nebula\NftCore\ViewModel\ReCaptcha</argument>
+            <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+          </arguments>
+        </block>
+        <block name="nft.product.brand_spotlight" class="Nebula\NftCore\Block\Product\BrandSpotlight" template="Magento_Catalog::product/view/brand-spotlight.phtml" as="brand_spotlight" ifconfig="nebula_nft/catalog/brand_spotlight"/>
+        <container name="nft.product.name.after" as="after_name" label="Product After Name"/>
+        <container name="nft.product.price.after" as="after_price" label="Product After Price"/>
+        <container name="nft.product.buybox.after" as="after_buybox" label="Product After Buy Box (CMS blocks)"/>
+        <container name="nft.product.details.after" as="after_details" label="Product After Details (CMS blocks)"/>
+      </block>
+      <block name="product.info.upsell" class="Magento\Catalog\Block\Product\ProductList\Upsell" template="Magento_Catalog::product/list/linked.phtml" after="product.info">
+        <arguments>
+          <argument name="heading" xsi:type="string">We found other products you might like!</argument>
+        </arguments>
+        <block name="nft.upsell.item" class="Nebula\NftCore\Block\Product\ListItem" template="Magento_Catalog::product/list/card.phtml" as="nft_product_list_item">
+          <arguments>
+            <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+            <argument name="listing_swatches" xsi:type="object">Nebula\NftCore\ViewModel\ListingSwatches</argument>
+            <argument name="swatch_data" xsi:type="object">Nebula\NftCore\ViewModel\SwatchData</argument>
+          </arguments>
+          <block name="nft.upsell.item.configurable" class="Nebula\NftCore\Block\Product\Listing\ConfigurableCard" as="nft_card_configurable">
+            <arguments>
+              <argument name="configurable_view_model" xsi:type="object">Magento\Swatches\ViewModel\Product\Renderer\Configurable</argument>
+            </arguments>
+          </block>
+        </block>
+      </block>
+      <block name="catalog.product.related" class="Magento\Catalog\Block\Product\ProductList\Related" template="Magento_Catalog::product/list/linked.phtml" after="product.info.upsell">
+        <arguments>
+          <argument name="heading" xsi:type="string">Related Products</argument>
+        </arguments>
+        <block name="nft.related.item" class="Nebula\NftCore\Block\Product\ListItem" template="Magento_Catalog::product/list/card.phtml" as="nft_product_list_item">
+          <arguments>
+            <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+            <argument name="listing_swatches" xsi:type="object">Nebula\NftCore\ViewModel\ListingSwatches</argument>
+            <argument name="swatch_data" xsi:type="object">Nebula\NftCore\ViewModel\SwatchData</argument>
+          </arguments>
+          <block name="nft.related.item.configurable" class="Nebula\NftCore\Block\Product\Listing\ConfigurableCard" as="nft_card_configurable">
+            <arguments>
+              <argument name="configurable_view_model" xsi:type="object">Magento\Swatches\ViewModel\Product\Renderer\Configurable</argument>
+            </arguments>
+          </block>
+        </block>
+      </block>
+      <block name="nft.product.same_category" class="Nebula\NftCore\Block\Product\ProductList\SameCategory" template="Magento_Catalog::product/list/linked.phtml" ifconfig="nebula_nft/catalog/same_category_strip" after="catalog.product.related">
+        <arguments>
+          <argument name="heading" xsi:type="string">More from %1</argument>
+          <argument name="limit" xsi:type="number">8</argument>
+        </arguments>
+        <block name="nft.same_category.item" class="Nebula\NftCore\Block\Product\ListItem" template="Magento_Catalog::product/list/card.phtml" as="nft_product_list_item">
+          <arguments>
+            <argument name="catalog_config" xsi:type="object">Nebula\NftCore\ViewModel\CatalogConfig</argument>
+            <argument name="listing_swatches" xsi:type="object">Nebula\NftCore\ViewModel\ListingSwatches</argument>
+            <argument name="swatch_data" xsi:type="object">Nebula\NftCore\ViewModel\SwatchData</argument>
+          </arguments>
+          <block name="nft.same_category.item.configurable" class="Nebula\NftCore\Block\Product\Listing\ConfigurableCard" as="nft_card_configurable">
+            <arguments>
+              <argument name="configurable_view_model" xsi:type="object">Magento\Swatches\ViewModel\Product\Renderer\Configurable</argument>
+            </arguments>
+          </block>
+        </block>
+      </block>
+    </referenceContainer>
+  </body>
+</page>

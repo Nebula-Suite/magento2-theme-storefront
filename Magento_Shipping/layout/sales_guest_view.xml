@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — "Track your order" link on the guest order view (Phase C).
+ * Same Tracking\Link block as the customer order view (set #9), on the guest
+ * handle; the template gates on the order having tracks.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="sales.order.view">
+            <block class="Magento\Shipping\Block\Tracking\Link" name="nft.order.track" as="order.action.track"
+                   template="Magento_Shipping::tracking/link.phtml" cacheable="false">
+                <arguments>
+                    <argument name="label" xsi:type="string" translate="true">Track your order</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

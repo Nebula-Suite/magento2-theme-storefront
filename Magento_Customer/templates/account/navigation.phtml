@@ -1,0 +1,116 @@
+<?php
+/**
+ * Nebula NFT — account navigation sidebar (S-32).
+ *
+ * Core account links, Tailwind, with the current page highlighted.
+ *
+ * The core links are hardcoded rather than re-added as the per-module link blocks the reset
+ * strips: they are known, they are stable, and eight layout blocks to produce eight links is a
+ * poor trade. But "hardcoded" used to mean "hardcoded and nothing else", and that silently
+ * dropped every module link too — a child block under `customer_account_navigation` is the only
+ * way Magento offers to add one, and this template rendered no children at all. Siteation_
+ * NebulaPasskey lost both its account entries that way, with no error on either side.
+ *
+ * So: the core list below, merged with whatever children the layout supplies, sorted together,
+ * and drawn in this theme's markup so a module link is styled like a native one rather than
+ * arriving with Luma's `nav item` classes. Sign Out is appended after the sort, because "last"
+ * is a property of that link and not a number a module should be able to outbid.
+ *
+ * @var \Magento\Customer\Block\Account\Navigation $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$current = $block->getRequest()->getFullActionName();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+
+// Stock's descending scale, so a module's sortOrder lands where its author aimed it. The values
+// match Magento's own for the links they correspond to; Product Reviews sits higher than stock's
+// 50 because this theme groups it with the other content links rather than beside the newsletter.
+$links = [
+    ['label' => __('My Account'), 'path' => 'customer/account', 'action' => 'customer_account_index', 'sort' => 250],
+    ['label' => __('My Orders'), 'path' => 'sales/order/history', 'action' => 'sales_order_history', 'sort' => 230],
+    ['label' => __('My Downloadable Products'), 'path' => 'downloadable/customer/products', 'action' => 'downloadable_customer_products', 'sort' => 217],
+    ['label' => __('My Product Reviews'), 'path' => 'review/customer', 'action' => 'review_customer_index', 'sort' => 215, 'on' => !$themeConfig || $themeConfig->reviewsActive()],
+    ['label' => __('Address Book'), 'path' => 'customer/address', 'action' => 'customer_address_index', 'sort' => 190],
+    ['label' => __('Account Information'), 'path' => 'customer/account/edit', 'action' => 'customer_account_edit', 'sort' => 180],
+    ['label' => __('Newsletter Subscriptions'), 'path' => 'newsletter/manage', 'action' => 'newsletter_manage_index', 'sort' => 40, 'on' => !$themeConfig || $themeConfig->newsletterActive()],
+];
+
+$items = [];
+foreach ($links as $link) {
+    if (($link['on'] ?? true) === false) {
+        continue;
+    }
+    $items[] = [
+        'label'  => $link['label'],
+        'href'   => $block->getUrl($link['path']),
+        'active' => $link['action'] !== '' && $current === $link['action'],
+        'sort'   => $link['sort'],
+        'html'   => null,
+    ];
+}
+
+// Module-supplied links. `getLinks()` returns SortLinkInterface children sorted by sortOrder and
+// the rest after them, so a child with no sortOrder keeps a defined position instead of a random
+// one. Anything exposing a label and an href is re-drawn in this theme's markup; anything else
+// renders itself, so an unusual block degrades to its own output rather than disappearing.
+$fallbackSort = -1;
+foreach ($block->getLinks() as $child) {
+    if ($child->getNameInLayout() === $block->getNameInLayout()) {
+        continue;
+    }
+
+    // Layout labels are often not marked translate="true"; stock's Link blocks translate them at print
+    // time, so this does too. getLabel() is magic, so method_exists() cannot guard it.
+    $label = trim((string) __($child->getLabel()));
+    $href  = method_exists($child, 'getHref') ? trim((string) $child->getHref()) : '';
+
+    if ($label === '' || $href === '') {
+        $html = trim($block->renderLink($child));
+        if ($html !== '') {
+            $items[] = ['label' => null, 'href' => null, 'active' => false, 'sort' => $fallbackSort--, 'html' => $html];
+        }
+        continue;
+    }
+
+    $items[] = [
+        'label'  => $label,
+        'href'   => $href,
+        'active' => method_exists($child, 'isCurrent') && $child->isCurrent(),
+        'sort'   => $child instanceof \Magento\Customer\Block\Account\SortLinkInterface
+            ? (int) $child->getSortOrder()
+            : $fallbackSort--,
+        'html'   => null,
+    ];
+}
+
+usort($items, static fn (array $a, array $b): int => $b['sort'] <=> $a['sort']);
+
+$items[] = [
+    'label'  => __('Sign Out'),
+    'href'   => $block->getUrl('customer/account/logout'),
+    'active' => false,
+    'sort'   => null,
+    'html'   => null,
+];
+
+$linkClass = static fn (bool $active): string => 'block rounded-md px-3 py-2 text-sm '
+    . ($active ? 'bg-primary font-medium text-on-primary' : 'text-fg hover:bg-muted/10');
+?>
+<nav aria-label="<?= $escaper->escapeHtmlAttr(__('Account navigation')) ?>">
+    <ul class="flow flow-1">
+        <?php foreach ($items as $item) : ?>
+            <li>
+                <?php if ($item['html'] !== null) : ?>
+                    <?= /* @noEscape */ $item['html'] ?>
+                <?php else : ?>
+                    <a href="<?= $escaper->escapeUrl($item['href']) ?>"
+                       class="<?= $escaper->escapeHtmlAttr($linkClass($item['active'])) ?>"
+                       <?= $item['active'] ? 'aria-current="page"' : '' ?>>
+                        <?= $escaper->escapeHtml($item['label']) ?>
+                    </a>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</nav>

@@ -1,0 +1,144 @@
+<?php
+/**
+ * Nebula NFT — Multishipping "Addresses" step (Set A).
+ *
+ * Assign each cart line (per qty unit) to a saved shipping address, adjust qty,
+ * remove a line, add a new address, or continue to shipping. One native POST
+ * form → addressesPost; the three actions are distinct *named submit buttons*
+ * (no JS): "continue"/"new_address" flags are only sent by the button clicked,
+ * so the vendor controller routes correctly without RequireJS/Knockout. Remove
+ * re-targets the same form via formaction (no nested forms). form_key is synced
+ * by web/ts/form-key.ts for FPC safety.
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Addresses $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\Price $price */
+$price = $block->getPrice();
+/** @var \Nebula\NftCore\ViewModel\ProductImage $imageVm */
+$imageVm = $block->getProductImage();
+/** @var \Nebula\NftCore\ViewModel\Qty|null $qtyVm */
+$qtyVm = $block->getData('qty_view_model');
+$items = $block->getItems();
+$addressOptions = $block->getAddressOptions();
+$continueDisabled = $block->isContinueDisabled();
+
+// Per-line selected options (configurable variant / bundle / downloadable /
+// custom options), mirroring the NFT cart renderer.
+$cfgHelperByType = [
+    'bundle' => \Magento\Bundle\Helper\Catalog\Product\Configuration::class,
+    'downloadable' => \Magento\Downloadable\Helper\Catalog\Product\Configuration::class,
+];
+$itemOptions = function ($quoteItem) use ($cfgHelperByType): array {
+    if (!$quoteItem) {
+        return [];
+    }
+    if ($quoteItem->getProductType() === 'configurable') {
+        return $quoteItem->getProduct()->getTypeInstance()->getSelectedAttributesInfo($quoteItem->getProduct());
+    }
+    $cls = $cfgHelperByType[$quoteItem->getProductType()] ?? \Magento\Catalog\Helper\Product\Configuration::class;
+    return $this->helper($cls)->getOptions($quoteItem);
+};
+$cleanOptionValue = static fn($value): string =>
+    trim(preg_replace('/\s+/', ' ', strip_tags(is_array($value) ? implode(', ', $value) : (string) $value)));
+?>
+<div class="container px-(--page-gutter) py-8 container-size-4xl">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Ship to Multiple Addresses')) ?></h1>
+    <p class="text-sm text-muted mbs-2"><?= $escaper->escapeHtml(__('Please select a shipping address for applicable items.')) ?></p>
+
+    <form action="<?= $escaper->escapeUrl($block->getPostActionUrl()) ?>" method="post" class="mbs-8">
+        <input type="hidden" name="form_key" value="">
+        <ul role="list" class="multiship-lines">
+            <?php foreach ($items as $index => $item) : ?>
+                <?php
+                $quoteItem = $item->getQuoteItem();
+                if (!$quoteItem) {
+                    continue;
+                }
+                $quoteItemId = (int) $item->getQuoteItemId();
+                $product = $item->getProduct();
+                $isVirtual = (bool) $product->getIsVirtual();
+                // Prefer the chosen variant thumbnail for configurables.
+                $thumbProduct = $product;
+                $simpleOption = $quoteItem->getOptionByCode('simple_product');
+                if ($simpleOption && $simpleOption->getProduct() && $simpleOption->getProduct()->getThumbnail()) {
+                    $thumbProduct = $simpleOption->getProduct();
+                }
+                $selectId = 'ship_' . $index . '_' . $quoteItemId . '_address';
+                $qtyId = 'ship_' . $index . '_' . $quoteItemId . '_qty';
+                ?>
+                <li>
+                    <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">
+                        <img src="<?= $escaper->escapeUrl($imageVm->url($thumbProduct, 'cart_page_product_thumbnail')) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>">
+                    </a>
+                    <div>
+                        <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">
+                            <?= $escaper->escapeHtml($item->getName()) ?>
+                        </a>
+                        <?php $options = $itemOptions($quoteItem); ?>
+                        <?php if ($options) : ?>
+                            <dl class="flow flow-0.5">
+                                <?php foreach ($options as $option) : ?>
+                                    <div>
+                                        <dt><?= $escaper->escapeHtml($option['label']) ?>:</dt>
+                                        <dd><?= $escaper->escapeHtml($cleanOptionValue($option['value'])) ?></dd>
+                                    </div>
+                                <?php endforeach; ?>
+                            </dl>
+                        <?php endif; ?>
+                        <div>
+                            <div>
+                                <label for="<?= /* @noEscape */ $qtyId ?>"><?= $escaper->escapeHtml(__('Qty')) ?></label>
+                                <input type="number" id="<?= /* @noEscape */ $qtyId ?>"
+                                       name="ship[<?= (int) $index ?>][<?= $quoteItemId ?>][qty]"
+                                       value="<?= $escaper->escapeHtmlAttr((string) (float) $item->getQty()) ?>" min="0"
+                                       step="<?= $qtyVm && $qtyVm->isItemDecimal($item->getQuoteItem() ?? $item) ? 'any' : '1' ?>"
+                                       >
+                            </div>
+                            <div>
+                                <label for="<?= /* @noEscape */ $selectId ?>"><?= $escaper->escapeHtml(__('Send To')) ?></label>
+                                <?php if ($isVirtual) : ?>
+                                    <p><?= $escaper->escapeHtml(__('A shipping selection is not applicable.')) ?></p>
+                                <?php else : ?>
+                                    <select id="<?= /* @noEscape */ $selectId ?>"
+                                            name="ship[<?= (int) $index ?>][<?= $quoteItemId ?>][address]">
+                                        <?php foreach ($addressOptions as $option) : ?>
+                                            <option value="<?= $escaper->escapeHtmlAttr($option['value']) ?>"
+                                                <?= (string) $option['value'] === (string) $item->getCustomerAddressId() ? 'selected' : '' ?>>
+                                                <?= $escaper->escapeHtml($option['label']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                <?php endif; ?>
+                            </div>
+                            <button type="submit"
+                                    formaction="<?= $escaper->escapeUrl($block->getItemDeleteUrl($item)) ?>">
+                                <?= $escaper->escapeHtml(__('Remove')) ?>
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+
+        <div class="multiship-actions --compact mbs-6">
+            <button type="submit" name="continue" value="1"
+                    <?= $continueDisabled ? 'disabled' : '' ?>
+                    class="btn --primary --md">
+                <?= $escaper->escapeHtml(__('Go to Shipping Information')) ?>
+            </button>
+            <button type="submit"
+                    class="btn --tertiary --md">
+                <?= $escaper->escapeHtml(__('Update Qty & Addresses')) ?>
+            </button>
+            <button type="submit" name="new_address" value="1"
+                    class="btn --tertiary --md">
+                <?= $escaper->escapeHtml(__('Enter a New Address')) ?>
+            </button>
+            <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Back to Shopping Cart')) ?>
+            </a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Added by Nebula\NftCore\Observer\HomeThemeSections when the home page keeps only its own content.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="nft.home.hero" remove="true"/>
+        <referenceBlock name="nft.home.features" remove="true"/>
+        <referenceBlock name="nft.home.promo" remove="true"/>
+    </body>
+</page>

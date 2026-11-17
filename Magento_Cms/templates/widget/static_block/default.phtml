@@ -1,0 +1,13 @@
+<?php
+
+/**
+ * Nebula NFT — S-10: CMS static block widget output.
+ *
+ * Overrides Magento_Cms's default, which wraps the block in Luma era classes
+ * (widget block block-static-block). NFT has no legacy CSS, so we emit the
+ * block content directly. The content's own markup carries its Tailwind styling.
+ *
+ * @var \Magento\Cms\Block\Widget\Block $block
+ */
+?>
+<?= /* @noEscape */ $block->getText();

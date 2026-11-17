@@ -1,0 +1,47 @@
+/*
+ * Pagination. The current page is a <span aria-current="page">, so it is styled from that
+ * attribute. @fylgja/pagination is not used: it needs a different markup shape and its own
+ * colour system instead of the token contract.
+ */
+.nft-pager {
+    --nft-pager-gap: 0.5rem;                 /* gap-2 */
+    --nft-pager-size: 2.25rem;               /* h-9 / min-w-9 */
+    --nft-pager-px: 0.75rem;                 /* px-3 */
+    --nft-pager-radius: var(--radius-control); /* rounded-md */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nft-pager-gap);
+}
+
+/* Cells — links AND the current-page span share the framed box. */
+.nft-pager-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--nft-pager-size);
+    min-inline-size: var(--nft-pager-size);
+    padding-inline: var(--nft-pager-px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--nft-pager-radius);
+    font-size: 0.875rem;                     /* text-sm */
+    line-height: 1.25rem;
+    color: var(--color-fg);
+    text-decoration: none;
+}
+a.nft-pager-item:hover {
+    /* hover:bg-muted/10 */
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+}
+/* Current page = the filled cell (border-accent bg-primary text-on-primary). */
+.nft-pager-item[aria-current="page"] {
+    border-color: var(--color-accent);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* Elided range marker (…). */
+.nft-pager-ellipsis {
+    padding-inline: 0.25rem;                 /* px-1 */
+    color: var(--color-muted);
+}

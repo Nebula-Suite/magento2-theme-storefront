@@ -1,0 +1,42 @@
+<?php
+/**
+ * Nebula NFT — cookie consent banner (Tier 4, Magento_Cookie).
+ *
+ * Renders only when cookie-restriction mode is on. Hidden by default; the core
+ * bundle (cookie-notice.ts) reveals it client-side when the visitor has not yet
+ * consented (FPC-safe — the page is cached, the decision is read from the
+ * cookie) and, on "Allow", sets the user_allowed_save_cookie cookie so the
+ * server stops gating cookies. No RequireJS/Knockout (the legacy cookieNotices
+ * x-magento-init widget is dropped).
+ *
+ * @var \Magento\Cookie\Block\Html\Notices $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$cookieHelper = $this->helper(\Magento\Cookie\Helper\Cookie::class);
+if (!$cookieHelper->isCookieRestrictionModeEnabled()) {
+    return;
+}
+?>
+<div data-nft-cookie-notice hidden
+     data-cookie-name="<?= $escaper->escapeHtmlAttr(\Magento\Cookie\Helper\Cookie::IS_USER_ALLOWED_SAVE_COOKIE) ?>"
+     data-cookie-value="<?= $escaper->escapeHtmlAttr($cookieHelper->getAcceptedSaveCookiesWebsiteIds()) ?>"
+     data-cookie-lifetime="<?= (int) $cookieHelper->getCookieRestrictionLifetime() ?>"
+     role="alertdialog" aria-label="<?= $escaper->escapeHtmlAttr(__('Cookie consent')) ?>"
+     class="c-cookie-notice">
+    <?php // Fylgja var-driven flex bar (matches the toolbar/footer). NOT `sm:flex-row`:
+          // on the default skin the unlayered @fylgja/utilities `.flex` flex-flow beats
+          // Tailwind's @layer, and `sm:flex-row` isn't scanned/safelisted anyway, so the
+          // row switch never took. `--sm_flex-dir` works on both skins. ?>
+    <div class="mx-auto flex max-w-7xl gap-3 flex-col sm:flex-row sm:justify-between sm:items-center"
+        >
+        <p class="text-sm text-fg">
+            <strong class="font-semibold"><?= $escaper->escapeHtml(__('We use cookies to make your experience better.')) ?></strong>
+            <span class="text-muted"><?= $escaper->escapeHtml(__('To comply with the e-Privacy directive, we need your consent to set the cookies.')) ?></span>
+            <a href="<?= $escaper->escapeUrl($block->getPrivacyPolicyLink()) ?>" class="font-medium text-accent hover:underline"><?= $escaper->escapeHtml(__('Learn more')) ?></a>
+        </p>
+        <button type="button" data-nft-cookie-allow
+                class="shrink-0 btn --primary --md">
+            <?= $escaper->escapeHtml(__('Allow Cookies')) ?>
+        </button>
+    </div>
+</div>

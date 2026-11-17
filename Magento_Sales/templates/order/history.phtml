@@ -1,0 +1,47 @@
+<?php
+/**
+ * Nebula NFT — order history (S-31).
+ *
+ * @var \Magento\Sales\Block\Order\History $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$orders = $block->getOrders();
+/** @var \Magento\OrderCancellationUi\ViewModel\Config|null $cancellation */
+$cancellation = $block->getData('cancellation_config');
+?>
+<?php if (!$orders || !count($orders)) : ?>
+    <div class="account-empty" data-variant="card">
+        <p><?= $escaper->escapeHtml(__('You have placed no orders.')) ?></p>
+    </div>
+<?php else : ?>
+    <div tabindex="0" role="region" class="account-scroll" aria-label="<?= $escaper->escapeHtmlAttr(__('Orders')) ?>">
+        <table class="account-table">
+            <thead>
+                <tr>
+                    <th><?= $escaper->escapeHtml(__('Order #')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Date')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Total')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($orders as $order) : ?>
+                    <tr>
+                        <td>#<?= $escaper->escapeHtml($order->getRealOrderId()) ?></td>
+                        <td><?= $escaper->escapeHtml($block->formatDate($order->getCreatedAt())) ?></td>
+                        <td><?= /* @noEscape */ $order->formatPrice($order->getGrandTotal()) ?></td>
+                        <td><?= $escaper->escapeHtml($order->getStatusLabel()) ?></td>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl($block->getViewUrl($order)) ?>"><?= $escaper->escapeHtml(__('View')) ?></a>
+                            <?php if ($cancellation && $cancellation->canCancel((int) $order->getId())) : ?>
+                                <a href="<?= $escaper->escapeUrl($block->getViewUrl($order)) ?>" data-tone="danger"><?= $escaper->escapeHtml(__('Cancel')) ?></a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $block->getPagerHtml() ?>
+<?php endif; ?>

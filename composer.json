@@ -1,0 +1,26 @@
+{
+    "name": "nebula/magento2-theme-frontend-nft",
+    "description": "No-Legacy Magento 2 frontend theme (NFT). No parent, no RequireJS, no KnockoutJS, no jQuery, no LESS.",
+    "config": {
+        "sort-packages": true
+    },
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "magento/framework": "~103.0.9",
+        "nebula/magento2-nft-core": "^1.0"
+    },
+    "type": "magento2-theme",
+    "license": [
+        "proprietary"
+    ],
+    "autoload": {
+        "files": [
+            "registration.php"
+        ]
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

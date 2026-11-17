@@ -1,0 +1,88 @@
+<?php
+/**
+ * Nebula NFT — Email to a Friend form (verification-backlog, SendFriend).
+ *
+ * Sender (name/email/message) + one or more recipients, native POST to
+ * getSendUrl(). One recipient row is server-rendered so the form works with JS
+ * off; nftSendFriend adds/removes extra rows up to getMaxRecipients(). Native
+ * validation (required + type=email). Replaces the rowBuilder/validation widgets.
+ *
+ * @var \Magento\SendFriend\Block\Send $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$field = static fn(array $data): string => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+$max = (int) $block->getMaxRecipients();
+
+/** @var \Nebula\NftCore\ViewModel\ReCaptcha|null $recaptcha */
+$recaptcha = $block->getData('recaptcha');
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_SEND_FRIEND;
+$rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
+$rcAttr = $rcOn
+    ? ' data-nft-recaptcha data-recaptcha-sitekey="' . $escaper->escapeHtmlAttr($recaptcha->getSiteKey($rcFormId))
+        . '" data-recaptcha-action="' . $escaper->escapeHtmlAttr($rcFormId) . '"'
+    : '';
+?>
+<div class="send-friend">
+    <form action="<?= $escaper->escapeUrl($block->getSendUrl()) ?>" method="post"
+          x-data="nftSendFriend" data-max="<?= (int) ($max ?: 1) ?>"<?= /* @noEscape */ $rcAttr ?>>
+        <input type="hidden" name="form_key" value="">
+
+        <fieldset>
+            <legend><?= $escaper->escapeHtml(__('Your details')) ?></legend>
+            <?= /* @noEscape */ $field(['name' => 'sender[name]', 'label' => __('Your Name'), 'required' => true, 'value' => $block->getUserName()]) ?>
+            <?= /* @noEscape */ $field(['name' => 'sender[email]', 'input_type' => 'email', 'label' => __('Your Email'), 'required' => true, 'value' => $block->getEmail()]) ?>
+            <div class="c-field">
+                <label for="sender-message" class="c-label"><?= $escaper->escapeHtml(__('Message')) ?></label>
+                <textarea name="sender[message]" id="sender-message" rows="4" required
+                          class="c-input"><?= $escaper->escapeHtml((string) $block->getMessage()) ?></textarea>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend><?= $escaper->escapeHtml(__('Recipients')) ?></legend>
+
+            <?php // Row 0: server-rendered, so a single recipient works with JS off. ?>
+            <div data-recipient>
+                <?= /* @noEscape */ $field(['name' => 'recipients[name][0]', 'id' => 'rcpt-name-0', 'label' => __('Name'), 'required' => true]) ?>
+                <?= /* @noEscape */ $field(['name' => 'recipients[email][0]', 'id' => 'rcpt-email-0', 'input_type' => 'email', 'label' => __('Email'), 'required' => true]) ?>
+            </div>
+
+            <?php // Extra rows added by nftSendFriend (indices 1..max-1). ?>
+            <template x-for="key in extra" :key="key">
+                <div data-recipient="extra">
+                    <div class="c-field">
+                        <label class="c-label" :for="'rcpt-name-'+key"><?= $escaper->escapeHtml(__('Name')) ?></label>
+                        <input type="text" required :id="'rcpt-name-'+key" :name="'recipients[name]['+key+']'" class="c-input">
+                    </div>
+                    <div class="c-field">
+                        <label class="c-label" :for="'rcpt-email-'+key"><?= $escaper->escapeHtml(__('Email')) ?></label>
+                        <input type="email" required :id="'rcpt-email-'+key" :name="'recipients[email]['+key+']'" class="c-input">
+                    </div>
+                    <button type="button" @click="remove(key)"><?= $escaper->escapeHtml(__('Remove')) ?></button>
+                </div>
+            </template>
+
+            <?php if ($max > 1) : ?>
+                <button type="button" x-show="canAdd" @click="add()"><?= $escaper->escapeHtml(__('Add Invitee')) ?></button>
+                <p><?= $escaper->escapeHtml(__('Maximum %1 email addresses allowed.', $max)) ?></p>
+            <?php endif; ?>
+        </fieldset>
+
+        <?php if ($additionalInfo = $block->getChildHtml('form_additional_info')) : ?>
+            <div><?= /* @noEscape */ $additionalInfo ?></div>
+        <?php endif; ?>
+
+        <?php if ($rcOn) : ?>
+            <div>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+            </div>
+        <?php endif; ?>
+
+        <div data-actions>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Send Email'), 'variant' => 'primary', 'size' => 'md']) ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('catalog/product/view', ['id' => $block->getProductId()])) ?>"><?= $escaper->escapeHtml(__('Back')) ?></a>
+        </div>
+    </form>
+</div>
+<?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class)->moduleScript('ts/catalog.ts') ?>

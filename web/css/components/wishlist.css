@@ -1,0 +1,140 @@
+/* My Wish List page (Magento_Wishlist::view.phtml). */
+.wishlist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: calc(var(--spacing) * 6);
+
+    & > li {
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--spacing) * 4);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+
+        & > a {
+            display: block;
+
+            & > div {
+                aspect-ratio: 4 / 5;
+                overflow: hidden;
+                border-radius: var(--radius-md);
+                background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+            }
+
+            & img {
+                inline-size: 100%;
+                block-size: 100%;
+                object-fit: cover;
+            }
+
+            & > span {
+                display: block;
+                margin-block-start: calc(var(--spacing) * 2);
+                font-size: var(--text-sm);
+                line-height: var(--text-sm--line-height);
+                font-weight: var(--font-weight-medium);
+                color: var(--color-fg);
+
+                &:hover {
+                    color: var(--color-accent);
+                }
+            }
+        }
+
+        & > a + div {
+            margin-block-start: var(--spacing);
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            color: var(--color-fg);
+        }
+
+        & > dl {
+            margin-block-start: calc(var(--spacing) * 2);
+            font-size: var(--text-xs);
+            line-height: var(--text-xs--line-height);
+            color: var(--color-muted);
+
+            & > div + div {
+                margin-block-start: 0.125rem;
+            }
+
+            & dt {
+                display: inline;
+                font-weight: var(--font-weight-medium);
+            }
+
+            & dd {
+                display: inline;
+            }
+        }
+
+        & > form:has(input[name="qty"]) {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+            margin-block-start: auto;
+            padding-block-start: calc(var(--spacing) * 4);
+            border-block-start: 1px solid var(--color-border);
+
+            & input[name="qty"] {
+                inline-size: calc(var(--spacing) * 16);
+                padding: var(--spacing) calc(var(--spacing) * 2);
+                border: 1px solid var(--color-border);
+                border-radius: var(--radius-md);
+                font-size: var(--text-sm);
+                line-height: var(--text-sm--line-height);
+
+                &:focus {
+                    outline: none;
+                    border-color: var(--color-accent);
+                    box-shadow: 0 0 0 1px var(--color-accent);
+                }
+            }
+
+            & > .btn {
+                flex: 1;
+            }
+        }
+
+        & > form + div {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: calc(var(--spacing) * 4);
+            margin-block-start: calc(var(--spacing) * 3);
+
+            & :is(a, button) {
+                font-size: var(--text-sm);
+                line-height: var(--text-sm--line-height);
+                font-weight: var(--font-weight-medium);
+                color: var(--color-muted);
+            }
+
+            & a:hover {
+                color: var(--color-fg);
+                text-decoration-line: underline;
+            }
+
+            & form {
+                margin-inline-start: auto;
+            }
+
+            & button:hover {
+                color: var(--color-red-600);
+            }
+        }
+    }
+}
+
+.wishlist-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 3);
+    margin-block-start: calc(var(--spacing) * 8);
+}
+
+.wishlist-empty {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-muted);
+}

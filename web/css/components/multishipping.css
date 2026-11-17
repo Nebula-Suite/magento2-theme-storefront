@@ -1,0 +1,624 @@
+/* Multishipping checkout steps (Magento_Multishipping::checkout/*.phtml). */
+.multiship-panel {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: calc(var(--spacing) * 5);
+}
+.multiship-panel-title {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-fg);
+
+    &.--eyebrow {
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        letter-spacing: var(--tracking-wide);
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+}
+
+/* Two column address and method blocks, each a label row with a Change link above its value. */
+.multiship-facts {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 4);
+    margin-block-start: calc(var(--spacing) * 3);
+
+    @media (width >= 30rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & > div > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        & > span {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-fg);
+        }
+
+        & > a {
+            font-size: var(--text-xs);
+            line-height: var(--text-xs--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-muted);
+
+            @media (hover: hover) {
+                &:hover {
+                    color: var(--color-fg);
+                    text-decoration-line: underline;
+                }
+            }
+        }
+    }
+
+    &.--caps > div > div > span {
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        letter-spacing: var(--tracking-wide);
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    & > div > :is(address, p) {
+        margin-block-start: var(--spacing);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-muted);
+    }
+
+    & > div > address {
+        font-style: normal;
+        line-height: var(--leading-relaxed);
+    }
+}
+
+/* Items table of one shipping address, scrolling sideways on narrow screens. */
+.multiship-items {
+    overflow-x: auto;
+    margin-block-start: calc(var(--spacing) * 4);
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: calc(var(--spacing) * 4);
+
+    & > table {
+        inline-size: 100%;
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+    }
+
+    & thead > tr {
+        text-align: start;
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        font-weight: var(--font-weight-medium);
+        letter-spacing: var(--tracking-wide);
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    & th {
+        padding-block-end: calc(var(--spacing) * 2);
+        font-weight: var(--font-weight-medium);
+    }
+
+    & :is(th, td) {
+        &:first-child {
+            padding-inline-end: calc(var(--spacing) * 2);
+        }
+
+        &:not(:first-child, :last-child) {
+            padding-inline: calc(var(--spacing) * 2);
+        }
+
+        &:last-child {
+            padding-inline-start: calc(var(--spacing) * 2);
+        }
+
+        &:not(:first-child) {
+            text-align: end;
+        }
+    }
+
+    & tbody {
+        & > tr:not(:last-child) {
+            border-block-end: 1px solid var(--color-border);
+        }
+
+        & td {
+            padding-block: calc(var(--spacing) * 2);
+            color: var(--color-muted);
+        }
+
+        & td:is(:first-child, :last-child) {
+            color: var(--color-fg);
+        }
+    }
+
+    & tfoot {
+        & > tr {
+            color: var(--color-muted);
+        }
+
+        & > tr.--grand {
+            border-block-start: 1px solid var(--color-border);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-fg);
+        }
+
+        & td {
+            padding-block-start: calc(var(--spacing) * 2);
+        }
+    }
+}
+
+/* Grand total of all orders with the back link and the place order button. */
+.multiship-place {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    padding: calc(var(--spacing) * 5);
+
+    @media (width >= 30rem) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    & > div {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 4);
+    }
+
+    & > div:first-child {
+        align-items: baseline;
+        gap: calc(var(--spacing) * 2);
+
+        & > span {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-fg);
+        }
+
+        & > span:last-child {
+            font-size: var(--text-xl);
+            line-height: var(--text-xl--line-height);
+            font-weight: var(--font-weight-bold);
+        }
+    }
+
+    & > div:last-child > a {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-muted);
+
+        @media (hover: hover) {
+            &:hover {
+                color: var(--color-fg);
+                text-decoration-line: underline;
+            }
+        }
+    }
+}
+
+/* Destination address of one shipment with its Change link beside it. */
+.multiship-dest {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 4);
+    margin-block-start: calc(var(--spacing) * 3);
+
+    & > div > p {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-fg);
+    }
+
+    & > div > address {
+        margin-block-start: var(--spacing);
+        font-size: var(--text-sm);
+        font-style: normal;
+        line-height: var(--leading-relaxed);
+        color: var(--color-muted);
+    }
+
+    & > a {
+        flex-shrink: 0;
+    }
+
+    .multiship-panel > &:first-child {
+        margin-block-start: 0;
+    }
+}
+
+/* Divided part of a shipment panel: its heading (optionally with a link), then the rates or the items. */
+.multiship-part {
+    margin-block-start: calc(var(--spacing) * 4);
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: calc(var(--spacing) * 4);
+
+    & > p:first-child,
+    & > div:first-child > p {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-fg);
+    }
+
+    & > div:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    & > :not(:first-child) {
+        margin-block-start: calc(var(--spacing) * 2);
+    }
+
+    & > p:not(:first-child),
+    & > ul {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-muted);
+    }
+
+    & legend {
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-muted);
+    }
+
+    & fieldset > div {
+        margin-block-start: var(--spacing);
+    }
+
+    & fieldset label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(var(--spacing) * 3);
+        border-radius: var(--radius-md);
+        padding: var(--spacing);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-fg);
+
+        & > span:first-child {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing) * 2);
+        }
+
+        & > span:last-child {
+            font-weight: var(--font-weight-medium);
+        }
+    }
+
+    & input[type="radio"] {
+        width: calc(var(--spacing) * 4);
+        height: calc(var(--spacing) * 4);
+    }
+
+    & > ul > li {
+        display: flex;
+        justify-content: space-between;
+        gap: calc(var(--spacing) * 3);
+
+        & > span:last-child {
+            white-space: nowrap;
+        }
+    }
+}
+
+/* Text links beside the step's buttons and in panel headings. */
+:is(.multiship-dest, .multiship-part > div:first-child, .multiship-actions) > a {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-muted);
+
+    @media (hover: hover) {
+        &:hover {
+            color: var(--color-fg);
+            text-decoration-line: underline;
+        }
+    }
+}
+
+/* Cart lines of the addresses step, each with its qty, destination and remove control. */
+.multiship-lines {
+    border-block: 1px solid var(--color-border);
+
+    & > li {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--spacing) * 4);
+        padding-block: calc(var(--spacing) * 6);
+
+        @media (width >= 30rem) {
+            flex-direction: row;
+        }
+
+        &:not(:last-child) {
+            border-block-end: 1px solid var(--color-border);
+        }
+    }
+
+    & > li > a {
+        flex-shrink: 0;
+
+        & > img {
+            width: calc(var(--spacing) * 20);
+            height: calc(var(--spacing) * 20);
+            border-radius: var(--radius-md);
+            background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+            object-fit: cover;
+        }
+    }
+
+    & > li > div {
+        flex: 1;
+        min-width: 0;
+
+        & > a {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-fg);
+
+            @media (hover: hover) {
+                &:hover {
+                    text-decoration-line: underline;
+                }
+            }
+        }
+
+        & > dl {
+            margin-block-start: var(--spacing);
+            font-size: var(--text-xs);
+            line-height: var(--text-xs--line-height);
+            color: var(--color-muted);
+
+            & > div {
+                display: flex;
+                gap: var(--spacing);
+            }
+
+            & dt {
+                font-weight: var(--font-weight-medium);
+            }
+        }
+    }
+
+    /* Qty, Send To and Remove, wrapping under each other on narrow screens. */
+    & > li > div > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: calc(var(--spacing) * 4);
+        margin-block-start: calc(var(--spacing) * 3);
+
+        & > div + div {
+            flex: 1;
+            min-width: 100%;
+
+            @media (width >= 30rem) {
+                min-width: 0;
+            }
+        }
+
+        & label {
+            display: block;
+            font-size: var(--text-xs);
+            line-height: var(--text-xs--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-muted);
+        }
+
+        & :is(input, select, p) {
+            margin-block-start: var(--spacing);
+        }
+
+        & p {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            color: var(--color-muted);
+        }
+
+        & :is(input, select) {
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background-color: var(--color-surface);
+            padding-block: calc(var(--spacing) * 2);
+            /* Start only: the end padding of a select is the chevron gutter from form.css. */
+            padding-inline-start: calc(var(--spacing) * 3);
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+
+            &:focus {
+                border-color: var(--color-accent);
+                outline-style: none;
+                box-shadow: 0 0 0 1px var(--color-accent);
+            }
+        }
+
+        & input {
+            width: calc(var(--spacing) * 20);
+            padding-inline-end: calc(var(--spacing) * 3);
+        }
+
+        & select {
+            width: 100%;
+        }
+
+        & > button {
+            padding-block-end: calc(var(--spacing) * 2);
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-muted);
+
+            @media (hover: hover) {
+                &:hover {
+                    color: var(--color-red-600);
+                }
+            }
+        }
+    }
+}
+
+/* Submit buttons of a step with its back link. */
+.multiship-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+
+    &.--compact {
+        gap: calc(var(--spacing) * 3);
+    }
+}
+
+/* Results page: intro line pointing at the failed section. */
+.multiship-lead {
+    margin-block-start: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-muted);
+}
+
+/* Orders placed on the results page, each with its ship to address. */
+.multiship-orders {
+    margin-block-start: calc(var(--spacing) * 3);
+
+    & > li {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing);
+        padding-block: calc(var(--spacing) * 3);
+
+        @media (width >= 30rem) {
+            flex-direction: row;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        &:not(:last-child) {
+            border-color: var(--color-border);
+            border-block-end-width: 1px;
+        }
+
+        & > a {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: var(--font-weight-medium);
+        }
+
+        & > span {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            color: var(--color-muted);
+        }
+    }
+}
+
+:is(.multiship-lead, .multiship-orders > li) > a {
+    color: var(--color-accent);
+
+    @media (hover: hover) {
+        &:hover {
+            text-decoration-line: underline;
+        }
+    }
+}
+
+/* Retry notice above the failed addresses. */
+.multiship-alert {
+    margin-block-start: calc(var(--spacing) * 3);
+    border: 1px solid var(--color-red-300);
+    border-radius: var(--radius-md);
+    background-color: var(--color-red-50);
+    padding: calc(var(--spacing) * 4);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-red-700);
+
+    & > a {
+        font-weight: var(--font-weight-medium);
+        text-decoration-line: underline;
+    }
+}
+
+/* Addresses that failed to order, each with its error. */
+.multiship-failed {
+    margin-block-start: calc(var(--spacing) * 4);
+
+    & > li {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        padding: calc(var(--spacing) * 4);
+    }
+
+    & p {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-fg);
+
+        & + p {
+            margin-block-start: var(--spacing);
+            color: var(--color-red-700);
+        }
+    }
+
+    & span {
+        font-weight: var(--font-weight-medium);
+    }
+}
+
+/* Payment method panel of the billing step: a heading, then a radio per method. */
+.multiship-methods {
+    & > p {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+    }
+
+    & > p:first-child {
+        font-weight: var(--font-weight-medium);
+        color: var(--color-fg);
+    }
+
+    & > p:not(:first-child) {
+        margin-block-start: calc(var(--spacing) * 2);
+        color: var(--color-muted);
+    }
+
+    & > div {
+        margin-block-start: calc(var(--spacing) * 3);
+    }
+
+    & label {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--spacing) * 2);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-fg);
+    }
+
+    & input[type="radio"] {
+        width: calc(var(--spacing) * 4);
+        height: calc(var(--spacing) * 4);
+    }
+}

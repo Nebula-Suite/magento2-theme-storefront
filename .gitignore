@@ -1,0 +1,9 @@
+/vendor/
+.DS_Store
+.idea/
+*.log
+node_modules/
+web/css/dist/
+web/**/dist/
+# Ad-hoc browser-verification / parity dumps (moved out of the Vite root web/)
+/.parity/

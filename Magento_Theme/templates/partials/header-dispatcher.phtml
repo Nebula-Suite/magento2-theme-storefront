@@ -1,0 +1,29 @@
+<?php
+/**
+ * Nebula NFT — header dispatcher.
+ *
+ * The nft.header block. Renders the admin-selected header variant, passing it
+ * the icons, theme config, and the pre-rendered menu (the child navigation
+ * block is the menu dispatcher, so the chosen menu variant renders inside the
+ * chosen header variant). The variant key is validated by ThemeConfig.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+$variant = $themeConfig ? $themeConfig->headerVariant() : 'classic';
+$template = $themeConfig
+    ? $themeConfig->variantTemplate('header', $variant)
+    : "Magento_Theme::variants/header/{$variant}.phtml";
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?php /* First focusable element on the page (issue #177). Authored .c-skip-link,
+         hidden until keyboard focus; #maincontent is the page shell's <main>. */ ?>
+<a class="c-skip-link" href="#maincontent"><?= $escaper->escapeHtml(__('Skip to main content')) ?></a>
+<?= /* @noEscape */ $partial->render($template, [
+    'theme_config' => $themeConfig,
+    'icons' => $block->getIcons(),
+    'logo' => $block->getLogo(),
+    'navigation_html' => $block->getChildHtml('navigation'),
+]) ?>

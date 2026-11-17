@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * NFT theme integration for Siteation StoreInfo Payments.
+ *
+ * Re-adds an accepted-payment-marks row into the NFT footer (theme-level, reset-
+ * safe). Payment method codes come from StoreInfo Payments (active gateways); icons
+ * from the framework-agnostic Siteation\IconsPayment\ViewModel\PaymentIcons. Both
+ * are resolved in the template through NftCore's OptionalViewModel rather than
+ * injected as object arguments: nothing in the stack requires the icons package,
+ * and a missing class in an object argument is a 500 on every page (#153), while
+ * a null from the resolver is an empty row. Only active when
+ * Siteation_StoreInfoPayments is installed.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="footer-container">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.footer.storeinfo.payments"
+                   after="nft.footer"
+                   template="Siteation_StoreInfoPayments::footer-payments.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
+                    <argument name="footer_bands" xsi:type="object">Nebula\NftCore\ViewModel\FooterBands</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <!--
+          Mini-cart payment marks. Attached to nft.header so it is instantiated but
+          NOT auto-rendered (the header dispatcher only renders its `navigation`
+          child); partials/header-actions.phtml fetches it by name and renders it
+          inside the mini-cart flyout. Present only when this module is installed, so
+          the core partial's getBlock() hook stays a no-op otherwise.
+        -->
+        <referenceBlock name="nft.header">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.minicart.payment.marks"
+                   template="Siteation_StoreInfoPayments::minicart-payments.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

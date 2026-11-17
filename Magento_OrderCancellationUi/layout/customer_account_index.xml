@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — order cancellation on the dashboard recent orders.
+ *
+ * Mirrors core's template swap so the stock instructions stay intact; the theme's
+ * Magento_OrderCancellationUi::order/recent.phtml renders the NFT recent orders, which show
+ * a Cancel link to the order view when the view model allows it.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="customer_account_dashboard_top">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Magento_OrderCancellationUi::order/recent.phtml</argument>
+            </action>
+            <arguments>
+                <argument name="view_model" xsi:type="object">Magento\OrderCancellationUi\ViewModel\Config</argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

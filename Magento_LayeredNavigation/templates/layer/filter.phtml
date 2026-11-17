@@ -1,0 +1,241 @@
+<?php
+/**
+ * Nebula NFT — layered navigation filter items (S-17).
+ *
+ * Rendered by FilterRenderer::render($filter), which assigns $filterItems only.
+ * Each item links to a filtered URL (plain navigation, no JS needed). The link
+ * name carries the count ("Red, 3 products"), so the visible number is not read again.
+ *
+ * With Nebula Find active (installed, enabled and its flag on), attribute options
+ * are form controls in the drawer's GET form (layer/view.phtml, Siteation/nebula-frontend#892):
+ * a fieldset of check boxes, or radios with an "All" choice when the attribute is single-select.
+ * Ticking applies at once or waits for the Apply button, per Find's apply mode
+ * (web/ts/components/filters.ts); without JS the Apply button submits the form and Find redirects
+ * to the canonical link. An option with no products stays reachable with aria-disabled.
+ * Ranges and the category filter keep core's item links. Without Find the links are core's.
+ *
+ * Selected options are listed first and always stay above the fold. A long attribute list folds the
+ * rest behind a native <details> "Show N more" (no JS), open when an option inside is selected.
+ * At the per-filter cap (nebula_find/filters/max_selected) the unselected
+ * options stay in the list but are unavailable (aria-disabled, no href) and a hint says why. When the attribute has filter search on, a search box is rendered hidden;
+ * web/ts/components/filter-search.ts shows it and narrows the list as the shopper types.
+ *
+ * @var \Magento\LayeredNavigation\Block\Navigation\FilterRenderer $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$viewModel = $block->getData('product_layer_view_model');
+$showCount = $viewModel ? $viewModel->shouldDisplayProductCountOnLayer() : true;
+
+// Price and decimal ranges come out of core in ascending order, so they keep list order semantics.
+// Same rule as FilterList::getAttributeFilterClass(); the category filter has no attribute model.
+$firstItem = reset($filterItems);
+$filter = $firstItem ? $firstItem->getData('filter') : null;
+$attribute = $filter?->getData('attribute_model');
+$listTag = $attribute
+    && ($attribute->getAttributeCode() === 'price' || $attribute->getBackendType() === 'decimal')
+    ? 'ol' : 'ul';
+$listName = $filter ? (string) __('Options for %1', $filter->getName()) : '';
+
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel|null $optional */
+$optional = $block->getData('optional');
+/** @var \Nebula\Find\ViewModel\FilterUrls|null $filterUrls */
+$filterUrls = $optional?->get(\Nebula\Find\ViewModel\FilterUrls::class);
+if ($filterUrls && !$filterUrls->isActive()) {
+    $filterUrls = null;
+}
+$toggles = $filter && $filterUrls && $filterUrls->isMultiSelect($filter);
+/** @var \Nebula\Find\ViewModel\FilterForm|null $filterForm */
+$filterForm = $toggles ? $optional->get(\Nebula\Find\ViewModel\FilterForm::class) : null;
+$atCap = $toggles && $filterUrls->isAtCap($filter);
+// Apply button mode ticks the cap client-side (filters.ts), so a form group always carries the cap
+// and its hint, hidden until the cap is reached.
+$capMax = $filterForm && $toggles ? $filterUrls->getMaxSelected() : 0;
+$capHintId = $atCap || $capMax > 0 ? 'nft-filter-cap-' . $filter->getRequestVar() : '';
+
+// A price or decimal filter with Find's range stats is a slider (layer/range.phtml) instead of
+// core's interval links.
+/** @var \Nebula\Find\ViewModel\RangeSlider|null $rangeSlider */
+$rangeSlider = $filterUrls ? $optional->get(\Nebula\Find\ViewModel\RangeSlider::class) : null;
+$slider = $filter && $rangeSlider ? $rangeSlider->getSlider($filter) : null;
+if ($slider) {
+    echo /* @noEscape */ $block->getLayout()
+        ->createBlock(\Magento\Framework\View\Element\Template::class)
+        ->setTemplate('Magento_LayeredNavigation::layer/range.phtml')
+        ->setData([
+            'range_slider' => $rangeSlider,
+            'slider' => $slider,
+            'filter_name' => (string) $filter->getName(),
+            // layer/view.phtml wraps the groups in its form whenever Find's FilterForm is there.
+            'in_form' => $optional->get(\Nebula\Find\ViewModel\FilterForm::class) !== null,
+        ])
+        ->toHtml();
+    return;
+}
+/** @var \Nebula\Find\ViewModel\FilterDisplay|null $display */
+$display = $optional?->get(\Nebula\Find\ViewModel\FilterDisplay::class);
+$total = count($filterItems);
+$visible = $filter && $display ? $display->getVisibleCount($filter, $total) : 0;
+$hasSearch = $filter && $display && $display->hasSearch($filter);
+$single = $toggles && $display && $display->isSingleSelect($filter);
+$fieldName = $filterForm ? $filterForm->getFieldName((string) $filter->getRequestVar()) : '';
+$noneSelected = true;
+if ($toggles) {
+    foreach ($filterItems as $item) {
+        $noneSelected = $noneSelected && !$filterUrls->isSelected($filter, (string) $item->getValueString());
+    }
+}
+// Selected options come first (otherwise in their given order), so they sit above the fold. When more
+// are selected than the fold shows, all of them stay visible and the fold starts after them.
+if ($toggles) {
+    $chosen = [];
+    $others = [];
+    foreach ($filterItems as $item) {
+        if ($filterUrls->isSelected($filter, (string) $item->getValueString())) {
+            $chosen[] = $item;
+        } else {
+            $others[] = $item;
+        }
+    }
+    $filterItems = array_merge($chosen, $others);
+    if ($visible > 0 && count($chosen) > $visible) {
+        $visible = count($chosen);
+        // Folding one option behind a button saves nothing.
+        $visible = $total > $visible + 1 ? $visible : 0;
+    }
+}
+$position = 0;
+?>
+<?php if ($filterForm) : ?>
+<fieldset class="nft-filter-group" data-nft-filter-group="<?= $escaper->escapeHtmlAttr($filter->getRequestVar()) ?>"<?php if ($capMax > 0 && !$single) :
+?> data-max-selected="<?= (int) $capMax ?>"<?php endif; ?>>
+    <legend class="sr-only"><?= $escaper->escapeHtml(__($filter->getName())) ?></legend>
+    <?php // Posted even when nothing is ticked, so the redirect knows to drop this filter. ?>
+    <input type="hidden" name="<?= $escaper->escapeHtmlAttr($fieldName) ?>" value="">
+    <?php // Clear this group only (Siteation/nebula-frontend#894). A plain link without JS; filters.css shows it
+          // while a box in the group is ticked, so Apply mode's pending ticks count too. ?>
+    <a href="<?= $escaper->escapeUrl($filterUrls->getRemoveFilterUrl($filter)) ?>" rel="nofollow"
+       class="nft-filter-clear" data-nft-clear
+       aria-label="<?= $escaper->escapeHtmlAttr(__('Clear %1', $filter->getName())) ?>"><?= $escaper->escapeHtml(__('Clear')) ?></a>
+<?php endif; ?>
+<?php if ($hasSearch) : ?>
+    <?php // Shown by filter-search.ts; without JS there is nothing to type into. ?>
+    <div class="nft-filter-search" data-nft-filter-search hidden>
+        <input type="search" autocomplete="off"
+               aria-label="<?= $escaper->escapeHtmlAttr(__('Search %1', $filter->getName())) ?>"
+               placeholder="<?= $escaper->escapeHtmlAttr(__('Search')) ?>">
+        <p role="status" data-empty="<?= $escaper->escapeHtmlAttr(__('No options found')) ?>"></p>
+    </div>
+<?php endif; ?>
+<?php if ($atCap || ($capMax > 0 && !$single)) : ?>
+    <p class="nft-filter-cap" id="<?= $escaper->escapeHtmlAttr($capHintId) ?>"<?= $atCap ? '' : ' hidden' ?>>
+        <?= $escaper->escapeHtml(__('Up to %1 at a time. Remove one to choose another.', $filterUrls->getMaxSelected())) ?>
+    </p>
+<?php endif; ?>
+<<?= /* @noEscape */ $listTag ?> role="list" class="nft-filter-options"<?php if ($listName && !$filterForm) : ?>
+    aria-label="<?= $escaper->escapeHtmlAttr($listName) ?>"<?php endif; ?>>
+    <?php if ($filterForm && $single) : ?>
+        <li>
+            <label class="nft-filter-option">
+                <input type="radio" name="<?= $escaper->escapeHtmlAttr($fieldName) ?>"
+                       value=""<?= $noneSelected ? ' checked' : '' ?>>
+                <span class="nft-filter-check --radio" aria-hidden="true"></span>
+                <span data-nft-label><?= $escaper->escapeHtml(__('All')) ?></span>
+            </label>
+        </li>
+    <?php endif; ?>
+    <?php foreach ($filterItems as $filterItem) : ?>
+        <?php if ($visible > 0 && $position === $visible) : ?>
+            <li class="nft-filter-more">
+            <details>
+                <summary>
+                    <span data-more><?= $escaper->escapeHtml(__('Show %1 more', $total - $visible)) ?></span>
+                    <span data-less><?= $escaper->escapeHtml(__('Show less')) ?></span>
+                </summary>
+                <<?= /* @noEscape */ $listTag ?> role="list" class="nft-filter-options">
+        <?php endif; ?>
+        <?php $position++; ?>
+        <?php
+        $count = (int) $filterItem->getCount();
+        // Labels arrive HTML escaped ("Serums &amp; Treatments"); decode once so the escaped
+        // aria-label is not read out with a literal "&amp;".
+        $plainLabel = html_entity_decode(trim(strip_tags((string) $filterItem->getLabel())), ENT_QUOTES | ENT_HTML5);
+        $optionId = (string) $filterItem->getValueString();
+        $selected = $toggles && $filterUrls->isSelected($filter, $optionId);
+        $capped = $atCap && !$selected;
+        ?>
+        <li>
+            <?php if ($filterForm) : ?>
+                <?php
+                // The name carries the count ("Red, 3 products"), as the links did, so the visible
+                // number is not read again. data-zero-label: filters.ts uses it when a pending preview
+                // leaves the option without products.
+                $countName = static fn (int $n): string => (string) ($n === 1
+                    ? __('%1, 1 product', $plainLabel)
+                    : __('%1, %2 products', $plainLabel, $n));
+                ?>
+                <label class="nft-filter-option">
+                    <input type="<?= $single ? 'radio' : 'checkbox' ?>"
+                           name="<?= $escaper->escapeHtmlAttr($fieldName) ?>" value="<?= $escaper->escapeHtmlAttr($optionId) ?>"
+                           <?php if ($showCount) :
+?>aria-label="<?= $escaper->escapeHtmlAttr($countName($count)) ?>"
+                           data-zero-label="<?= $escaper->escapeHtmlAttr($countName(0)) ?>"<?php endif; ?>
+                           <?= $selected ? 'checked' : '' ?><?= $count > 0 || $selected ? '' : ' aria-disabled="true"' ?>
+                           <?php if ($capped) :
+?>disabled aria-describedby="<?= $escaper->escapeHtmlAttr($capHintId) ?>"<?php endif; ?>>
+                    <span class="nft-filter-check<?= $single ? ' --radio' : '' ?>" aria-hidden="true"></span>
+                    <span data-nft-label><?= /* @noEscape */ $filterItem->getLabel() ?></span>
+                    <?php if ($showCount) : ?>
+                        <span aria-hidden="true" data-nft-count><?= $count ?></span>
+                    <?php endif; ?>
+                </label>
+            <?php elseif ($count > 0 || $selected) : ?>
+                <?php
+                $url = $toggles ? $filterUrls->getToggleUrl($filter, $optionId) : $filterItem->getUrl();
+                if ($selected) {
+                    $name = (string) __('Remove filter %1', $plainLabel);
+                } elseif ($showCount) {
+                    $name = (string) ($count === 1
+                        ? __('%1, 1 product', $plainLabel)
+                        : __('%1, %2 products', $plainLabel, $count));
+                } else {
+                    $name = '';
+                }
+                ?>
+                <?php // A capped option keeps its place and stays focusable, but goes nowhere. ?>
+                <?php $optionTag = $capped ? 'button' : 'a'; ?>
+                <<?= /* @noEscape */ $optionTag ?> <?php if ($capped) :
+?>type="button" aria-disabled="true" aria-describedby="<?= $escaper->escapeHtmlAttr($capHintId) ?>"<?php else :
+?>href="<?= $escaper->escapeUrl($url) ?>" rel="nofollow"<?php endif; ?>
+                   class="nft-filter-option"<?= $selected ? ' data-selected' : '' ?>
+                   <?php if ($name !== '') :
+?>aria-label="<?= $escaper->escapeHtmlAttr($name) ?>"<?php endif; ?>>
+                    <?php if ($toggles) : ?>
+                        <span class="nft-filter-check" aria-hidden="true"></span>
+                    <?php endif; ?>
+                    <span data-nft-label><?= /* @noEscape */ $filterItem->getLabel() ?></span>
+                    <?php if ($showCount && $count > 0) : ?>
+                        <span aria-hidden="true" data-nft-count><?= $count ?></span>
+                    <?php endif; ?>
+                </<?= /* @noEscape */ $optionTag ?>>
+            <?php else : ?>
+                <span class="nft-filter-option" data-empty>
+                    <?php if ($toggles) : ?>
+                        <span class="nft-filter-check" aria-hidden="true"></span>
+                    <?php endif; ?>
+                    <span data-nft-label><?= /* @noEscape */ $filterItem->getLabel() ?></span>
+                    <?php if ($showCount) : ?>
+                        <span data-nft-count><?= $count ?></span>
+                    <?php endif; ?>
+                </span>
+            <?php endif; ?>
+        </li>
+    <?php endforeach; ?>
+    <?php if ($visible > 0) : ?>
+                </<?= /* @noEscape */ $listTag ?>>
+            </details>
+            </li>
+    <?php endif; ?>
+</<?= /* @noEscape */ $listTag ?>>
+<?php if ($filterForm) : ?>
+</fieldset>
+<?php endif; ?>

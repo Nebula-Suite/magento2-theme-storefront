@@ -1,0 +1,49 @@
+<?php
+/**
+ * Nebula NFT — footer variant: simple (single row, copyright + links).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$logo = $block->getLogo();
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+/** @var \Nebula\NftCore\ViewModel\NewsletterBand|null $newsletterBand */
+$newsletterBand = $block->getNewsletterBand();
+$bandOn = $newsletterBand && $newsletterBand->isEnabled();
+$showSignup = !$bandOn && (!$themeConfig || $themeConfig->newsletterActive());
+?>
+<div class="footer-simple <?= $escaper->escapeHtml($themeConfig ? $themeConfig->footerBgClass() : 'bg-bg') ?>">
+    <div class="container">
+        <?php if ($logo && $logo->footerSrc() !== '') : ?>
+            <div class="footer-simple-logo">
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/logo.phtml', [
+                    'logo' => $logo,
+                    'context' => 'footer',
+                    'monochrome' => $logo->footerMonochrome(),
+                ]) ?>
+            </div>
+        <?php endif; ?>
+        <?php if ($showSignup) : ?>
+            <div class="footer-simple-signup">
+                <?= /* @noEscape */ $partial->render('Magento_Newsletter::partials/subscribe.phtml', []) ?>
+            </div>
+        <?php endif; ?>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-wordmark.phtml', ['theme_config' => $themeConfig]) ?>
+        <div class="footer-simple-bottom">
+            <?php $copyright = $themeConfig ? $themeConfig->footerCopyright() : ''; ?>
+            <?php if ($copyright !== '') : ?>
+                <p><?= $escaper->escapeHtml($copyright) ?></p>
+            <?php else : ?>
+                <p>&copy; <?= $escaper->escapeHtml(date('Y')) ?> <?= $escaper->escapeHtml(($themeConfig ? $themeConfig->storeName() : '') ?: __('Store')) ?>. <?= $escaper->escapeHtml(__('All rights reserved.')) ?></p>
+            <?php endif; ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-centre-text.phtml', ['theme_config' => $themeConfig]) ?>
+            <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Footer')) ?>">
+                <a href="<?= $escaper->escapeUrl($block->getUrl('search/term/popular')) ?>"><?= $escaper->escapeHtml(__('Search Terms')) ?></a>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('contact')) ?>"><?= $escaper->escapeHtml(__('Contact Us')) ?></a>
+            </nav>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-back-to-top.phtml', ['theme_config' => $themeConfig]) ?>
+        </div>
+    </div>
+</div>

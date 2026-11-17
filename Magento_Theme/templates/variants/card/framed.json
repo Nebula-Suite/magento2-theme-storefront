@@ -1,0 +1,13 @@
+{
+    "key": "framed",
+    "type": "card",
+    "label": "Framed — each card in a bordered box",
+    "default": false,
+    "order": 20,
+    "classes": {
+        "li": "group flex h-full flex-col card --framed"
+    },
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/card/framed.png"
+}

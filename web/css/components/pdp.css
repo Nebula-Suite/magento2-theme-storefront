@@ -1,0 +1,98 @@
+@layer components {
+
+    /* ---- Product detail page layout (.c-pdp) ----------------------------------- *
+     * Media | buy box split. Driven by a container query on `.c-pdp-page`, so the grid
+     * flips to two columns by its own available width (64rem, the lg intent). */
+    .c-pdp-page {
+        container: c-pdp / inline-size;
+        padding-block: calc(var(--spacing) * 8);
+        padding-inline: calc(var(--spacing) * 4);
+    }
+    @media (width >= 30rem) {
+        .c-pdp-page { padding-inline: calc(var(--spacing) * 6); }
+    }
+    @media (width >= 64rem) {
+        .c-pdp-page { padding-inline: calc(var(--spacing) * 8); }
+    }
+    .c-pdp { display: grid; gap: 2rem; }
+
+    /* Second row: Description | More-Information as a two-column pair (the two
+     * sections used to stack full-width below the buy-box). Shares the SAME
+     * `.c-pdp-page` query container as the media | buy-box grid above, so it flips at
+     * the same 64rem intent. Base = single implicit column (stacked). */
+    .c-pdp-detail { display: grid; gap: 2rem; align-items: start; }
+
+    @container c-pdp (inline-size >= 64rem) {
+        /* Symmetric media | buy-box split (faithful to lg:grid-cols-2 + lg:gap-12).
+         * `minmax(0,1fr)` lets each column shrink without overflow; `align-items:
+         * start` keeps the buy-box its natural height rather than stretching it to
+         * the media column. */
+        .c-pdp {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            --pdp-gap: 3rem;
+            gap: var(--pdp-gap);
+            align-items: start;
+        }
+
+        /* Description-weighted split: prose wants the width, the spec list is
+         * compact. `minmax(0, …)` lets both columns shrink without overflow. */
+        .c-pdp-detail {
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            gap: 3rem;
+        }
+
+        /* Vertical thumbnail rail on the media column. The `.gallery--rail-start`
+         * modifier only stands the rail up when the PDP is two-column (there is room
+         * beside the main frame); below 64rem it is inert and the gallery keeps its
+         * default stacked rail (thumbs below the main image). */
+        .gallery--rail-start { flex-direction: row; align-items: flex-start; }
+        .gallery--rail-start .gallery-frame { flex: 1 1 0; }
+        /* `contain: size` keeps the thumbs out of the row height, so stretch sizes the
+         * rail to the square frame and a long rail scrolls instead of running below it.
+         * The padding keeps the 2px active ring and focus outline inside the scrollport. */
+        .gallery--rail-start .gallery-thumbs {
+            order: -1;                              /* rail on the inline-start edge */
+            flex: 0 0 auto;
+            flex-direction: column;                 /* stack thumbs into one column */
+            flex-wrap: nowrap;
+            inline-size: clamp(3.5rem, 7cqi, 5rem);
+            align-self: stretch;
+            contain: size;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            padding: 3px;
+        }
+        /* Full-width, natural-height thumbs in the vertical rail (override the
+         * horizontal grow/cap). */
+        .gallery--rail-start .gallery-thumbs > li {
+            flex: 0 0 auto;
+            max-inline-size: none;
+        }
+
+        /* `thumbs-below` gallery layout. The root always carries `gallery--rail-start`,
+         * so these rules undo the vertical rail above and keep the narrow layout. */
+        .gallery--thumbs-below { flex-direction: column; align-items: stretch; }
+        .gallery--thumbs-below .gallery-frame { flex: 0 1 auto; }
+        .gallery--thumbs-below .gallery-thumbs {
+            order: 0;
+            flex: 0 1 auto;
+            flex-direction: row;
+            flex-wrap: wrap;
+            inline-size: auto;
+            align-self: auto;
+            contain: none;
+            overflow: visible;
+            padding: 0;
+        }
+        .gallery--thumbs-below .gallery-thumbs > li {
+            flex: 1 1 4rem;
+            max-inline-size: 6rem;
+        }
+
+        /* The root always carries `gallery--rail-start`; the slider has no rail to stand up. */
+        .gallery--slider { flex-direction: column; align-items: stretch; }
+        .gallery--slider .gallery-frame { flex: 0 1 auto; }
+    }
+
+}

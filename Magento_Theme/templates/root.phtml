@@ -1,0 +1,83 @@
+<?php
+/**
+ * Nebula NFT — root template.
+ *
+ * Owns the entire HTML shell. No RequireJS, no jQuery, no KnockoutJS, no LESS —
+ * on any page, checkout included (M5 made checkout native). NFT follows Hyva's
+ * stricter model: legacy JS is never loaded and never shimmed.
+ *
+ * Rendered by \Magento\Framework\View\Result\Page::renderPage(), which does
+ * extract($viewVars) + include — there is NO $block here. $this is the Page result.
+ *
+ * Available vars (from \Magento\Framework\View\Result\Page::render):
+ * $htmlAttributes, $headAttributes, $bodyAttributes,
+ * $headContent, $headCritical, $headAssets, $headAdditional,
+ * $requireJs, $loaderIcon, $layoutContent
+ *
+ * @var \Magento\Framework\View\Result\Page $this
+ */
+
+$assets = $this->getLayout()->createBlock(\Nebula\NftCore\Block\Assets::class);
+
+// Stock catalog_product_view puts a Product itemscope on <body>; it follows the PDP microdata switch.
+$pdp = $this->getLayout()->getBlock('product.info');
+if ($pdp && $pdp->getData('schema_microdata') === false) {
+    $bodyAttributes = trim((string) preg_replace('/\s*\b(?:itemscope|itemtype)\b(?:="[^"]*")?/', '', (string) $bodyAttributes));
+}
+?>
+<!doctype html>
+<html <?= /* @noEscape */ $htmlAttributes ?>>
+<head <?= /* @noEscape */ $headAttributes ?>>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>[x-cloak]{display:none!important}</style>
+    <?php /* Vite HMR client (developer mode only, when `nebula:nft:vite-hmr
+           --enable` is set) — loaded before the entry modules so hot updates work. */ ?>
+    <?= /* @noEscape */ $assets->hmrClient() ?>
+    <?php /* NFT loads no RequireJS on any page — checkout is native (M5), so the
+           legacy require.js bridge is gone and $requireJs is never emitted. */ ?>
+    <?= /* @noEscape */ $headContent ?>
+    <?= /* @noEscape */ $headCritical ?>
+    <?= /* @noEscape */ $headAssets ?>
+    <?= /* @noEscape */ $headAdditional ?>
+    <?php /* The active skin's font preloads (and its remote font stylesheet, if it names one),
+           ahead of the stylesheets whose @font-face rules would otherwise start them late. */ ?>
+    <?= /* @noEscape */ $assets->skinFonts() ?>
+    <?php /* Module stylesheets (view/frontend/web/css/module.css), the supported way for
+           a module to style its own templates: plain token-consuming CSS Magento serves,
+           so it needs no theme edit, no layout XML and no Node. */ ?>
+    <?= /* @noEscape */ $assets->moduleStylesheets() ?>
+    <?= /* @noEscape */ $assets->stylesheets() ?>
+    <?php /* Brand-colour override + dark-mode no-flash setter. Rendered here
+           (not via head.additional, which the base-layout reset strips). */ ?>
+    <?= /* @noEscape */ $this->getLayout()
+        ->createBlock(\Nebula\NftCore\Block\ThemeHead::class)
+        ->setTemplate('Magento_Theme::partials/theme-head.phtml')
+        ->toHtml() ?>
+</head>
+<body <?= /* @noEscape */ $bodyAttributes ?>>
+    <?= /* @noEscape */ $layoutContent ?>
+    <?php /* JS globals island (base URL, store/website, locale, cookie config) —
+           read once by the theme JS; emitted before the core bundle. */ ?>
+    <?= /* @noEscape */ $this->getLayout()
+        ->createBlock(\Nebula\NftCore\Block\Globals::class)
+        ->setTemplate('Magento_Theme::partials/globals.phtml')
+        ->toHtml() ?>
+    <?php /* Default private-content section data (JSON island) for the
+           customerData Alpine store — read before the core bundle runs so the
+           header paints with no flash on a cache-cold page. */ ?>
+    <?= /* @noEscape */ $this->getLayout()
+        ->createBlock(\Nebula\NftCore\Block\SectionData::class)
+        ->setTemplate('Magento_Theme::partials/section-data.phtml')
+        ->toHtml() ?>
+    <?= /* @noEscape */ $assets->moduleScript('ts/core.ts') ?>
+    <?php /* Module bundles (view/frontend/web/js/module.js), the supported way for a module
+           to register Alpine components. After the core tag on purpose: both are deferred
+           ES modules, so these run before DOMContentLoaded — which is when core.ts calls
+           Alpine.start() — with window.Alpine already set. */ ?>
+    <?= /* @noEscape */ $assets->moduleScripts() ?>
+    <?php /* Browser Speculation Rules are delivered via the Speculation-Rules
+           response header (external ruleset at nft/speculation/rules), added by
+           Plugin\AddSpeculationRulesHeader — no inline script, CSP-clean. */ ?>
+</body>
+</html>

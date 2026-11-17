@@ -1,0 +1,43 @@
+<?php
+/**
+ * Nebula NFT — store-view / language switcher (Tier 1 set #10).
+ *
+ * Popover dropdown (zero JS, Escape and light dismiss built in): the current store view is the
+ * trigger, the other views in the group are plain GET links into core's switch flow
+ * (stores/store/redirect, then stores/store/switch), which sets the store cookie
+ * so the choice survives the next page.
+ * Self-suppresses unless the group has more than one store view. Replaces the
+ * legacy data-mage-init dropdown widget + data-post payload; the deprecated
+ * flags <select> is not ported.
+ *
+ * @var \Magento\Store\Block\Switcher $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$stores = $block->getStores();
+if (count($stores) <= 1) {
+    return;
+}
+$currentStoreId = (int) $block->getCurrentStoreId();
+$panelId = 'nft-language-panel-' . $block->getNameInLayout();
+?>
+<button type="button" popovertarget="<?= $escaper->escapeHtmlAttr($panelId) ?>"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-md p-2 text-sm font-medium text-fg hover:bg-muted/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+    <?php foreach ($stores as $store) : ?>
+    <?php if ((int) $store->getId() === $currentStoreId) :
+    ?><?= $escaper->escapeHtml($store->getName()) ?><?php endif; ?>
+    <?php endforeach; ?>
+    <span aria-hidden="true" class="text-xs text-muted">&#9662;</span>
+</button>
+<div id="<?= $escaper->escapeHtmlAttr($panelId) ?>" popover class="c-switcher-panel">
+    <?php foreach ($stores as $store) : ?>
+        <?php
+        // Core's own switch payload sent as a GET: a bare ?___store link selects the view for one request only.
+        $switch = json_decode($block->getTargetStorePostData($store), true);
+        $switchUrl = $switch['action'] . (str_contains($switch['action'], '?') ? '&' : '?') . http_build_query($switch['data']);
+        ?>
+        <a href="<?= $escaper->escapeUrl($switchUrl) ?>"
+           class="block px-4 py-2 hover:bg-muted/10 <?= (int) $store->getId() === $currentStoreId ? 'font-semibold text-accent' : 'text-fg' ?>">
+            <?= $escaper->escapeHtml($store->getName()) ?>
+        </a>
+    <?php endforeach; ?>
+</div>

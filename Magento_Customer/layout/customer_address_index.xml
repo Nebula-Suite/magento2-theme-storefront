@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — address book list (gap fill). Uses the customer_account shell.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Customer\Block\Address\Book" name="address_book" template="Magento_Customer::address/book.phtml" cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>

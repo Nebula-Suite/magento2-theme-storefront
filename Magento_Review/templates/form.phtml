@@ -1,0 +1,115 @@
+<?php
+/**
+ * Nebula NFT — write-a-review form (Tier 1 set #5).
+ *
+ * Tailwind form posting ratings[<ratingId>] + nickname/title/detail. The star
+ * rating input is the nftReview Alpine component (interactive stars, validates
+ * that every required rating is set before submit). Native POST; success/error
+ * surfaces via nftMessages after the redirect. All legacy markup dropped
+ * (data-bind scope, data-validate, the Magento_Ui/error-placement/validate/
+ * submit-review x-magento-init).
+ *
+ * @var \Magento\Review\Block\Form $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+$field = fn(array $data) => $partial->render('Magento_Theme::partials/form-field.phtml', $data);
+
+/** @var \Nebula\NftCore\ViewModel\ReCaptcha|null $recaptcha */
+$recaptcha = $block->getData('recaptcha');
+$rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_PRODUCT_REVIEW;
+$rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
+/** @var \Nebula\NftCore\ViewModel\CatalogConfig|null $catalogConfig */
+$catalogConfig = $block->getData('catalog_config');
+$disclosure = $block->getAllowWriteReviewFlag() && $catalogConfig && $catalogConfig->reviewFormDisclosure();
+$rcAttr = $rcOn
+    ? ' data-nft-recaptcha data-recaptcha-sitekey="' . $escaper->escapeHtmlAttr($recaptcha->getSiteKey($rcFormId))
+        . '" data-recaptcha-action="' . $escaper->escapeHtmlAttr($rcFormId) . '"'
+    : '';
+?>
+<?php if ($disclosure) : ?>
+<details id="review-form" class="review-form" data-nft-review-disclosure>
+    <summary>
+        <?= $escaper->escapeHtml($catalogConfig->reviewFormDisclosureLabel()) ?>
+    </summary>
+<?php else : ?>
+<div id="review-form" class="review-form">
+    <h2><?= $escaper->escapeHtml(__('Write Your Own Review')) ?></h2>
+<?php endif; ?>
+
+    <?php if (!$block->getAllowWriteReviewFlag()) : ?>
+        <p>
+            <?= $escaper->escapeHtml(__('Only registered users can write reviews.')) ?>
+            <a href="<?= $escaper->escapeUrl($block->getLoginLink()) ?>"><?= $escaper->escapeHtml(__('Sign in')) ?></a>
+            <?= $escaper->escapeHtml(__('or')) ?>
+            <a href="<?= $escaper->escapeUrl($block->getRegisterUrl()) ?>"><?= $escaper->escapeHtml(__('create an account')) ?></a>.
+        </p>
+    <?php else : ?>
+        <?php
+        $ratings = $block->getRatings();
+        $ratingIds = [];
+        if ($ratings) {
+            foreach ($ratings as $r) {
+                $ratingIds[] = (int) $r->getId();
+            }
+        }
+        ?>
+        <form action="<?= $escaper->escapeUrl($block->getAction()) ?>" method="post"
+              x-data="nftReview"
+              @submit="validate"<?= /* @noEscape */ $rcAttr ?>>
+            <p><?= $escaper->escapeHtml(__("You're reviewing:")) ?>
+                <strong><?= $escaper->escapeHtml($block->getProductInfo()->getName()) ?></strong>
+            </p>
+
+            <?php if ($ratings && $ratings->getSize()) : ?>
+                <fieldset class="field">
+                    <legend><?= $escaper->escapeHtml(__('Your Rating')) ?> <span class="field-required">*</span></legend>
+                    <?php foreach ($ratings as $rating) : ?>
+                        <?php $rid = (int) $rating->getId(); ?>
+                        <div data-rating>
+                            <span><?= $escaper->escapeHtml($rating->getRatingCode()) ?></span>
+                            <input type="hidden" name="ratings[<?= $rid ?>]" :value="selected[<?= $rid ?>] || ''" :aria-invalid="needsRating">
+                            <?php // Fylgja-UI `rating` component (input variant): the star buttons share the
+                                  // display rating's token vocabulary (accent filled / border empty). nftReview
+                                  // toggles the fill via the `--on` modifier (CSP-safe single expression). ?>
+                            <div class="rating-input" @mouseleave="hover[<?= $rid ?>] = 0">
+                                <?php foreach ($rating->getOptions() as $option) : ?>
+                                    <?php $val = (int) $option->getValue();
+$oid = (int) $option->getId(); ?>
+                                    <button type="button"
+                                            @click="set(<?= $rid ?>, <?= $val ?>, <?= $oid ?>)"
+                                            @mouseenter="hover[<?= $rid ?>] = <?= $val ?>"
+                                            :class="isFilled(<?= $rid ?>, <?= $val ?>) ? '--on' : ''"
+                                            aria-label="<?= $escaper->escapeHtmlAttr(__('%1 stars', $val)) ?>">&#9733;</button>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                    <p id="rating-error" role="alert" class="field-error-message"><?= $escaper->escapeHtml(__('Please rate every item.')) ?></p>
+                </fieldset>
+            <?php endif; ?>
+
+            <?= /* @noEscape */ $field(['name' => 'nickname', 'label' => __('Nickname'), 'required' => true]) ?>
+            <?= /* @noEscape */ $field(['name' => 'title', 'label' => __('Summary'), 'required' => true]) ?>
+
+            <div class="c-field">
+                <label for="review_field" class="c-label"><?= $escaper->escapeHtml(__('Review')) ?> <span class="field-required">*</span></label>
+                <textarea name="detail" id="review_field" rows="4" required class="c-input"></textarea>
+            </div>
+
+            <?php if ($rcOn) : ?>
+                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
+            <?php endif; ?>
+            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Submit Review'), 'variant' => 'primary']) ?>
+            <?php // ratings JSON island + form_key relocated LAST so the `.flow` form's first VISIBLE
+                  // child has no spurious top margin (hidden-input-first gotcha). nftReview's readConfig
+                  // finds the island via `:scope > script` (direct-child but position-independent). ?>
+            <script type="application/json"><?= /* @noEscape */ json_encode($ratingIds, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        </form>
+    <?php endif; ?>
+<?php if ($disclosure) : ?>
+</details>
+<?php else : ?>
+</div>
+<?php endif; ?>

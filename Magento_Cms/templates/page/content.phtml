@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * Nebula NFT — CMS page content region.
+ *
+ * A section needs an accessible name to be a landmark, so it always gets one: aria-labelledby
+ * the first heading in the content (an id is added when the heading has none), else aria-label
+ * from the CMS page title.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$html = $block->getChildHtml('', false);
+if (trim($html) === '') {
+    return;
+}
+
+$labelledBy = '';
+
+if (preg_match('/<h[1-6]\b[^>]*>/i', $html, $match)) {
+    if (preg_match('/\sid=(["\'])([^"\']+)\1/i', $match[0], $idMatch)) {
+        $labelledBy = $idMatch[2];
+    } else {
+        $labelledBy = 'cms-page-heading';
+        $tag = preg_replace('/^<(h[1-6])\b/i', '<$1 id="' . $labelledBy . '"', $match[0]);
+        $html = substr_replace($html, $tag, (int) strpos($html, $match[0]), strlen($match[0]));
+    }
+}
+
+if ($labelledBy !== '') {
+    $nameAttr = 'aria-labelledby="' . $escaper->escapeHtmlAttr($labelledBy) . '"';
+} else {
+    $pageBlock = $block->getLayout()->getBlock('cms_page');
+    $label = $pageBlock ? trim((string) $pageBlock->getPage()->getTitle()) : '';
+    $nameAttr = 'aria-label="' . $escaper->escapeHtmlAttr($label !== '' ? $label : __('Page content')) . '"';
+}
+?>
+<section class="cms-content cms-page-content" <?= /* @noEscape */ $nameAttr ?>>
+    <?= /* @noEscape */ $html ?>
+</section>

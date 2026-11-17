@@ -1,0 +1,52 @@
+<?php
+/**
+ * Nebula NFT — dashboard recent orders (the five newest).
+ *
+ * @var \Magento\Sales\Block\Order\Recent $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$orders = $block->getOrders();
+/** @var \Magento\OrderCancellationUi\ViewModel\Config|null $cancellation */
+$cancellation = $block->getData('view_model');
+?>
+<section class="sales-recent">
+    <header>
+        <h2><?= $escaper->escapeHtml(__('Recent Orders')) ?></h2>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/history')) ?>">
+            <?= $escaper->escapeHtml(__('View All')) ?>
+        </a>
+    </header>
+    <?php if (!$orders || !count($orders)) : ?>
+        <p><?= $escaper->escapeHtml(__('You have placed no orders.')) ?></p>
+    <?php else : ?>
+        <div tabindex="0" role="region" class="account-scroll" aria-label="<?= $escaper->escapeHtmlAttr(__('Recent orders')) ?>">
+            <table class="account-table">
+                <thead>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Order #')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Date')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Total')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($orders as $order) : ?>
+                        <tr>
+                            <td>#<?= $escaper->escapeHtml($order->getRealOrderId()) ?></td>
+                            <td><?= $escaper->escapeHtml($block->formatDate($order->getCreatedAt())) ?></td>
+                            <td><?= /* @noEscape */ $order->formatPrice($order->getGrandTotal()) ?></td>
+                            <td><?= $escaper->escapeHtml($order->getStatusLabel()) ?></td>
+                            <td>
+                                <a href="<?= $escaper->escapeUrl($block->getViewUrl($order)) ?>"><?= $escaper->escapeHtml(__('View')) ?></a>
+                                <?php if ($cancellation && $cancellation->canCancel((int) $order->getId())) : ?>
+                                    <a href="<?= $escaper->escapeUrl($block->getViewUrl($order)) ?>" data-tone="danger"><?= $escaper->escapeHtml(__('Cancel')) ?></a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>

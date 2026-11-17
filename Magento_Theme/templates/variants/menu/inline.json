@@ -1,0 +1,13 @@
+{
+    "key": "inline",
+    "type": "menu",
+    "label": "Inline — centered links",
+    "template": "Magento_Theme::variants/menu/inline.phtml",
+    "default": true,
+    "order": 10,
+    "bundle": "core",
+    "viewModels": ["navigation", "icons"],
+    "adaptation": "native",
+    "source": "",
+    "preview": "Nebula_NftCore::images/variants/menu/inline.png"
+}

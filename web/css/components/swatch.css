@@ -1,0 +1,141 @@
+@layer components {
+
+    /* Swatch chip: one chrome for the three swatch surfaces:
+     * the PDP/card picker radios (swatch-group.phtml), the listing card's static
+     * dots (list/card.phtml) and the layered-nav filter chips (layered/renderer.phtml).
+     * A picker chip is a <label> around a native radio: checked, focus and disabled
+     * are read with :has() from the radio, and only the clash state is an attribute
+     * (data-muted), so selection needs no ring-* vocabulary. Size comes from
+     * view.xml swatch_image through --swatch-image-w/h (Block\SwatchSize, set on each
+     * swatch group); --compact chips (cards, layered nav) scale it by
+     * --swatch-compact-scale. Shape (rounded-full/rounded-md, px) stays in the
+     * templates. The ring is a
+     * box-shadow so it follows each chip's border-radius; selected reproduces
+     * ring-2/ring-accent/ring-offset-2, link hover and focus reproduce the
+     * layered-nav ring-2/ring-offset-1. The layered chips traded their inset
+     * border for this shared outset ring, which unifies them with the picker. */
+    .c-swatch {
+        --_swatch-w: var(--swatch-image-w, 36px);
+        --_swatch-h: var(--swatch-image-h, 36px);
+        position: relative;
+        display: inline-flex;
+        width: var(--_swatch-w);
+        height: var(--_swatch-h);
+        align-items: center;
+        justify-content: center;
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 0 0 1px var(--color-border, #e5e7eb);
+        transition: box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    label.c-swatch {
+        cursor: pointer;
+    }
+    .c-swatch,
+    .c-swatch-tip > span {
+        background-color: var(--swatch-bg);
+        background-image: var(--swatch-img);
+    }
+    .c-swatch-group {
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+    /* Visually hidden, still focusable and still announced. */
+    .c-swatch > input {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .c-swatch.--compact {
+        --_swatch-w: calc(var(--swatch-image-w, 36px) * var(--swatch-compact-scale, 0.78));
+        --_swatch-h: calc(var(--swatch-image-h, 36px) * var(--swatch-compact-scale, 0.78));
+    }
+    .c-swatch.--text {
+        width: auto;
+        min-width: var(--_swatch-w);
+    }
+    .c-swatch:has(> input:checked) {
+        box-shadow:
+            0 0 0 2px var(--color-bg, #ffffff),
+            0 0 0 4px var(--color-accent, #1e3a8a);
+    }
+    .c-swatch[data-muted] {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+    /* A picker option that only clashes with another choice looks unavailable but still takes the click. */
+    .c-swatch[data-muted]:has(> input:enabled) {
+        cursor: pointer;
+    }
+    /* A box-shadow cannot be dashed, so the unavailable ring is an outline; the solid ring
+     * has to go or it shows through the dash gaps. A selected option keeps its accent ring. */
+    .c-swatch[data-muted]:where(:not(:has(> input:checked))) {
+        box-shadow: none;
+        outline: 1px dashed var(--color-fg, #111827);
+    }
+    @media (hover: hover) {
+        a.c-swatch:hover {
+            box-shadow:
+                0 0 0 1px var(--color-bg, #ffffff),
+                0 0 0 3px var(--color-accent, #1e3a8a);
+        }
+    }
+    /* Hover preview of a colour or image swatch: the fill at the swatch_thumb size with its label. Only a pointer that can
+     * hover gets it; on touch the first tap would otherwise show a tooltip instead of choosing. */
+    .c-swatch-tip {
+        display: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .c-swatch:hover > .c-swatch-tip {
+            position: absolute;
+            bottom: calc(100% + 0.5rem);
+            left: 50%;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem;
+            translate: -50% 0;
+            border-radius: var(--radius-control, 0.25rem);
+            background: var(--color-surface, #ffffff);
+            box-shadow: var(--shadow-pop, 0 4px 12px rgb(0 0 0 / 0.15));
+            color: var(--color-fg, #111827);
+            font-size: 0.75rem;
+            line-height: 1rem;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+    }
+    .c-swatch-tip > span {
+        width: var(--swatch-thumb-w, 5rem);
+        height: var(--swatch-thumb-h, 5rem);
+        border-radius: var(--radius-control, 0.25rem);
+        background-size: cover;
+        background-position: center;
+    }
+    a.c-swatch:focus-visible {
+        outline: none;
+        box-shadow:
+            0 0 0 1px var(--color-bg, #ffffff),
+            0 0 0 3px var(--color-accent, #1e3a8a);
+    }
+    /* Outside the selected ring, so a focused chip reads as focused whether or not it is checked. */
+    .c-swatch:has(> input:focus-visible) {
+        outline: 2px solid var(--ring-focus, var(--color-accent, #1e3a8a));
+        outline-offset: 6px;
+    }
+    /* Forced colours drop box-shadow, which would erase the selected ring. */
+    @media (forced-colors: active) {
+        .c-swatch:has(> input:checked) {
+            outline: 3px solid Highlight;
+            outline-offset: 2px;
+        }
+    }
+
+}

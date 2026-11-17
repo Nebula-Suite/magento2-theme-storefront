@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Added by Nebula\NftCore\Observer\HomeThemeSections when the hero stays above content that prints the h1.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="nft.home.hero">
+            <arguments>
+                <argument name="title_tag" xsi:type="string">h2</argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

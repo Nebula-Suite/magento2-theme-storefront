@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — "Orders and Returns", the guest order lookup.
+ * The base layout reset strips core's guest.form block, which left the page with a breadcrumb and
+ * nothing to fill in. Re-add it with the theme's form template.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="nft_content_section"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Sales\Block\Widget\Guest\Form" name="guest.form" template="Magento_Sales::guest/form.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

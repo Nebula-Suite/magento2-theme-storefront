@@ -1,0 +1,54 @@
+<?php
+/**
+ * Nebula NFT — home hero.
+ *
+ * Composed via the JSON page definition (nft-layout). A brand panel: .c-hero
+ * (css/authored-content.css) consumes the token contract, so the admin brand
+ * override and colour mode reach it. The call to action opens the first menu
+ * category, and is left out on a store with no categories in the menu.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Nebula\NftCore\ViewModel\Navigation $navigation
+ */
+$navigation = $block->getData('navigation');
+$menu = $navigation ? $navigation->getMenuTree(1) : [];
+$shopUrl = $menu[0]['url'] ?? '';
+$titleTag = $block->getData('title_tag') === 'h2' ? 'h2' : 'h1';
+?>
+<section class="c-hero" aria-labelledby="home-hero-title">
+    <div class="container px-(--page-gutter)">
+        <div>
+            <p><?= $escaper->escapeHtml(__('New season, new arrivals')) ?></p>
+            <<?= /* @noEscape */ $titleTag ?> id="home-hero-title">
+                <?= $escaper->escapeHtml(__('Everyday essentials, made to last')) ?>
+            </<?= /* @noEscape */ $titleTag ?>>
+            <p>
+                <?= $escaper->escapeHtml(__('Thoughtfully chosen products, honest prices and delivery you can count on. Find something you will keep coming back to.')) ?>
+            </p>
+            <?php if ($shopUrl !== '') : ?>
+                <div>
+                    <a href="<?= $escaper->escapeUrl($shopUrl) ?>">
+                        <?= $escaper->escapeHtml(__('Start shopping')) ?>
+                    </a>
+                </div>
+            <?php endif; ?>
+        </div>
+        <svg viewBox="0 0 400 320" fill="none" aria-hidden="true" focusable="false">
+            <circle cx="300" cy="90" r="70" fill="currentColor" opacity="0.08"/>
+            <circle cx="90" cy="250" r="46" fill="currentColor" opacity="0.06"/>
+            <rect x="60" y="60" width="150" height="190" rx="18" fill="currentColor" opacity="0.12"/>
+            <rect x="80" y="80" width="110" height="100" rx="10" fill="currentColor" opacity="0.18"/>
+            <rect x="80" y="196" width="80" height="10" rx="5" fill="currentColor" opacity="0.35"/>
+            <rect x="80" y="216" width="50" height="10" rx="5" fill="currentColor" opacity="0.2"/>
+            <rect x="190" y="110" width="150" height="190" rx="18" fill="currentColor" opacity="0.16"/>
+            <rect x="210" y="130" width="110" height="100" rx="10" fill="currentColor" opacity="0.24"/>
+            <path d="M232 205l24-30 18 22 12-14 24 22z" fill="currentColor" opacity="0.4"/>
+            <circle cx="296" cy="156" r="10" fill="currentColor" opacity="0.4"/>
+            <rect x="210" y="246" width="80" height="10" rx="5" fill="currentColor" opacity="0.45"/>
+            <rect x="210" y="266" width="50" height="10" rx="5" fill="currentColor" opacity="0.25"/>
+            <circle cx="330" cy="278" r="16" fill="currentColor" opacity="0.5"/>
+            <path d="M323 278h14m-7-7v14" stroke="var(--color-primary, #111827)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+    </div>
+</section>

@@ -1,0 +1,20 @@
+/* Reduced motion, honoured estate-wide. Global rather than per component, so the
+ * next transition is covered without a list to keep in sync. Imported into utilities:
+ * `:is(#nft-reduced-motion, *)` carries ID weight, so it beats every utility such as
+ * `duration-200` in that layer. Alpine's
+ * x-transition writes inline styles that no author rule beats; ts/reduced-motion.ts skips
+ * those transitions instead. */
+@media (prefers-reduced-motion: reduce) {
+    :is(#nft-reduced-motion, *),
+    :is(#nft-reduced-motion, *)::before,
+    :is(#nft-reduced-motion, *)::after {
+        transition-duration: 0s;
+        transition-delay: 0s;
+        animation-duration: 0.01ms;
+        animation-delay: 0s;
+        animation-iteration-count: 1;
+    }
+    :root:is(#nft-reduced-motion, *) {
+        scroll-behavior: auto;
+    }
+}

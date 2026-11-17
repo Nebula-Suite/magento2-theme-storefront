@@ -1,0 +1,37 @@
+<?php
+/**
+ * Nebula NFT — empty cart block, from the Nebula NFT > Cart settings. Renders nothing when none
+ * are set, so cart.phtml keeps the stock message.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\CartConfig $cartConfig */
+$cartConfig = $block->getData('cart_config');
+if (!$cartConfig->hasEmptyBlock()) {
+    return;
+}
+$title = $cartConfig->emptyTitle();
+$message = $cartConfig->emptyMessage();
+$buttonLabel = $cartConfig->emptyButtonLabel();
+$image = $cartConfig->emptyImageUrl();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<div class="cart-empty<?= $image !== '' ? ' cart-empty--split' : '' ?>">
+    <?php if ($image !== '') : ?>
+        <img src="<?= $escaper->escapeUrl($image) ?>" alt="" loading="lazy" decoding="async">
+        <div>
+    <?php endif; ?>
+    <?php if ($title !== '') : ?>
+        <h2><?= $escaper->escapeHtml($title) ?></h2>
+    <?php endif; ?>
+    <?php if ($message !== '') : ?>
+        <p><?= $escaper->escapeHtml($message) ?></p>
+    <?php endif; ?>
+    <?php if ($buttonLabel !== '') : ?>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => $buttonLabel, 'href' => $cartConfig->emptyButtonUrl(), 'variant' => 'primary', 'size' => 'md']) ?>
+    <?php endif; ?>
+    <?php if ($image !== '') : ?>
+        </div>
+    <?php endif; ?>
+</div>

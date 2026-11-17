@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * Nebula NFT — the page's main content region.
+ *
+ * A section is a landmark only with an accessible name, so it always gets one: aria-labelledby
+ * the first H1 in the content (an id is added when it has none), else the page title H1 rendered
+ * above the columns, else aria-label from the page heading.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$html = $block->getChildHtml('', false);
+if (trim($html) === '') {
+    return;
+}
+$labelledBy = '';
+$label = '';
+
+if (preg_match('/<h1\b[^>]*>/i', $html, $match)) {
+    if (preg_match('/\sid=(["\'])([^"\']+)\1/i', $match[0], $idMatch)) {
+        $labelledBy = $idMatch[2];
+    } else {
+        $labelledBy = 'page-content-heading';
+        $tag = preg_replace('/^<h1\b/i', '<h1 id="' . $labelledBy . '"', $match[0]);
+        $html = substr_replace($html, $tag, (int) strpos($html, $match[0]), strlen($match[0]));
+    }
+} else {
+    foreach (['page.main.title', 'nft.order.title'] as $name) {
+        $title = $block->getLayout()->getBlock($name);
+        $heading = $title ? trim((string) $title->getPageHeading()) : '';
+        if ($heading !== '') {
+            $labelledBy = (string) ($title->getId() ?: 'page-title-heading');
+            $label = $heading;
+            break;
+        }
+    }
+}
+$nameAttr = $labelledBy !== ''
+    ? 'aria-labelledby="' . $escaper->escapeHtmlAttr($labelledBy) . '"'
+    : 'aria-label="' . $escaper->escapeHtmlAttr($label !== '' ? $label : (string) __('Page content')) . '"';
+?>
+<section class="page-content" <?= /* @noEscape */ $nameAttr ?>>
+    <?= /* @noEscape */ $html ?>
+</section>

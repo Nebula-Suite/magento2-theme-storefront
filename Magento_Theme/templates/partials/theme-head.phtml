@@ -1,0 +1,52 @@
+<?php
+/**
+ * Nebula NFT — theme head.
+ *
+ * Rendered into <head> from root.phtml, after the stylesheets. Two jobs:
+ *  1. The skin and brand-colour CSS custom properties as one :root{…} <style>
+ *     element (Block\ThemeHead::rootVarsCss()). Rendered through $secureRenderer,
+ *     which adds the sha256 of that exact content to style-src for this response;
+ *     Plugin\PageCachePolicies replays it on a full-page-cache hit. The content
+ *     changes only when config or the skin changes, and those flush the FPC. It
+ *     sits after the stylesheets on purpose: tokens.css declares the defaults on
+ *     an unlayered :root, and a rule of equal specificity has to come later to win.
+ *  2. Set the .dark class on <html> before paint (no flash), from the visitor's
+ *     stored choice, else the configured default / OS preference. The configured
+ *     default is read from <html data-color-mode> (set server-side by
+ *     Observer\SetColorModeAttribute), NOT interpolated into the JS — so this
+ *     script is byte-constant and its sha256 is whitelisted in
+ *     magento2-nft-core/etc/csp_whitelist.xml (FPC/Varnish-safe; a per-request
+ *     nonce cannot survive edge caching). If you edit this script, regenerate the
+ *     hash — see the comment in csp_whitelist.xml.
+ *
+ * @var \Nebula\NftCore\Block\ThemeHead $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getThemeConfig();
+if (!$themeConfig) {
+    return;
+}
+$inline = $block->getInlineScript();
+$rootVars = $block->rootVarsCss();
+?>
+<?php if ($rootVars !== '') : ?>
+<?= /* @noEscape */ $secureRenderer->renderTag('style', [], $rootVars, false) ?>
+<?php endif; ?>
+<?php $inline->begin(); ?>
+<script>
+(function () {
+    try {
+        var el = document.documentElement;
+        var stored = localStorage.getItem('nft-color-mode');
+        var configured = el.getAttribute('data-color-mode') || 'light';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = stored ? stored === 'dark' : (configured === 'dark' || (configured === 'auto' && prefersDark));
+        if (dark) {
+            el.classList.add('dark');
+        }
+    } catch (e) {}
+})();
+</script>
+<?= /* @noEscape */ $inline->end() ?>

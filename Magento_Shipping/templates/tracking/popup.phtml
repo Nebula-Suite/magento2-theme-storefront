@@ -1,0 +1,112 @@
+<?php
+/**
+ * Nebula NFT — tracking view body (Tier 1 set #9).
+ *
+ * Serves both the standalone layout="empty" page (no-JS new tab) and the body
+ * fetched into the in-page tracking <dialog>. Renders the per-track details and
+ * progress history as tables, plus empty-states. No window.close
+ * button, no jQuery — it must not assume a popup-window context.
+ *
+ * @var \Magento\Shipping\Block\Tracking\Popup $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$results = $block->getTrackingInfo();
+?>
+<div class="tracking">
+    <?php if (empty($results)) : ?>
+        <p><?= $escaper->escapeHtml(__('There is no tracking available.')) ?></p>
+    <?php else : ?>
+        <?php foreach ($results as $shipId => $tracks) : ?>
+            <?php if ($shipId) : ?>
+                <h3><?= $escaper->escapeHtml(__('Shipment #%1', $shipId)) ?></h3>
+            <?php endif; ?>
+            <?php if (empty($tracks)) : ?>
+                <p><?= $escaper->escapeHtml(__('There is no tracking available for this shipment.')) ?></p>
+            <?php else : ?>
+                <?php foreach ($tracks as $track) : ?>
+                    <?php $isObject = is_object($track); ?>
+                    <div class="tracking-box">
+                        <table class="tracking-facts">
+                            <tbody>
+                            <?php if ($isObject) : ?>
+                                <tr>
+                                    <th><?= $escaper->escapeHtml(__('Tracking Number')) ?></th>
+                                    <td><?= $escaper->escapeHtml($track->getTracking()) ?></td>
+                                </tr>
+                                <?php if ($track->getCarrierTitle()) : ?>
+                                    <tr>
+                                        <th><?= $escaper->escapeHtml(__('Carrier')) ?></th>
+                                        <td><?= $escaper->escapeHtml($track->getCarrierTitle()) ?></td>
+                                    </tr>
+                                <?php endif; ?>
+                                <?php if ($track->getErrorMessage()) : ?>
+                                    <tr>
+                                        <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                                        <td><?= $escaper->escapeHtml(__('Tracking information is currently not available.')) ?></td>
+                                    </tr>
+                                <?php elseif ($track->getTrackSummary()) : ?>
+                                    <tr>
+                                        <th><?= $escaper->escapeHtml(__('Info')) ?></th>
+                                        <td><?= $escaper->escapeHtml($track->getTrackSummary()) ?></td>
+                                    </tr>
+                                <?php else : ?>
+                                    <?php foreach (['Status' => 'getStatus', 'Signed by' => 'getSignedby', 'Delivered to' => 'getDeliveryLocation', 'Service' => 'getService'] as $label => $getter) : ?>
+                                        <?php if (!empty($track->$getter())) : ?>
+                                            <tr>
+                                                <th><?= $escaper->escapeHtml(__($label)) ?></th>
+                                                <td><?= $escaper->escapeHtml($track->$getter()) ?></td>
+                                            </tr>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                    <?php if ($track->getDeliverydate()) : ?>
+                                        <tr>
+                                            <th><?= $escaper->escapeHtml($block->getDeliveryDateTitle()->getTitle($track)) ?></th>
+                                            <td><?= /* @noEscape */ $block->formatDeliveryDateTime($track->getDeliverydate(), $track->getDeliverytime()) ?></td>
+                                        </tr>
+                                    <?php endif; ?>
+                                    <?php if ($track->getUrl()) : ?>
+                                        <tr>
+                                            <th><?= $escaper->escapeHtml(__('Track')) ?></th>
+                                            <td><a href="<?= $escaper->escapeUrl($track->getUrl()) ?>" target="_blank" rel="noopener"><?= $escaper->escapeHtml(__('Carrier tracking page')) ?></a></td>
+                                        </tr>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            <?php elseif (!empty($track['number'])) : ?>
+                                <tr>
+                                    <th><?= $escaper->escapeHtml($track['title'] ?: __('Tracking Number')) ?></th>
+                                    <td><?= $escaper->escapeHtml($track['number']) ?></td>
+                                </tr>
+                            <?php endif; ?>
+                            </tbody>
+                        </table>
+
+                        <?php if ($isObject && !empty($track->getProgressdetail())) : ?>
+                            <div tabindex="0" role="region" class="tracking-history" aria-label="<?= $escaper->escapeHtmlAttr(__('Tracking details')) ?>">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th><?= $escaper->escapeHtml(__('Location')) ?></th>
+                                            <th><?= $escaper->escapeHtml(__('Date')) ?></th>
+                                            <th><?= $escaper->escapeHtml(__('Time')) ?></th>
+                                            <th><?= $escaper->escapeHtml(__('Description')) ?></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($track->getProgressdetail() as $detail) : ?>
+                                            <tr>
+                                                <td><?= $escaper->escapeHtml($detail['deliverylocation'] ?? '') ?></td>
+                                                <td><?= !empty($detail['deliverydate']) ? /* @noEscape */ $block->formatDeliveryDate($detail['deliverydate'] . ' ' . ($detail['deliverytime'] ?? '')) : '' ?></td>
+                                                <td><?= !empty($detail['deliverytime']) ? /* @noEscape */ $block->formatDeliveryTime($detail['deliverytime'], $detail['deliverydate'] ?? '') : '' ?></td>
+                                                <td><?= $escaper->escapeHtml($detail['activity'] ?? '') ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</div>

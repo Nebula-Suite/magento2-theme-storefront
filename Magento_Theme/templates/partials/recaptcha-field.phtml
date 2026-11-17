@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * Nebula NFT — reCAPTCHA per-form field.
+ *
+ * Rendered inside a protected <form> (whose tag carries data-nft-recaptcha,
+ * data-recaptcha-sitekey and data-recaptcha-action). Emits the hidden token
+ * field that recaptcha.ts populates from grecaptcha.execute() before submit,
+ * plus the Google legal notice required for the invisible v3 badge. The host
+ * template gates this on $recaptcha->isEnabled($formId), so when reCAPTCHA is
+ * off nothing renders. See docs/modules/t4-cluster-captcha.md.
+ *
+ * Data keys (passed by the caller via the Partial renderer):
+ *  - formId: Magento reCAPTCHA form id (informational)
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<input type="hidden" name="g-recaptcha-response" value="">
+<p class="text-xs text-muted mbs-2">
+    <?= $escaper->escapeHtml(
+        __(
+            'This site is protected by reCAPTCHA and the Google %1 and %2 apply.',
+            '<a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="underline hover:text-accent">'
+                . $escaper->escapeHtml(__('Privacy Policy')) . '</a>',
+            '<a href="https://policies.google.com/terms" target="_blank" rel="noopener" class="underline hover:text-accent">'
+                . $escaper->escapeHtml(__('Terms of Service')) . '</a>'
+        ),
+        ['a']
+    ) ?>
+</p>

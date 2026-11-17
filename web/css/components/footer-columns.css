@@ -1,0 +1,92 @@
+/* Columns footer variant (variants/footer/columns.phtml). Unset footer tokens keep the stock look. */
+.footer-cols {
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        padding-block-end: 2.5rem;
+        border-block-end: 1px solid var(--color-border);
+    }
+    > nav {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        column-gap: 2rem;
+        row-gap: 2.5rem;
+        padding-block-start: 2.5rem;
+    }
+    > nav h2 {
+        margin: 0;
+        font-size: var(--footer-heading-size, 0.75rem);
+        line-height: var(--footer-heading-leading, 1rem);
+        font-weight: var(--footer-heading-weight, 600);
+        letter-spacing: var(--footer-heading-tracking, 0.05em);
+        text-transform: var(--footer-heading-transform, uppercase);
+        color: var(--footer-heading-color, var(--color-muted));
+    }
+    > nav ul {
+        margin-block-start: var(--footer-heading-gap, 1rem);
+    }
+    > nav li > :is(a, span) {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: var(--footer-link-weight, 500);
+        color: var(--footer-link-color, var(--color-fg));
+    }
+    > nav a:hover {
+        color: var(--color-accent);
+        text-decoration: underline;
+    }
+    > nav span {
+        cursor: default;
+    }
+    > nav a[target="_blank"]::after {
+        content: var(--footer-link-arrow, none);
+        display: inline-block;
+    }
+}
+.footer-cols-bottom {
+    font-size: var(--footer-bottom-size, 0.875rem);
+    line-height: var(--footer-bottom-leading, 1.25rem);
+}
+@media (width >= 48rem) {
+    .footer-cols > div {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+/* Brand and link columns in one row: every column the same width, the brand included. A skin sets
+ * flags.footer-columns-layout "inline". The newsletter row, when the band is off, wraps below. */
+:root[data-nft-flag-footer-columns-layout="inline"] .footer-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem var(--footer-columns-gap, 2.5rem);
+    > div {
+        display: contents;
+    }
+    > div > div,
+    > nav {
+        flex: 1 1 100%;
+        min-inline-size: 0;
+    }
+    > nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--footer-columns-gap, 2.5rem);
+        padding-block-start: 0;
+    }
+    > div > section {
+        order: 1;
+    }
+}
+@media (width >= 48rem) {
+    :root[data-nft-flag-footer-columns-layout="inline"] .footer-cols {
+        > div > div {
+            flex: 1 1 0;
+        }
+        > nav {
+            flex: var(--n) 1 calc((var(--n) - 1) * var(--footer-columns-gap, 2.5rem));
+            grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        }
+    }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — order history (S-31). Uses the customer_account shell.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Sales\Block\Order\History" name="sales.order.history" template="Magento_Sales::order/history.phtml" cacheable="false">
+                <arguments>
+                    <argument name="cancellation_config" xsi:type="object">Magento\OrderCancellationUi\ViewModel\Config</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

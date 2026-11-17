@@ -1,0 +1,28 @@
+Tailwind safelist for classes used in NON-NEBULA CMS content.
+
+WHAT THIS IS NOT, since 2026-08-20: it is no longer the route for classes a merchant types into
+a Nebula component's "CSS classes" field. Those are compiled per class list and injected inline
+by NFT Pro's CMS-JIT (WS4c), so adding them here is now duplicated work.
+
+WHAT IT IS STILL FOR: plain HTML and PageBuilder CMS content. The JIT hooks the Nebula content
+filter, so it only ever sees a Nebula envelope; a utility class typed into ordinary CMS HTML is
+reached by nothing else and still has to be listed here.
+
+MEASURED on this install 2026-08-20, before trusting any of the above: of the 45 classes below,
+41 are used by no CMS content at all, 1 by Nebula content (which the JIT now covers), and 3
+(bg-white, inline-block, grid) by plain CMS content, which it does not. That is why the file was
+kept rather than deleted along with the coupling it used to represent — deleting it would have
+unstyled the plain content silently, and on one store's evidence.
+
+bg-gray-900 bg-gray-50 bg-white bg-indigo-600
+text-white text-gray-900 text-gray-600 text-gray-300 text-indigo-100
+mx-auto max-w-7xl max-w-2xl
+px-4 px-6 py-3 py-8 py-12 py-16 py-20
+sm:px-6 lg:px-8
+text-center text-base text-sm text-lg text-xl text-4xl sm:text-5xl
+font-bold font-semibold tracking-tight
+mt-1 mt-2 mt-4 mt-8
+inline-block rounded-md rounded-lg
+hover:bg-gray-200
+grid gap-8 sm:grid-cols-3
+border border-gray-200 p-6

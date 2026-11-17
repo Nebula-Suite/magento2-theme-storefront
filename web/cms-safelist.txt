@@ -1,0 +1,10 @@
+Tailwind safelist for Nebula Content — intentionally empty.
+
+Component classes compile from source (Phase 2: the generated generated/nebula-source.css scans every
+component module's .phtml + component .json). Dynamic design values (colour, gradient angle, size) are
+emitted as escaped inline `style` (Phase 3: the `color` field type + ContentRenderer::styleAttr()), so
+they need no safelisting either. See docs/architecture/tailwind-architecture.md.
+
+This file remains the escape hatch ONLY for classes typed into a component's free-text "CSS classes"
+(advanced.css_classes) field, which are author-authored and unscannable. Add such classes below if a
+store relies on them; otherwise leave this empty.

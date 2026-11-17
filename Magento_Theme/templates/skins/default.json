@@ -1,0 +1,10 @@
+{
+    "key": "default",
+    "label": "Default (theme tokens, no overrides)",
+    "default": true,
+    "order": 10,
+    "tokens": {},
+    "variants": {},
+    "flags": {},
+    "preview": ""
+}

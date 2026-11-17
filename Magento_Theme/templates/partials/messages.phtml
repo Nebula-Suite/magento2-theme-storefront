@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * Nebula NFT — flash messages (S-13).
+ *
+ * Renders the nftMessages Alpine component. Messages are delivered through the
+ * 'mage-messages' cookie by Magento's MessagePlugin (see web/ts/components/messages.ts).
+ * Each message renders as a Fylgja `.toast`; the Magento message type is bound to the
+ * `data-type` attribute, which seeds the toast's status colour (web/css/components/toast.css).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div x-data="nftMessages"
+     @nft-message.window="add"
+     x-cloak
+     class="container px-(--page-gutter)"
+     role="region"
+     aria-live="polite"
+     aria-label="<?= $escaper->escapeHtmlAttr(__('Notifications')) ?>">
+    <template x-for="msg in messages" :key="msg.id">
+        <div class="toast mbs-4"
+             :data-type="msg.type"
+             role="alert"
+             x-transition.opacity.duration.200ms>
+            <div class="flex-1 break-words" x-nfthtml="msg.text"></div>
+            <button type="button"
+                    @click="dismiss(msg.id)"
+                    data-dismiss
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Dismiss')) ?>">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </template>
+</div>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Nebula NFT — the page title ("Order # …") for order pages outside the account shell.
+ *
+ * Its own name, not page.main.title: core's reset layouts for these handles keep
+ * <referenceContainer name="page.main.title">, merged before the theme's block, so a block under
+ * that name never renders. The title block reads the heading the controller set either way.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="columns.top">
+            <block class="Magento\Theme\Block\Html\Title" name="nft.order.title" template="Magento_Theme::html/title.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

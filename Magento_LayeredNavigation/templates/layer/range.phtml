@@ -1,0 +1,94 @@
+<?php
+/**
+ * Nebula NFT — range filter for price and decimal attributes (Siteation/nebula-frontend#780).
+ *
+ * Rendered by layer/filter.phtml when Nebula Find has range stats for the filter; without them
+ * the filter keeps core's interval links. The data comes from Find's RangeSlider view model.
+ *
+ * Without JS this is a plain GET form: a min and a max field, posted as
+ * find_range[<var>][min|max] and redirected server side to the canonical `<var>=from-to` link.
+ * An empty field is that end of the track. web/ts/components/range-filter.ts shows the two
+ * native range inputs (one per handle), keeps them and the fields in step, and applies the
+ * same canonical link through the partial reload when a handle is released.
+ *
+ * Inside the drawer's filter form (Find's form controls, Siteation/nebula-frontend#892) a nested
+ * form would be dropped by the HTML parser, so the range is a plain element there: its fields post
+ * with the drawer form, which already carries the current query.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\Find\ViewModel\RangeSlider $rangeSlider */
+$rangeSlider = $block->getData('range_slider');
+$slider = $block->getData('slider');
+$name = (string) $block->getData('filter_name');
+$field = \Nebula\Find\ViewModel\RangeSlider::FORM_VAR . '[' . $slider['var'] . ']';
+$id = 'nft-range-' . $slider['var'];
+$fmt = static fn (?float $v): string => $v === null ? '' : number_format($v, $slider['decimals'], '.', '');
+$from = $slider['from'];
+$to = $slider['to'];
+$low = max($slider['min'], min($from ?? $slider['min'], $slider['max']));
+$high = min($slider['max'], max($to ?? $slider['max'], $low));
+$inForm = (bool) $block->getData('in_form');
+$tag = $inForm ? 'div' : 'form';
+?>
+<<?= /* @noEscape */ $tag ?> class="nft-range"<?php if (!$inForm) :
+?> method="get" action="<?= $escaper->escapeUrl($slider['action']) ?>"<?php endif; ?>
+      data-nft-range
+      data-var="<?= $escaper->escapeHtmlAttr($slider['var']) ?>"
+      data-url="<?= $escaper->escapeUrl($slider['url']) ?>"
+      data-decimals="<?= (int) $slider['decimals'] ?>"
+      data-rate="<?= $escaper->escapeHtmlAttr((string) $slider['rate']) ?>"
+      data-locale="<?= $escaper->escapeHtmlAttr($slider['locale']) ?>"
+      <?php if ($slider['currency']) :
+?>data-currency="<?= $escaper->escapeHtmlAttr($slider['currency']) ?>"<?php endif; ?>
+      <?php if ($slider['openTop']) :
+?>data-open-top<?php endif; ?>>
+    <?php foreach ($inForm ? [] : $slider['hidden'] as $param) : ?>
+        <input type="hidden" name="<?= $escaper->escapeHtmlAttr($param['name']) ?>" value="<?= $escaper->escapeHtmlAttr($param['value']) ?>">
+    <?php endforeach; ?>
+    <input type="hidden" name="<?= $escaper->escapeHtmlAttr($field . '[top]') ?>" value="<?= $fmt($slider['max']) ?>">
+    <?php if ($slider['openTop']) : ?>
+        <input type="hidden" name="<?= $escaper->escapeHtmlAttr($field . '[open]') ?>" value="1">
+    <?php endif; ?>
+    <fieldset>
+        <legend class="sr-only"><?= $escaper->escapeHtml(__('%1 range', $name)) ?></legend>
+
+        <?php // Shown by range-filter.ts. No name, so the handles never post; the fields do. ?>
+        <div data-nft-range-slider hidden>
+            <output for="<?= $id ?>-min <?= $id ?>-max" data-nft-range-output>
+                <?= $escaper->escapeHtml($rangeSlider->format($slider, $low) . ' – ' . $rangeSlider->format($slider, $high)) ?>
+            </output>
+            <div class="nft-range-track">
+                <span aria-hidden="true"></span>
+                <input type="range" data-nft-range-handle="min"
+                       min="<?= $fmt($slider['min']) ?>" max="<?= $fmt($slider['max']) ?>" step="<?= $fmt($slider['step']) ?>"
+                       value="<?= $fmt($low) ?>"
+                       aria-label="<?= $escaper->escapeHtmlAttr(__('Minimum %1', $name)) ?>"
+                       aria-valuetext="<?= $escaper->escapeHtmlAttr($rangeSlider->format($slider, $low)) ?>">
+                <input type="range" data-nft-range-handle="max"
+                       min="<?= $fmt($slider['min']) ?>" max="<?= $fmt($slider['max']) ?>" step="<?= $fmt($slider['step']) ?>"
+                       value="<?= $fmt($high) ?>"
+                       aria-label="<?= $escaper->escapeHtmlAttr(__('Maximum %1', $name)) ?>"
+                       aria-valuetext="<?= $escaper->escapeHtmlAttr($rangeSlider->format($slider, $high)) ?>">
+            </div>
+        </div>
+
+        <div class="nft-range-fields">
+            <label for="<?= $id ?>-min">
+                <span><?= $escaper->escapeHtml(__('Min')) ?></span>
+                <input type="number" id="<?= $id ?>-min" name="<?= $escaper->escapeHtmlAttr($field . '[min]') ?>"
+                       inputmode="decimal" step="any" value="<?= $fmt($from) ?>"
+                       placeholder="<?= $fmt($slider['min']) ?>" data-nft-range-field="min">
+            </label>
+            <span aria-hidden="true">–</span>
+            <label for="<?= $id ?>-max">
+                <span><?= $escaper->escapeHtml(__('Max')) ?></span>
+                <input type="number" id="<?= $id ?>-max" name="<?= $escaper->escapeHtmlAttr($field . '[max]') ?>"
+                       inputmode="decimal" step="any" value="<?= $fmt($to) ?>"
+                       placeholder="<?= $fmt($slider['max']) ?>" data-nft-range-field="max">
+            </label>
+            <button type="submit" class="btn --secondary --sm"><?= $escaper->escapeHtml(__('Apply')) ?></button>
+        </div>
+    </fieldset>
+</<?= /* @noEscape */ $tag ?>>

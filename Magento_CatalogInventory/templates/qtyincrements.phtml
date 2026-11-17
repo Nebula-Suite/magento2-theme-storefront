@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * Nebula NFT — qty-increments hint (Tier 1 set #3).
+ * "%1 is available to buy in increments of %2"; self-suppresses when no
+ * increments are configured. Plain text, no JS (the legacy jQuery validator is
+ * dropped; native input + server validation cover correctness).
+ *
+ * @var \Magento\CatalogInventory\Block\Qtyincrements $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->getProductQtyIncrements()) {
+    return;
+}
+?>
+<p><?= $escaper->escapeHtml(__('%1 is available to buy in increments of %2', $block->getProductName(), $block->getProductQtyIncrements())) ?></p>

@@ -1,0 +1,189 @@
+/* Account tables (Magento_Sales::order/recent.phtml and order/history.phtml, Magento_Downloadable::customer/products/list.phtml). */
+.account-table {
+    min-inline-size: 100%;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+
+    & th,
+    & td {
+        padding-block: calc(var(--spacing) * 3);
+
+        &:not(:last-child) {
+            padding-inline-end: calc(var(--spacing) * 4);
+        }
+    }
+
+    & thead {
+        border-block-end: 1px solid var(--color-border);
+    }
+
+    & thead tr {
+        text-align: start;
+        color: var(--color-muted);
+    }
+
+    & th {
+        font-weight: var(--font-weight-medium);
+    }
+
+    & tbody tr {
+        color: var(--color-fg);
+
+        &:not(:last-child) {
+            border-block-end: 1px solid var(--color-border);
+        }
+    }
+
+    & td:last-child {
+        text-align: end;
+    }
+
+    & td:first-child {
+        font-weight: var(--font-weight-medium);
+    }
+
+    & td:nth-child(2) {
+        color: var(--color-muted);
+    }
+
+    & td a {
+        font-weight: var(--font-weight-medium);
+        color: var(--color-fg);
+
+        @media (hover: hover) {
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+
+        &[data-tone="danger"] {
+            margin-inline-start: calc(var(--spacing) * 4);
+            color: var(--color-error);
+        }
+    }
+}
+
+/* Purchased links: caps header over a bottom rule, cells aligned to the top, a link list under the title. */
+.account-table[data-variant="downloads"] {
+    border-collapse: collapse;
+
+    & thead tr {
+        border-block-end: 1px solid var(--color-border);
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+        letter-spacing: 0.025em;
+        text-transform: uppercase;
+    }
+
+    & th {
+        padding-block: calc(var(--spacing) * 2);
+    }
+
+    & td {
+        vertical-align: top;
+    }
+
+    & td:first-child {
+        font-weight: inherit;
+    }
+
+    & td:last-child {
+        text-align: start;
+    }
+
+    & td a {
+        font-weight: inherit;
+        color: var(--color-accent);
+    }
+
+    & td:nth-child(3) {
+        & > span {
+            font-weight: var(--font-weight-medium);
+            color: var(--color-fg);
+        }
+
+        & > a {
+            display: block;
+            margin-block-start: var(--spacing);
+        }
+    }
+}
+
+/* Dashboard card around the five newest orders. */
+.sales-recent {
+    padding: calc(var(--spacing) * 6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    & > header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        & > h2 {
+            font-size: var(--text-lg);
+            line-height: var(--text-lg--line-height);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-fg);
+        }
+
+        & > a {
+            font-size: var(--text-sm);
+            line-height: var(--text-sm--line-height);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-muted);
+
+            @media (hover: hover) {
+                &:hover {
+                    color: var(--color-fg);
+                    text-decoration: underline;
+                }
+            }
+        }
+    }
+
+    & > p {
+        margin-block-start: calc(var(--spacing) * 3);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--color-muted);
+    }
+
+    & > [role="region"] {
+        margin-block-start: calc(var(--spacing) * 3);
+    }
+}
+
+/* Keyboard focusable scroll region around a wide table. */
+.account-scroll {
+    overflow-x: auto;
+}
+
+.account-pager {
+    margin-block-start: calc(var(--spacing) * 6);
+}
+
+.account-actions {
+    margin-block-start: calc(var(--spacing) * 8);
+}
+
+.account-empty {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-muted);
+}
+
+.account-empty[data-variant="card"] {
+    padding: calc(var(--spacing) * 8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in oklab, var(--color-muted) 10%, transparent);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--color-fg);
+    text-align: center;
+
+    & > p {
+        color: var(--color-muted);
+    }
+}

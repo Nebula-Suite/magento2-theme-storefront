@@ -1,0 +1,13 @@
+{
+    "key": "standard",
+    "type": "card",
+    "label": "Standard — plain cards",
+    "default": true,
+    "order": 10,
+    "classes": {
+        "li": "group flex h-full flex-col card"
+    },
+    "adaptation": "native",
+    "source": "",
+    "preview": ""
+}

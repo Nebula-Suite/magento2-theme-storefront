@@ -1,0 +1,35 @@
+/node_modules/
+/css/dist/
+# /dist/ is listed here AND tracked in git, deliberately. Both halves are load-bearing:
+#
+#   tracked  — the published package must carry compiled assets. A consumer install has
+#              no Node toolchain, and nft-core's asset registry reads dist/.vite/manifest.json
+#              at runtime. `split.yml` publishes tracked content only, so an untracked
+#              dist/ ships a theme with no CSS and no JS.
+#   ignored  — Tailwind's automatic content detection walks the Vite root (web/) and skips
+#              whatever .gitignore ignores. Un-ignore dist/ and Tailwind scans its own
+#              previous bundle and compiles the class names it finds there back into the
+#              next one: measured at +1,722 bytes on nft-core.css in one rebuild, and it
+#              compounds. `@source not` does NOT fix it (it made the bundle 2 kB LARGER).
+#
+# Tailwind honours the ignore PATTERN, not git's tracking status, so the two coexist.
+# Consequence to know: after a rebuild the new hashed files are untracked and invisible
+# to a plain `git status`. Only CI commits dist/: the generated-on-main job in ci.yml runs
+# `npm run build:commit`, which force-adds them. A pull request must not commit dist/.
+/dist/
+*.log
+# Generated coverage report (test:unit:coverage). Ignoring it here also keeps
+# its HTML out of Tailwind's automatic content scan, which honours .gitignore.
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/.last-run.json
+# Never let ad-hoc verification artifacts in the Vite root pollute the Tailwind
+# content scan (or the repo). Only the real build-config JSON is tracked; the real
+# build/entry code lives in ts/ and css/, never at the web/ top level.
+/*.json
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+/*.mjs

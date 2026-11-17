@@ -1,0 +1,27 @@
+<?php
+/**
+ * Nebula NFT — WS4e: category description (WYSIWYG authored content).
+ *
+ * Theme override of Magento_Catalog::category/description.phtml. Adds the
+ * `.cms-content` wrapper so the engine-neutral prose layer (authored-content.css)
+ * styles the classless semantic HTML the Magento editor emits for the category
+ * description. Standalone (no Nebula); NOT PageBuilder.
+ *
+ * @var \Magento\Catalog\Block\Category\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<?php if ($_description = $block->getCurrentCategory()->getDescription()) : ?>
+    <?php
+    $_descriptionHtml = $this->helper(Magento\Catalog\Helper\Output::class)->categoryAttribute(
+        $block->getCurrentCategory(),
+        $_description,
+        'description'
+    );
+    $_ownsLayout = stripos($_description, 'data-appearance') !== false
+        || str_contains($_description, '"_nebula"');
+    ?>
+    <div class="category-description cms-content<?= $_ownsLayout ? '' : ' container px-(--page-gutter)' ?>">
+        <?= /* @noEscape */ $_descriptionHtml ?>
+    </div>
+<?php endif; ?>

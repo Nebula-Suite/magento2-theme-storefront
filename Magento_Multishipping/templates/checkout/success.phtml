@@ -1,0 +1,51 @@
+<?php
+/**
+ * Nebula NFT — Multishipping "Success" page (Set C).
+ *
+ * Lists the order numbers created (one per shipping address) with their ship-to.
+ * Continue Shopping posts to getContinueUrl (vendor keeps it a POST).
+ *
+ * @var \Magento\Multishipping\Block\Checkout\Success $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$orderIds = $block->getOrderIds();
+?>
+<div class="container container-size-2xl ms-success">
+    <h1 class="c-title"><?= $escaper->escapeHtml(__('Thank you for your purchase!')) ?></h1>
+    <p class="ms-success-lede">
+        <?= $escaper->escapeHtml(__('For successfully ordered items, you\'ll receive a confirmation email including order numbers, tracking information and more details.')) ?>
+    </p>
+
+    <?php if ($orderIds) : ?>
+        <div class="ms-success-orders">
+            <h2 class="ms-success-orders-title"><?= $escaper->escapeHtml(__('Successfully ordered')) ?></h2>
+            <ul role="list" class="ms-success-list">
+                <?php foreach ($orderIds as $orderId => $incrementId) : ?>
+                    <?php $shippingAddress = $block->getCheckoutData()->getOrderShippingAddress($orderId); ?>
+                    <li class="ms-success-item">
+                        <a href="<?= $escaper->escapeUrl($block->getViewOrderUrl($orderId)) ?>" class="ms-success-order">
+                            <?= $escaper->escapeHtml(__('Order #%1', $incrementId)) ?>
+                        </a>
+                        <span class="ms-success-ship">
+                            <?php if ($shippingAddress) : ?>
+                                <?= $escaper->escapeHtml(__('Ship to:')) ?>
+                                <?= $escaper->escapeHtml($block->getCheckoutData()->formatOrderShippingAddress($shippingAddress)) ?>
+                            <?php else : ?>
+                                <?= $escaper->escapeHtml(__('No shipping required.')) ?>
+                            <?php endif; ?>
+                        </span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?= $block->getChildHtml() ?>
+
+    <form action="<?= $escaper->escapeUrl($block->getContinueUrl()) ?>" method="post" class="ms-success-continue">
+        <input type="hidden" name="form_key" value="">
+        <button type="submit" class="btn --primary --md">
+            <?= $escaper->escapeHtml(__('Continue Shopping')) ?>
+        </button>
+    </form>
+</div>

@@ -1,0 +1,73 @@
+<?php
+/**
+ * Nebula NFT — My Product Reviews detail page: the product, the customer's own
+ * rating votes and the review text. No JS.
+ *
+ * @var \Magento\Review\Block\Customer\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$product = $block->getProductData();
+$review = $block->getReviewData();
+$ratings = $block->getRating();
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?php if ($product && $product->getId()) : ?>
+    <?php $image = $block->getImage($product, 'customer_account_product_review_page'); ?>
+    <div class="review-view-product">
+        <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>" class="review-view-media">
+            <img src="<?= $escaper->escapeUrl($image->getImageUrl()) ?>"
+                 alt="<?= $escaper->escapeHtmlAttr($image->getLabel() ?: $product->getName()) ?>"
+                 width="<?= (int) $image->getWidth() ?>" height="<?= (int) $image->getHeight() ?>"
+                 loading="lazy">
+        </a>
+        <div class="review-view-info">
+            <h2 class="review-view-name">
+                <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">
+                    <?= $escaper->escapeHtml($product->getName()) ?>
+                </a>
+            </h2>
+            <?php if ($ratings && $ratings->getSize()) : ?>
+                <div class="review-view-average">
+                    <?= $escaper->escapeHtml(__('Average Customer Rating:')) ?>
+                    <?= /* @noEscape */ $block->getReviewsSummaryHtml($product) ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="review-view-body">
+        <?php if ($ratings && $ratings->getSize()) : ?>
+            <h3 class="review-view-label"><?= $escaper->escapeHtml(__('Your Review')) ?></h3>
+            <dl class="review-view-ratings">
+                <?php foreach ($ratings as $rating) : ?>
+                    <?php if ($rating->getPercent()) : ?>
+                        <?php $percent = (int) ceil((float) $rating->getPercent()); ?>
+                        <div>
+                            <dt><?= $escaper->escapeHtml($rating->getRatingCode()) ?></dt>
+                            <dd><?= /* @noEscape */ $partial->render('Magento_Review::partials/stars.phtml', [
+                                'percent' => $percent,
+                                'label'   => __('%1% of 100', $percent),
+                            ]) ?></dd>
+                        </div>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </dl>
+        <?php endif; ?>
+
+        <p class="review-view-title"><?= $escaper->escapeHtml($review->getTitle()) ?></p>
+        <div class="review-view-detail">
+            <?= /* @noEscape */ nl2br($escaper->escapeHtml($review->getDetail())) ?>
+        </div>
+        <p class="review-view-date">
+            <?= $escaper->escapeHtml(__('Submitted on %1', '<time>' . $block->dateFormat($review->getCreatedAt()) . '</time>'), ['time']) ?>
+        </p>
+    </div>
+
+    <div class="review-view-actions">
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
+            'label' => __('Back to My Reviews'),
+            'variant' => 'secondary',
+            'href' => $block->getBackUrl(),
+        ]) ?>
+    </div>
+<?php endif; ?>

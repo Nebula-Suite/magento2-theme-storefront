@@ -1,0 +1,42 @@
+<?php
+/**
+ * Nebula NFT — product additional attributes (S-18).
+ *
+ * @var \Magento\Catalog\Block\Product\View\Attributes $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$data = $block->getAdditionalData();
+if (empty($data)) {
+    return;
+}
+/** @var \Nebula\NftPro\ViewModel\SpecGroups|null $specGroups */
+$specGroups = $block->getData('spec_groups');
+$groups = $specGroups && $specGroups->isEnabled() ? $specGroups->groups($block->getProduct(), $data) : [];
+?>
+<?php // Rendered inside the PDP Description|More-Information area (see product/view.phtml):
+      // the "More Information" tab panel (or a plain section when it is the only one). The
+      // wrapping <section> / tab owns the heading + top rule, so this block carries no
+      // outer chrome — just the spec <dl> in its `c-specs-section` query container.
+      // Grouped, each attribute group is a closed disclosure counting its rows. ?>
+<section class="c-specs-section">
+    <?php foreach ($groups ?: [['label' => null, 'rows' => $data]] as $group) : ?>
+        <?php if ($group['label'] !== null) : ?>
+        <details class="c-specs-group">
+            <summary>
+                <span class="specs-group-title"><?= $escaper->escapeHtml($group['label'] !== '' ? $group['label'] : __('Other details')) ?></span>
+                <span class="specs-group-count"><?= $escaper->escapeHtml(count($group['rows']) === 1 ? __('1 detail') : __('%1 details', count($group['rows']))) ?></span>
+            </summary>
+        <?php endif; ?>
+            <dl class="c-specs">
+                <?php foreach ($group['rows'] as $item) : ?>
+                    <div>
+                        <dt><?= $escaper->escapeHtml($item['label']) ?></dt>
+                        <dd><?= /* @noEscape */ $item['value'] ?></dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+        <?php if ($group['label'] !== null) : ?>
+        </details>
+        <?php endif; ?>
+    <?php endforeach; ?>
+</section>

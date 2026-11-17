@@ -1,0 +1,276 @@
+@layer components {
+
+    /* ---- Tokens-first panels ---------------------------------------------------- *
+     * Panels that read the token contract instead of palette literals, so the brand
+     * override and colour mode reach them. Each
+     * var() keeps a literal fallback for a token contract without the Fylgja primitives. */
+
+    /* Home hero — a brand panel, so a merchant brand override recolours it. The
+     * glow and the art derive from on-primary, which keeps them legible on any brand.
+     * --hero-overlay lets a skin replace the glow with its own gradient. */
+    .c-hero {
+        position: relative;
+        overflow: hidden;
+        background:
+            var(--hero-overlay, radial-gradient(60% 80% at 85% 20%, color-mix(in oklab, var(--color-on-primary, #ffffff) 14%, transparent), transparent 70%)),
+            linear-gradient(135deg, var(--color-primary, #111827), color-mix(in oklab, var(--color-primary, #111827), black 25%));
+        color: var(--color-on-primary, #ffffff);
+    }
+    .c-hero > div {
+        display: grid;
+        align-items: center;
+        gap: var(--size-8, 2rem);
+        padding-block: var(--size-12, 3rem);
+    }
+    .c-hero p:first-of-type {
+        display: inline-block;
+        padding: var(--size-1, 0.25rem) var(--size-3, 0.75rem);
+        border: 1px solid color-mix(in oklab, var(--color-on-primary, #ffffff), transparent 70%);
+        border-radius: var(--radius-full, 9999px);
+        font-size: var(--font-size-0, 0.75rem);
+        font-weight: 600;
+        letter-spacing: var(--eyebrow-letter-spacing, 0.08em);
+        text-transform: uppercase;
+    }
+    .c-hero :is(h1, h2) {
+        margin-block-start: var(--size-4, 1rem);
+        font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+        line-height: 1.05;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+    }
+    .c-hero p:nth-of-type(2) {
+        max-inline-size: 36rem;
+        margin-block-start: var(--size-4, 1rem);
+        font-size: var(--font-size-3, 1.125rem);
+        line-height: 1.6;
+        color: color-mix(in oklab, var(--color-on-primary, #ffffff), transparent 22%);
+    }
+    .c-hero p + div {
+        margin-block-start: var(--size-8, 2rem);
+    }
+    .c-hero a {
+        display: inline-block;
+        padding: var(--size-3, 0.75rem) var(--size-6, 1.5rem);
+        border-radius: var(--radius-control, 0.25rem);
+        background: var(--color-on-primary, #ffffff);
+        color: var(--color-primary, #111827);
+        font-size: var(--font-size-2, 1rem);
+        font-weight: 600;
+        box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.1));
+        transition: background-color 150ms ease;
+    }
+    .c-hero a:hover {
+        background: color-mix(in oklab, var(--color-on-primary, #ffffff), var(--color-primary, #111827) 12%);
+    }
+    .c-hero a:focus-visible {
+        outline: 2px solid var(--color-on-primary, #ffffff);
+        outline-offset: 3px;
+    }
+    .c-hero svg {
+        display: none;
+        inline-size: 100%;
+        max-inline-size: 28rem;
+        justify-self: end;
+    }
+    @media (width >= 48rem) {
+        .c-hero > div {
+            grid-template-columns: 1.1fr 0.9fr;
+            padding-block: var(--size-16, 4rem);
+        }
+        .c-hero svg { display: block; }
+    }
+    @media (width >= 64rem) {
+        .c-hero > div { padding-block: 6rem; }
+    }
+
+    /* Home selling points. */
+    .c-features {
+        padding-block: var(--size-12, 3rem);
+    }
+    .c-features-title {
+        font-size: var(--font-size-4, 1.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-align: center;
+        color: var(--color-fg, #111827);
+    }
+    .c-features-list {
+        display: grid;
+        gap: var(--size-4, 1rem);
+        margin-block-start: var(--size-8, 2rem);
+        padding: 0;
+        list-style: none;
+    }
+    .c-features-list > li {
+        padding: var(--size-6, 1.5rem);
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-surface, 0.5rem);
+        background: var(--color-surface, #ffffff);
+        box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.06));
+    }
+    .c-features-list > li > span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 3rem;
+        block-size: 3rem;
+        border-radius: var(--radius-control, 0.25rem);
+        background: color-mix(in oklab, var(--color-accent, #111827) 10%, var(--color-surface, #ffffff));
+        color: var(--color-accent, #111827);
+    }
+    .c-features-list > li > h3 {
+        margin-block-start: var(--size-4, 1rem);
+        font-size: var(--font-size-2, 1rem);
+        font-weight: 600;
+        color: var(--color-fg, #111827);
+    }
+    .c-features-list > li > p {
+        margin-block-start: var(--size-2, 0.5rem);
+        font-size: var(--font-size-1, 0.875rem);
+        line-height: 1.6;
+        color: var(--color-muted, #4b5563);
+    }
+    @media (width >= 30rem) {
+        .c-features-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (width >= 64rem) {
+        .c-features { padding-block: var(--size-16, 4rem); }
+        .c-features-list { grid-template-columns: repeat(4, 1fr); gap: var(--size-6, 1.5rem); }
+    }
+
+    /* Home promo — the default panel shown until a merchant adds the nft_home_promo CMS block. */
+    .c-promo {
+        padding-block-end: var(--size-12, 3rem);
+    }
+    .c-promo-panel {
+        display: grid;
+        gap: var(--size-4, 1rem);
+        justify-items: start;
+        padding: var(--size-8, 2rem) var(--size-6, 1.5rem);
+        border-radius: var(--radius-surface, 0.5rem);
+        background:
+            radial-gradient(50% 120% at 100% 0%, color-mix(in oklab, var(--color-accent, #111827) 14%, transparent), transparent 70%),
+            color-mix(in oklab, var(--color-accent, #111827) 6%, var(--color-surface, #ffffff));
+        border: 1px solid color-mix(in oklab, var(--color-accent, #111827) 18%, var(--color-border, #e5e7eb));
+    }
+    .c-promo-panel > span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 3.5rem;
+        block-size: 3.5rem;
+        border-radius: var(--radius-full, 9999px);
+        background: var(--color-primary, #111827);
+        color: var(--color-on-primary, #ffffff);
+    }
+    .c-promo-panel > div > h2 {
+        font-size: var(--font-size-4, 1.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--color-fg, #111827);
+    }
+    .c-promo-panel > div > p {
+        max-inline-size: 36rem;
+        margin-block-start: var(--size-2, 0.5rem);
+        line-height: 1.6;
+        color: var(--color-muted, #4b5563);
+    }
+    .c-promo-panel > a {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--size-2, 0.5rem);
+        padding: var(--size-3, 0.75rem) var(--size-6, 1.5rem);
+        border-radius: var(--radius-control, 0.25rem);
+        background: var(--color-primary, #111827);
+        color: var(--color-on-primary, #ffffff);
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+    }
+    .c-promo-panel > a:hover {
+        background: var(--color-primary-hover, #1f2937);
+    }
+    .c-promo-panel > a:focus-visible {
+        outline: 2px solid var(--color-accent, #111827);
+        outline-offset: 3px;
+    }
+    @media (width >= 48rem) {
+        .c-promo-panel {
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: var(--size-6, 1.5rem);
+            padding: var(--size-10, 2.5rem);
+        }
+    }
+    @media (width >= 64rem) {
+        .c-promo { padding-block-end: var(--size-16, 4rem); }
+    }
+
+    /* Order-success badge — the confirmation disc, derived from the success seed
+     * (pale disc, saturated glyph) instead of a fixed green-100/green-600 pair, so
+     * it tracks the status token in both colour modes. */
+    .c-order-success > div:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--size-16, 4rem);
+        block-size: var(--size-16, 4rem);
+        border-radius: var(--radius-full, 100000px);
+        background: color-mix(in oklab, var(--color-success, #16a34a) 15%, var(--color-bg, #ffffff));
+        color: var(--color-success, #16a34a);
+    }
+    .c-order-success > div:first-child svg {
+        inline-size: var(--size-8, 2rem);
+        block-size: var(--size-8, 2rem);
+    }
+
+    /* Login-as-Customer notice bar — background is the warning seed itself, the
+     * foreground is derived dark from that same seed (the toast derivation
+     * pattern), replacing the fixed amber-400/amber-950 pair. */
+    .c-impersonation-notice {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        column-gap: var(--size-3, 0.75rem);
+        row-gap: var(--size-1, 0.25rem);
+        padding: var(--size-2, 0.5rem) var(--size-4, 1rem);
+        text-align: center;
+        font-size: var(--font-size-1, 0.875rem);
+        font-weight: 500;
+        background: var(--color-warning, #f09e2e);
+        color: oklch(from var(--color-warning, #f09e2e) 30% min(c, 0.09) h);
+    }
+    .c-impersonation-notice > a {
+        font-weight: 600;
+        text-decoration-line: underline;
+        text-underline-offset: 2px;
+    }
+    .c-impersonation-notice > a:hover {
+        text-decoration-line: none;
+    }
+
+    .c-stock-line {
+        font-size: 0.75rem;
+        color: var(--stock-line-color, light-dark(
+            oklch(from var(--color-success, #16a34a) min(l, 0.5) c h),
+            oklch(from var(--color-success, #16a34a) max(l, 0.75) c h)
+        ));
+    }
+
+    /* Low-stock note (PDP "Only N left") — the warning seed clamped per mode for
+     * on-surface text (the --color-accent clamp precedent): dark enough on the
+     * light surface, light enough on the dark one. Replaces a fixed amber-600,
+     * which was one contrast decision shared by two very different surfaces. */
+    .c-stock-note {
+        font-size: var(--font-size-1, 0.875rem);
+        font-weight: 500;
+        color: light-dark(
+            oklch(from var(--color-warning, #f09e2e) min(l, 0.55) c h),
+            oklch(from var(--color-warning, #f09e2e) max(l, 0.75) c h)
+        );
+    }
+
+}

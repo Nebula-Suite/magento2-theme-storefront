@@ -1,0 +1,164 @@
+<?php
+
+/**
+ * Nebula NFT — layered navigation swatch filter (Tier 1, set #1 swatches).
+ *
+ * Overrides Magento_Swatches::product/layered/renderer.phtml. The Swatches
+ * di plugin (Magento\Swatches\Model\Plugin\FilterRenderer::aroundRender)
+ * creates this block for swatch attributes in the sidebar, so no layout
+ * wiring is needed — the theme template override is picked up by path.
+ *
+ * Renders colour / image / text filter chips as plain links (URL navigation,
+ * consistent with the rest of layered nav). The attribute label is rendered by
+ * Magento_LayeredNavigation::layer/view.phtml, so only the chip group is emitted.
+ *
+ * No inline <script> (backgrounds set via the style attribute) and no
+ * require()/SwatchRendererTooltip — the native title attribute is the tooltip.
+ * Vanilla-first: this surface needs no JS at all (see docs/07-components.md).
+ *
+ * Swatch types from RenderLayered::getSwatchData(): '1' colour (value=hex),
+ * '2' image (value=filename, resolve via getSwatchPath), '0' text
+ * (value=display text), '3' empty/default. Options with custom_style 'disabled'
+ * carry link 'javascript:void();' and must render as a non-link chip.
+ *
+ * With Nebula Find active (installed, enabled and its flag on), each chip is a
+ * check box (a radio for a single-select attribute) in the drawer's filter form, like the other
+ * attribute filters (Siteation/nebula-frontend#892): the input is visually hidden inside the
+ * chip's label, which carries the ring when it is checked. An option without products keeps
+ * its chip, reachable but aria-disabled. A single-select swatch has no "All" chip: its applied
+ * chip in "Now Shopping by" removes it. This block is created by a plugin with no layout
+ * arguments, so the filter and the resolver are read from the layered nav block.
+ *
+ * @var \Magento\Swatches\Block\LayeredNavigation\RenderLayered $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+use Nebula\NftCore\Model\Css\CustomProperties;
+
+$swatchData = $block->getSwatchData();
+$attributeLabel = (string) ($swatchData['attribute_label'] ?? '');
+$dot = 'c-swatch --compact rounded-full';
+$text = 'c-swatch --compact --text rounded-md px-2 text-xs text-fg';
+$swatchSize = $block->getLayout()->createBlock(\Nebula\NftCore\Block\SwatchSize::class)->properties();
+
+$filter = null;
+$nav = $block->getLayout()->getBlock('catalog.leftnav') ?: $block->getLayout()->getBlock('catalogsearch.leftnav');
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel|null $optional */
+$optional = $nav ? $nav->getData('optional') : null;
+/** @var \Nebula\Find\ViewModel\FilterUrls|null $filterUrls */
+$filterUrls = $optional?->get(\Nebula\Find\ViewModel\FilterUrls::class);
+if ($filterUrls && !$filterUrls->isActive()) {
+    $filterUrls = null;
+}
+if ($filterUrls) {
+    foreach ($nav->getFilters() as $candidate) {
+        if ($candidate->getRequestVar() === $swatchData['attribute_code']) {
+            $filter = $filterUrls->isMultiSelect($candidate) ? $candidate : null;
+            break;
+        }
+    }
+}
+/** @var \Nebula\Find\ViewModel\FilterForm|null $filterForm */
+$filterForm = $filter ? $optional->get(\Nebula\Find\ViewModel\FilterForm::class) : null;
+/** @var \Nebula\Find\ViewModel\FilterDisplay|null $display */
+$display = $filterForm ? $optional->get(\Nebula\Find\ViewModel\FilterDisplay::class) : null;
+$single = $filter && $display && $display->isSingleSelect($filter);
+$fieldName = $filterForm ? $filterForm->getFieldName((string) $swatchData['attribute_code']) : '';
+// At the cap (nebula_find/filters/max_selected) unselected chips stay focusable but go nowhere.
+$atCap = $filter && $filterUrls->isAtCap($filter);
+// Apply button mode ticks the cap client-side (filters.ts): a form group carries the cap and a hint
+// that stays hidden until the cap is reached.
+$capMax = $filterForm && $filter && !$single ? $filterUrls->getMaxSelected() : 0;
+$capHintId = $atCap || $capMax > 0 ? 'nft-filter-cap-' . $swatchData['attribute_code'] : '';
+?>
+<?php if ($filterForm) : ?>
+<fieldset class="nft-filter-group" data-nft-filter-group="<?= $escaper->escapeHtmlAttr($swatchData['attribute_code']) ?>"<?php if ($capMax > 0) :
+?> data-max-selected="<?= (int) $capMax ?>"<?php endif; ?>>
+    <legend class="sr-only"><?= $escaper->escapeHtml($attributeLabel) ?></legend>
+    <?php // Posted even when nothing is ticked, so the redirect knows to drop this filter. ?>
+    <input type="hidden" name="<?= $escaper->escapeHtmlAttr($fieldName) ?>" value="">
+<?php endif; ?>
+<?php if ($atCap || $capMax > 0) : ?>
+    <p class="nft-filter-cap" id="<?= $escaper->escapeHtmlAttr($capHintId) ?>"<?= $atCap ? '' : ' hidden' ?>>
+        <?= $escaper->escapeHtml(__('Up to %1 at a time. Remove one to choose another.', $filterUrls->getMaxSelected())) ?>
+    </p>
+<?php endif; ?>
+<ul role="list" class="flex flex-wrap gap-2"<?= /* @noEscape */ CustomProperties::attribute($swatchSize) ?>
+    aria-label="<?= $escaper->escapeHtmlAttr(__('Options for %1', $attributeLabel)) ?>" data-attribute-code="<?= $escaper->escapeHtmlAttr($swatchData['attribute_code']) ?>">
+    <?php foreach ($swatchData['options'] as $option => $label) : ?>
+        <?php
+        $swatch = $swatchData['swatches'][$option] ?? null;
+        if (!$swatch || !isset($swatch['type'])) {
+            continue;
+        }
+        $type = (string) $swatch['type'];
+        $optionLabel = (string) $label['label'];
+        $selected = $filter && $filterUrls->isSelected($filter, (string) $option);
+        $disabled = !$selected && ($label['custom_style'] ?? '') === 'disabled';
+        $capped = $atCap && !$selected;
+        $link = $filter ? $filterUrls->getToggleUrl($filter, (string) $option) : $label['link'];
+
+        // Per-type chip body: a coloured/image dot, or a text chip.
+        switch ($type) {
+            case '1': // colour
+                $style = CustomProperties::attribute(['--swatch-bg' => (string) $swatch['value']]);
+                $chipClass = $dot;
+                $chipBody = '';
+                break;
+            case '2': // image
+                $path = $block->getSwatchPath('swatch_thumb', (string) $swatch['value']);
+                $style = CustomProperties::attribute(['--swatch-img' => CustomProperties::url($path)]);
+                $chipClass = $dot;
+                $chipBody = '';
+                break;
+            default: // '0' text and '3' empty/default
+                $style = '';
+                $chipClass = $text;
+                $chipBody = $escaper->escapeHtml(
+                    $swatch['value'] !== '' ? (string) $swatch['value'] : $optionLabel
+                );
+                break;
+        }
+        // Colour and image chips get the hover preview in place of the native title (CSS gates it to
+        // hover-capable pointers); text chips keep their title. The preview inherits the chip's fill.
+        $tip = $style === '' ? '' : '<span class="c-swatch-tip" aria-hidden="true"><span></span>'
+            . $escaper->escapeHtml($optionLabel) . '</span>';
+        ?>
+        <li>
+            <?php if ($filterForm) : ?>
+                <label class="<?= /* @noEscape */ $chipClass ?> nft-swatch-option"<?= $disabled || $capped ? ' data-muted' : '' ?>
+                       <?php if ($style) :
+?><?= /* @noEscape */ $style ?><?php else :
+?>title="<?= $escaper->escapeHtmlAttr($optionLabel) ?>"<?php endif; ?>>
+                    <input type="<?= $single ? 'radio' : 'checkbox' ?>" class="sr-only"
+                           name="<?= $escaper->escapeHtmlAttr($fieldName) ?>" value="<?= $escaper->escapeHtmlAttr((string) $option) ?>"
+                           aria-label="<?= $escaper->escapeHtmlAttr($optionLabel) ?>"
+                           <?= $selected ? 'checked' : '' ?><?= $disabled ? ' aria-disabled="true"' : '' ?>
+                           <?php if ($capped) :
+?>disabled aria-describedby="<?= $escaper->escapeHtmlAttr($capHintId) ?>"<?php endif; ?>>
+                    <?= /* @noEscape */ $chipBody . $tip ?>
+                </label>
+            <?php elseif ($disabled) : ?>
+                <span class="<?= /* @noEscape */ $chipClass ?>" data-muted
+                      <?php if ($style) :
+?><?= /* @noEscape */ $style ?><?php else :
+?>title="<?= $escaper->escapeHtmlAttr($optionLabel) ?>"<?php endif; ?>
+                      aria-label="<?= $escaper->escapeHtmlAttr($optionLabel) ?>"><?= /* @noEscape */ $chipBody . $tip ?></span>
+            <?php else : ?>
+                <?php $chipTag = $capped ? 'button' : 'a'; ?>
+                <<?= /* @noEscape */ $chipTag ?> <?php if ($capped) :
+?>type="button" aria-disabled="true" aria-describedby="<?= $escaper->escapeHtmlAttr($capHintId) ?>"<?php else :
+?>href="<?= $escaper->escapeUrl($link) ?>" rel="nofollow"<?php endif; ?>
+                   class="<?= /* @noEscape */ $chipClass ?>"<?= $selected ? ' data-selected' : '' ?><?= $capped ? ' data-muted' : '' ?>
+                   <?php if ($style) :
+?><?= /* @noEscape */ $style ?><?php else :
+?>title="<?= $escaper->escapeHtmlAttr($optionLabel) ?>"<?php endif; ?>
+                   aria-label="<?= $escaper->escapeHtmlAttr($selected
+                       ? __('Remove filter %1: %2', $attributeLabel, $optionLabel)
+                       : __('Narrow results to %1: %2', $attributeLabel, $optionLabel)) ?>"><?= /* @noEscape */ $chipBody . $tip ?></<?= /* @noEscape */ $chipTag ?>>
+            <?php endif; ?>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?php if ($filterForm) : ?>
+</fieldset>
+<?php endif; ?>

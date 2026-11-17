@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * Optional "Back to top" link that ends the footer's copyright row (Nebula NFT > Appearance >
+ * Footer Back to Top Link). Every footer variant renders it last; off by default.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\ThemeConfig|null $themeConfig */
+$themeConfig = $block->getData('theme_config');
+if (!$themeConfig || !$themeConfig->footerBackToTop()) {
+    return;
+}
+?>
+<a href="#top" class="footer-back-to-top"><?= $escaper->escapeHtml(__('Back to top')) ?> <span aria-hidden="true">&uarr;</span></a>

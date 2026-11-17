@@ -1,0 +1,48 @@
+<?php
+/**
+ * Nebula NFT gallery partial: the pager, a dot per item plus an "N of M"
+ * counter. Hidden unless the layout shows it (`slider` in authored-content.css);
+ * past eight items `data-many` swaps the dots for the counter.
+ *
+ * Data keys:
+ *  - images: GalleryData image arrays (required)
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var array<int, array<string, mixed>> $images */
+$images = $block->getData('images') ?: [];
+$count = count($images);
+$many = $count > 1;
+?>
+<?php // Same roving tabindex as the thumbnail rail: one tab stop, arrow keys move along it. The counter repeats
+      // what the live region announces, so it is hidden from screen readers. ?>
+<div x-show="displayed.length > 1"<?= $many ? '' : ' x-cloak' ?>
+     class="gallery-pager"<?= $count > 8 ? ' data-many' : '' ?> :data-many="displayed.length > 8">
+    <ul role="list" @keydown="onKeydown">
+        <?php foreach (array_keys($images) as $i) : ?>
+            <li x-show="!clientThumbs.length">
+                <button type="button"<?= $i === 0 ? ' data-active' : '' ?>
+                        @click="select(<?= (int) $i ?>)"
+                        :data-active="isActive(<?= (int) $i ?>)"
+                        tabindex="<?= $i === 0 ? 0 : -1 ?>"
+                        :tabindex="isActive(<?= (int) $i ?>) ? 0 : -1"
+                        <?= $i === 0 ? 'aria-current="true"' : '' ?>
+                        :aria-current="isActive(<?= (int) $i ?>) ? 'true' : null"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('View image %1', $i + 1)) ?>"></button>
+            </li>
+        <?php endforeach; ?>
+        <template x-for="(image, i) in clientThumbs" :key="i">
+            <li>
+                <button type="button"
+                        @click="select(i)"
+                        :data-active="isActive(i)"
+                        :tabindex="isActive(i) ? 0 : -1"
+                        :aria-current="isActive(i) ? 'true' : null"
+                        :aria-label="thumbLabel(i)"></button>
+            </li>
+        </template>
+    </ul>
+    <p class="gallery-counter" aria-hidden="true" x-text="counter"><?=
+        $escaper->escapeHtml((string) __('%1 of %2', 1, $count)) ?></p>
+</div>
