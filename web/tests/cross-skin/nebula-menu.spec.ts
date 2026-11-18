@@ -206,7 +206,7 @@ test.describe('nebula menu in the NFT header', () => {
       ).toHaveCount(0);
 
       // The static_block fixture, per variant. The megamenu is the one variant that draws
-      // the block's CONTENT (nebula-pro#27); the compact variants render the node as its
+      // the block's CONTENT; the compact variants render the node as its
       // bare title — today's decided behaviour, asserted so a change to it is a choice
       // rather than an accident (an open product question).
       const header = await headerText(page);

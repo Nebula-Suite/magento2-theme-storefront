@@ -39,7 +39,7 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ### Added
 
-- **Product cards take an optional `srcset` and `sizes`**. `partials/card-media.phtml` emits both only when non-empty, and the three card variants and the catalog widget grid pass `getData('srcset')` and `getData('sizes')` from the image block. With neither set the markup is unchanged, so Free is untouched; Nebula Image (Pro) fills them from its `ImageFactory` plugin (Siteation/nebula-pro#686). The swatch-bound card also binds `:srcset="cardSrcset"` and `nftConfigurable` clears it while a variant image shows, because a static srcset would otherwise win over the swapped `src`.
+- **Product cards take an optional `srcset` and `sizes`**. `partials/card-media.phtml` emits both only when non-empty, and the three card variants and the catalog widget grid pass `getData('srcset')` and `getData('sizes')` from the image block. With neither set the markup is unchanged, so Free is untouched; Nebula Image (Pro) fills them from its `ImageFactory` plugin. The swatch-bound card also binds `:srcset="cardSrcset"` and `nftConfigurable` clears it while a variant image shows, because a static srcset would otherwise win over the swapped `src`.
 
 First release. The NFT ("No-Legacy Frontend Theme") storefront theme for Magento 2: templates, layout XML,
 CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/` project.
@@ -75,32 +75,32 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   `nft-bfcache-restore` (`{ previousVersion, version }`) on `window` for modules with their own private
   data. Behind `nebula_nft/performance/bfcache` (default on, exposed as `bfcacheRestore` in the globals
   island). The server half (dropping `no-store`) is not part of NFT.
-- **Find result groups (Siteation/nebula-pro#672).** The Find popover has a Pages group between Categories
+- **Find result groups.** The Find popover has a Pages group between Categories
   and Products, filled only when a module registers the `pages` source (Pro's CMS pages) and the island's
   `find.sections` names it. The search results page prints Nebula Find's `nebula_find_groups` child
   (matching categories and pages) next to the related search terms, above the products and on the page
   without results; without the module the child is absent and nothing changes.
-- **Create account link hook (#1074).** The sign in page, the header account menu and the home promo panel
+- **Create account link hook.** The sign in page, the header account menu and the home promo panel
   share `Nebula\NftCore\ViewModel\CreateAccountLink`. By default `Registration::isAllowed()` decides
   whether the link shows, so a module that closes registration with a plugin hides it, and
   `Customer\Model\Url::getRegisterUrl()` is the target. A module overrides either from layout with
   `create_account_visible` or `create_account_route`, and keeps the block with `keptBlocks`.
-- **Header actions slot (#1000).** The `nft.header.actions` container on `nft.header` renders its blocks in
+- **Header actions slot.** The `nft.header.actions` container on `nft.header` renders its blocks in
   sort order between the account menu and the wishlist, in every header variant. A module attaches a block
   with `before`/`after` and keeps it through the layout strip with `keptBlocks`, so it no longer copies
   `header-actions.phtml`. An empty slot renders nothing.
-- **Cart line label hooks (Siteation/nebula-pro#577).** The cart page renders the blocks of the new
+- **Cart line label hooks.** The cart page renders the blocks of the new
   `nft.cart.item.labels` container once per line, and the mini cart shows the `labels` a module adds to a
   cart section line. Both are empty without such a module.
-- **Card label slot (#956).** Product cards draw labels in four corners of the image from a pool of
+- **Card label slot.** Product cards draw labels in four corners of the image from a pool of
   `CardLabelProviderInterface` providers. The configured badge is the first provider and renders as before.
-- **One search surface for the header (#939).** The field and its results share one border, shadow
+- **One search surface for the header.** The field and its results share one border, shadow
   and width. The Compact sheet is a 36rem card under the search icon with one product column; the Header
   wide panel drops from the header's bottom edge at its full width, its content aligned with the header's
   container. The field is a bare line with a search icon and a brand underline on focus. Results of an
   open field in the header row (Centered, Compact, Stacked) drop from the header's bottom edge at its full
   width too, instead of a card under the field. The header box positions every one of them.
-- **Product page key fact tiles and stock line (#870).** `product/view.phtml` renders the
+- **Product page key fact tiles and stock line.** `product/view.phtml` renders the
   `c-facts--tiles` grid after the short description and a `c-stock-line` under the price when
   `key_fact_placement` and `in_stock_text` (nft-core) ask for them. Both default off.
 - **Product details with a jump bar and a tabbed panel**. A third
@@ -132,7 +132,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   unset, the system highlight stays.
 - **Skin token for the page container width.** `--container-page` (default `80rem`) drives every
   `max-w-7xl` container, the two column layout and the bundle bar, so a skin can widen the page.
-- **Skin options for the newsletter band (#864).** The band reads `--newsletter-band-*` tokens for its
+- **Skin options for the newsletter band.** The band reads `--newsletter-band-*` tokens for its
   background, colours, eyebrow colour and weight, heading and text size, form width, control height, input
   colours, button colours, size and arrow. The flag `newsletter-band: centered` stacks copy and form in one centred column.
   Its eyebrow no longer has to stay `--color-primary`, which was unreadable on a primary band. Unset, the
@@ -141,21 +141,21 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   cart, linked strip and contact eyebrows read `--eyebrow-letter-spacing`, the token the Pro eyebrows already
   use. Each keeps its own literal as fallback, so the default skin renders unchanged.
 - **Skin option for the home hero overlay (#PR).** `.c-hero` reads `--hero-overlay` as its top
-- **Skin option for the home hero overlay (#687).** `.c-hero` reads `--hero-overlay` as its top
+- **Skin option for the home hero overlay.** `.c-hero` reads `--hero-overlay` as its top
   background layer, in place of the on-primary glow, so a skin can lay its own gradient over the
   brand panel. Unset, the hero renders as before.
-- **Skin token for text on the secondary colour (#1053).** `--color-on-secondary` (default `#ffffff`,
+- **Skin token for text on the secondary colour.** `--color-on-secondary` (default `#ffffff`,
   7.56:1 on the default secondary) pairs with `--color-secondary`. The midnight skin sets it and
   darkens its secondary to `#585be8` (5.15:1 with white; the old `#6366f1` gave 4.47:1).
 - **Skin token for text on the tertiary colour.** `--color-on-tertiary` (default `#111827`) pairs
   with `--color-tertiary` so a tertiary fill, such as the Nebula CMS highlight button, stays readable.
-- **Skin options for the header and footer wordmark (#679).** A skin flag `header-logo: wordmark`
+- **Skin options for the header and footer wordmark.** A skin flag `header-logo: wordmark`
   turns the centered header's text logo into a two line wordmark: the first word in the heading font
   (`--wordmark-size`), the rest a small tracked caption (`--wordmark-caption-size`,
   `--wordmark-tracking`). Flag `wordmark-ornament: sparkle` adds a glyph beside it, coloured by
   `--wordmark-ornament-color`. `--footer-wordmark-color` colours the footer wordmark (default
   `--color-fg`). Unset, all render as before.
-- **Skin selectable PDP and grid tile layouts (#668).** Key facts take `--facts-columns`,
+- **Skin selectable PDP and grid tile layouts.** Key facts take `--facts-columns`,
   `--facts-column-gap`, `--facts-row-gap`, `--facts-item-display` (set `grid` to box each fact),
   `--facts-item-gap`, `--facts-item-padding`, `--facts-item-border`, `--facts-item-bg` and
   `--facts-label-size`, `-weight`, `-tracking`, `-transform`. The details row takes
@@ -163,27 +163,27 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   it `--pdp-spotlight-gap`, `-padding`, `-border`, `-radius`, `-bg`, `-media-radius` and
   `-body-padding`. A skin flag `grid-tile-band: columns` lays a band block in a full row grid tile out
   as a story panel beside its links, then in four columns from a 62rem tile. Unset, all render as before.
-- **Linked strip heading row (#635).** `product/list/linked.phtml` renders the eyebrow and category
+- **Linked strip heading row.** `product/list/linked.phtml` renders the eyebrow and category
   link a strip's block offers (the same category strip). A strip with an eyebrow gets the larger
   section heading in the heading font; one without keeps the compact heading. Styled by
   `components/linked.css` (`.linked-head`).
-- **Nebula Content product slider uses the listing card (#633).** The theme overrides
+- **Nebula Content product slider uses the listing card.** The theme overrides
   `Nebula_CmsFrontend::component/product-slider.phtml` and renders the slider's products through the
   category card, so they carry the brand, chips, size and the skin's buy button. The add to cart toggle
   maps onto the card's buttons; rating, wishlist and compare have no listing card counterpart.
-- **Brand line text on the product page (#638).** The buy box brand line shows the
+- **Brand line text on the product page.** The buy box brand line shows the
   Nebula NFT > Catalog Brand Line Text at its end, opposite the brand, as `.c-pdp__brand-aside`.
   A skin restyles it with `--pdp-brand-aside-weight`, `-tracking`, `-transform` and `-color`. With
   the setting empty the brand line renders as before.
-- **Empty cart image split (#639).** With an image set, `cart/empty.phtml` renders the block as a split
+- **Empty cart image split.** With an image set, `cart/empty.phtml` renders the block as a split
   card: image above the copy on small screens, beside it from 48rem. No image keeps the centred block.
   Styled in `cart.css` on tokens.
-- **Cart header and empty cart containers (#622).** `nft.cart.header` sits above the cart heading and
+- **Cart header and empty cart containers.** `nft.cart.header` sits above the cart heading and
   `nft.cart.empty` replaces the empty cart message when it renders anything. A module or CMS block can
   fill either; their default blocks (`nft.cart.eyebrow`, `nft.cart.empty.default`) render the
   Nebula NFT > Cart settings and nothing when those are empty, so an unconfigured shop renders as
   before. Styled by `components/cart.css` (`.cart-eyebrow`, `.cart-empty`) on the theme tokens.
-- **Opt in visible labels on the cart page's Edit and Remove (#610).** The buttons stay icon only by
+- **Opt in visible labels on the cart page's Edit and Remove.** The buttons stay icon only by
   default. A skin shows the text by setting `--icon-btn-label-display: inline`,
   `--icon-btn-labelled-inline-size: auto` and `--icon-btn-labelled-padding-inline: 0.5rem` (also
   `--icon-btn-label-size`, `--icon-btn-labelled-gap`). The accessible name is unchanged and starts
@@ -202,38 +202,37 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
  . The layered navigation and swatch templates use Find's toggle links only
   when Find is active (module enabled, flag on) and keep core's links otherwise.
 
-- **CMS pages had no heading, and the 404 page had no h1 (#414).** Core hands a CMS page's content
+- **CMS pages had no heading, and the 404 page had no h1.** Core hands a CMS page's content
   heading to the `page.main.title` block, which the base layout reset strips, so the heading was
   dropped. CMS pages now add that block back, and the 404 page reads "Whoops, our bad...". The
   homepage leaves it out, because its hero carries the h1.
-- **My Product Reviews "See Details" opens an empty page (#354).** The base layout reset strips the
+- **My Product Reviews "See Details" opens an empty page.** The base layout reset strips the
   core review detail block, and the theme never added it back. NFT now ships `review_customer_view`
   with its own template: product, the customer's rating votes, the review text and a back link.
   `etc/view.xml` gains core's `customer_account_product_review_page` image (285px) so the product
   image is not a broken placeholder.
-- **Layered navigation shows no list bullets or numbers on the Fylgja skin (#321).** The sidebar is
+- **Layered navigation shows no list bullets or numbers on the Fylgja skin.** The sidebar is
   now a `<nav>`, so Fylgja base drops the markers from every filter list by default, and the filter
   options are a `<ul>` rather than an `<ol>`.
-- **A filtered tile no longer leaks into the unfiltered listing (#305).** Magento repaints a
+- **A filtered tile no longer leaks into the unfiltered listing.** Magento repaints a
   configurable tile in the filtered colour, but the tile's block cache key ignored the filter, so an
   Orange tile cached under `?color=` could be served on the plain category page. The key now
   carries the child that core's swatch plugin actually resolved for the tile, so every value that
   repaints to the same child shares one entry and one that repaints nothing shares the unfiltered
   entry. A listing without such a filter in its query string runs no extra query.
 
-- **Recently viewed and recently compared show the right price in the current currency (#295).**
+- **Recently viewed and recently compared show the right price in the current currency.**
   The strips recorded `getFinalPrice()` as formatted text, so a dynamic bundle or grouped product
   showed €0.00, and a card kept the currency the shopper had when they saw the product. A record
   now keeps the lowest and highest price in the base currency, and the page showing the strip
   formats it with its own rate, labelled the way core's widget does: "From … To …" for a bundle
   with a range, "As low as:" for a configurable, "Starting at" for a grouped product. Records
   from before the change keep their old text until they age out.
-- **A missing bundle or link choice is said once (#292).** A refused add to cart showed the
+- **A missing bundle or link choice is said once.** A refused add to cart showed the
   summary's "1 required choice left" and the generic "Please select all required options." line
   together; the summary line now carries it alone, and focus still moves to the choice. The link
   picker's "Select all" stays hidden without JavaScript, where it could not tick anything.
-- **Downloadable links are a card picker, and a required link is checked before add to cart
-  (#291).** Nothing stopped add to cart without a link, so the shopper only learned from the
+- **Downloadable links are a card picker, and a required link is checked before add to cart.** Nothing stopped add to cart without a link, so the shopper only learned from the
   server's error after the page reloaded. Links now render as cards in the bundle configurator's
   style, with the price change ("+ €5.00", or "Included" when links are sold together), a Sample
   button that opens in a new tab, and the shared selection summary
@@ -241,13 +240,13 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   without a link is refused and focus moves to the first link. "Select all" follows links ticked by
   hand, and no label points at a checkbox that is not rendered. The native `links[]` form fields
   stay underneath, so the page still works without JavaScript.
-- **Guest and print order pages had no order number heading (#288).** Those pages have no
+- **Guest and print order pages had no order number heading.** Those pages have no
   account shell, which is where the theme adds the page title, so a printed order began at the
   date line. The guest order, invoice, refund and shipment pages and the print handle now pull in
   one title block (`nft_order_page_title`), which shows the "Order # …" title the controller sets.
   It has its own name: under `page.main.title` it never rendered, because core's reset layouts
   keep a reference to that name that merges first.
-- **Guests could not look up an order, and guest and print pages were laid out wrongly (#283).**
+- **Guests could not look up an order, and guest and print pages were laid out wrongly.**
   The "Orders and Returns" page had no form: the base layout reset strips core's guest form
   block, and it is re-added with a theme form (order number, billing last name, and email or
   billing ZIP code). Guest and print order pages now sit in the page container instead of
@@ -328,7 +327,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   variant (from the tiers Magento already puts in its variant data), and on each row of a grouped
   product. A tier that saves nothing does not claim a saving. Bundle tiers are a discount rather than a
   unit price and are not shown yet.
-- **A missing companion package degrades instead of 500ing the storefront** (#153). The
+- **A missing companion package degrades instead of 500ing the storefront**. The
   `Siteation_StoreInfo*` layouts named external view models as `xsi:type="object"` arguments,
   which die at layout argument resolution when the class is missing — and the payments layout
   reached into `siteation/magento2-icons-payment`, which nothing in the stack requires. All
@@ -339,7 +338,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
 
 ### Changed
 
-- **Header dropdowns and the mobile menu are popovers (#1115).** The list, grouped, More and departments
+- **Header dropdowns and the mobile menu are popovers.** The list, grouped, More and departments
   panels and the mobile panel are auto popovers anchored with CSS anchor positioning, so the browser keeps
   one open at a time, light dismisses them and closes them on Escape. The mobile toggle opens its panel
   with `popovertarget` under the header's `[data-nav-anchor]` box. Full width panels (mega, cards, the
@@ -347,11 +346,11 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   hover intent (a short close delay), Tab out, focus return on Escape and `aria-expanded`; `toggleMobile()`
   and `closeMobile()` are gone, and `mobileOpen` now mirrors the popover.
 
-- **Root custom properties in a `<style>` tag (#1081).** `partials/theme-head.phtml` renders the skin and
+- **Root custom properties in a `<style>` tag.** `partials/theme-head.phtml` renders the skin and
   brand-colour custom properties as one `:root{…}` `<style>` after the stylesheets, through `$secureRenderer`,
   instead of nft-core putting them in a `style` attribute on `<html>`.
 
-- **Header variants `clean`, `compact` and `stacked` rewritten from a written spec** (#727). Same
+- **Header variants `clean`, `compact` and `stacked` rewritten from a written spec**. Same
   keys, so stored config keeps working. Each reads its restylable classes from the `classes` slots
   in its manifest (`header`, `band`, `logo`, `nav`, `actions`, plus `row` and `search` where they
   apply); the manifests no longer name an outside source. `compact` and `stacked` show a search
@@ -359,13 +358,13 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   Source and tab order is logo, menu, search, actions in all three. `stacked` paints its menu row
   edge to edge with `.nft-header-stacked-nav`; the unused `.nft-header-compact` grid is gone.
 
-- **Swatch sizes come from view.xml (#305).** Swatch chips on the product page, listing tiles and
+- **Swatch sizes come from view.xml.** Swatch chips on the product page, listing tiles and
   layered navigation are drawn at the theme's `swatch_image` size and the hover preview at `swatch_thumb`,
   the same two Magento_Catalog image ids core resizes swatch images to. NFT declares 36×36 and 80×80, so
   nothing moves by default; a child theme changes both the files and the chips in its own view.xml. Tiles
   and layered navigation draw a compact chip, scaled by `--swatch-compact-scale` (default 0.78, so 28px).
 
-- **Swatch chips render through one `.c-swatch` component** (#75 group C). The PDP/card picker
+- **Swatch chips render through one `.c-swatch` component**. The PDP/card picker
   buttons, the listing card's static dots and the layered-nav filter chips share one authored,
   token-consuming chrome; selection and unavailability are `is-selected` / `is-muted` state classes
   instead of Alpine-assembled `ring-*` utility strings, so a skin needs no ring vocabulary to render
@@ -383,72 +382,72 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
 
 ### Added
 
-- **Newsletter band above the footer (#613).** `Magento_Newsletter::band.phtml` in `nft.footer.above`:
+- **Newsletter band above the footer.** `Magento_Newsletter::band.phtml` in `nft.footer.above`:
   eyebrow, heading and blurb beside the shared subscribe form, with an optional consent note. Off until
   `nebula_nft/newsletter_band/enabled` is set; while on, the small form inside the simple, columns and
   mega footers is hidden. The subscribe partial takes `input_id` and `show_heading`.
-- **Product card brand, chips and size (#553).** `partials/card-fields.phtml` renders the optional
+- **Product card brand, chips and size.** `partials/card-fields.phtml` renders the optional
   brand line above the card name, and the attribute chips (a list, each with a visually hidden
   label) and size line below it, in `product/list/card.phtml` and the catalog widget grid. Styled
   by `.c-card__brand`, `.c-card__chips`, `.c-card__chip` and `.c-card__size` in
   `web/css/components/card.css`, which a skin restyles through `--card-brand-*` and
   `--card-chip-*`. Unconfigured cards render as before.
-- **Cart delivery row (#593).** When enabled, the cart's Order Summary shows a Delivery row between the subtotal and
+- **Cart delivery row.** When enabled, the cart's Order Summary shows a Delivery row between the subtotal and
   tax while no shipping method is chosen, through `CartConfig` on `checkout.cart`. It uses the same
   markup as the other totals rows, so every skin styles it.
-- **Product profile panel (#598).** `product/view/profile.phtml` renders the nft-core profile panel at
+- **Product profile panel.** `product/view/profile.phtml` renders the nft-core profile panel at
   the end of the buy box column, styled as `.c-profile` in `authored-content.css` from the shared
   colour and radius tokens. A skin that overrides `product/view.phtml` must keep the
   `getChildHtml('profile')` call, or the panel is dropped.
-- **Category subcategory nav and grid tile (#591).** `catalog_category_view.xml` places
-  `nft.category.subcategories` in `columns.top` after the category description (full width under the hero, #637), and `product/list.phtml` puts
-  the `grid_tile` CMS blocks in a full width `<li class="nft-grid-tile">` pinned to grid row R (#630),
+- **Category subcategory nav and grid tile.** `catalog_category_view.xml` places
+  `nft.category.subcategories` in `columns.top` after the category description (full width under the hero), and `product/list.phtml` puts
+  the `grid_tile` CMS blocks in a full width `<li class="nft-grid-tile">` pinned to grid row R,
   one lower when the promo band has that row; row 1 sits above the first card. A listing too short
   to fill the rows above gets the tile after its last row. Further blocks sit in
   `<template>` elements for the rotation. Both come from `magento2-nft-core` and are off until enabled.
-- **Product highlights panel (#557).** `product/view/highlights.phtml` renders the panel between the
+- **Product highlights panel.** `product/view/highlights.phtml` renders the panel between the
   buy box and the details tabs, styled as `.c-highlights` in `authored-content.css`. A skin restyles it
   through `--highlights-bg`, `--highlights-border`, `--highlights-padding`, `--highlights-heading-size`,
   `--highlights-title-font` and `--highlights-title-size`.
   A skin that overrides `product/view.phtml` must keep the `getChildHtml('highlights')` call, or the panel
   is dropped.
 
-- **Colour and image swatches preview on hover (#305).** Hovering a colour or image swatch on the
+- **Colour and image swatches preview on hover.** Hovering a colour or image swatch on the
   product page, a listing tile or in layered navigation shows the fill at 5rem with its label, in
   place of the browser's own title tooltip. Only a pointer that can hover gets it (`(hover: hover)
   and (pointer: fine)`), so a tap on a touch screen chooses as before. The preview is hidden from
   screen readers, which already hear the swatch's name. It is CSS only.
 
-- **A partial choice shows what it will cost (#305).** Once some but not all options are chosen on a
+- **A partial choice shows what it will cost.** Once some but not all options are chosen on a
   configurable product page, the price shows the cheapest matching variant. The "As low as" label
   shows only while the matching variants differ in price. A full choice shows that variant's own
   price, as before. Dropdown (non-swatch) options carry their price difference, as in "M (+$2.50)":
   the cheapest variant with that option against the cheapest variant overall. As in core's
   `configurable.js`, choices already made on the other options narrow both sides.
 
-- **Extensions can follow a configurable choice (#305).** Every change to what the shopper has
+- **Extensions can follow a configurable choice.** Every change to what the shopper has
   chosen on a configurable product dispatches `nft-configurable-selection-changed`, clearing an
   option included. The detail names the product, the changed attribute, the whole selection and the
   child product it resolves to (`null` until the choice is complete). Typed in `nft.d.ts`.
 
-- **A tile's choice travels to the product page (#305).** A colour or size picked on a listing tile
+- **A tile's choice travels to the product page.** A colour or size picked on a listing tile
   goes into its product link (`?color=56`), so the product page opens with that choice made.
 
-- **A filtered listing preselects the filtered colour on every tile (#305).** On a category or search
+- **A filtered listing preselects the filtered colour on every tile.** On a category or search
   page filtered by a swatch attribute (`?color=56`), each tile that offers that option shows it
   chosen, and its link carries it to the product page. Tiles fetch nothing extra: Magento already
   paints the tile image in the filtered colour.
 
-- **The chosen swatch is named after its attribute (#305).** On the product page a swatch attribute's
+- **The chosen swatch is named after its attribute.** On the product page a swatch attribute's
   label reads "Color: Red" once a colour is chosen, and just "Color" before. The value is hidden from
   screen readers, which already hear the checked radio. Listing tiles are unchanged.
 
-- **Bundle option description and picture (#301).** Where Nebula-Admin stores a description or a
+- **Bundle option description and picture.** Where Nebula-Admin stores a description or a
   picture for a bundle option, it shows under the option's name in every layout (in the left column
   of layout B's rows, at the top of a layout C step). The description is plain text with its line
   breaks kept. Without Nebula-Admin the keys are absent and nothing extra renders.
 
-- **Swatches read as a radio group (#305).** Each swatch group is a `radiogroup` of `role="radio"`
+- **Swatches read as a radio group.** Each swatch group is a `radiogroup` of `role="radio"`
   buttons: `aria-checked` says which is selected and `aria-disabled` which is unavailable. A group is
   one tab stop (the selected swatch, else the first available one), the arrow keys, Home and End move
   and select as radios do, and an unavailable swatch is never a tab stop and is skipped by the
@@ -457,21 +456,21 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   that clashes with a choice on another attribute stays clickable and picking it clears that choice,
   so a product with gaps in its range never locks the shopper in.
 
-- **Bundle layout C: numbered steps beside a sticky gallery (#297).** Each option is a step. One is
+- **Bundle layout C: numbered steps beside a sticky gallery.** Each option is a step. One is
   open at a time; a finished step folds to one line with what was chosen and "Change", and picking
   a card in a pick-one step opens the next unanswered required step. The total, a status line, the
   product qty and Add to Cart sit under the steps, with no floating panel. Every step is rendered
   open, so without JavaScript all cards show and the form posts as before. Add to Cart with a
   required step folded opens that step and moves focus to it.
 
-- **Bundle layout B: a hero, then a full-width builder (#297).** A card beside the gallery holds the
+- **Bundle layout B: a hero, then a full-width builder.** A card beside the gallery holds the
   total, how many required choices are made, the product qty and Add to Cart. Below both columns,
   "Build your set" shows one row per option, its name on the left and up to five cards across; on
   a phone each option is one swipeable row. Once the hero card scrolls away a slim bar at the foot
   repeats the set, the total, the qty and Add to Cart, and the page reserves its height. The bar's
   qty posts nothing and mirrors the real one, so the cart receives one `qty`. The buttons post with
   the form through their `form` attribute, so the page works without JavaScript.
-- **Bundle layout A: the set under the gallery (#297).** The summary, product qty and Add to Cart
+- **Bundle layout A: the set under the gallery.** The summary, product qty and Add to Cart
   sit in a "Your set" panel under the gallery, pinned together beside a four-across grid of
   choices. On a phone the panel is a bar fixed to the foot of the screen, and the page is padded so
   it never covers a card. The qty and button post with the form through their `form` attribute, so
