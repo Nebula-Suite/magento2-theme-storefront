@@ -1,5 +1,5 @@
 /**
- * The phone drawer's focus trap without Find (Siteation/nebula-frontend#973): the drawer has no
+ * The phone drawer's focus trap without Find: the drawer has no
  * data-nft-partial there, and Tab must still wrap inside it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

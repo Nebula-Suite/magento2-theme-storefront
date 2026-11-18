@@ -1,5 +1,5 @@
 /**
- * Search inside a long filter (Siteation/nebula-frontend#781).
+ * Search inside a long filter.
  *
  * layer/filter.phtml renders `[data-nft-filter-search]` hidden, right before the option list,
  * when the list reaches the merchant's threshold. Without JS the box stays hidden and the list

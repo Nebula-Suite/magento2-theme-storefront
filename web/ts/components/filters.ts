@@ -1,5 +1,5 @@
 /**
- * Filter partial reload (Siteation/nebula-frontend#779, owner decision D6).
+ * Filter partial reload.
  *
  * Every filter link, chip, Clear All, sort, direction, page size and pager link is a plain link
  * that works without JS. When Nebula Find is installed, layer/view.phtml marks the drawer with
@@ -16,7 +16,7 @@
  * then pushes the URL. Anything unexpected (an HTTP error, a response without the product list,
  * a network failure) falls back to a full navigation, so the worst case is the no-JS behaviour.
  *
- * Form controls and Apply mode (Siteation/nebula-frontend#892). With Find the drawer is one GET
+ * Form controls and Apply mode. With Find the drawer is one GET
  * form of check boxes (`[data-nft-filter-form]`). Each option group is a fieldset carrying its
  * request var; `formUrl()` writes the ticks into the current URL the way Find's FilterState does
  * (`color=49,52`, ascending, no page var), so every request is the URL a link would have had and
@@ -104,7 +104,7 @@ const fetchPage = async (url: string, signal: AbortSignal): Promise<{ doc: Docum
 };
 
 /**
- * Land on the new results (Siteation/nebula-frontend#895). The list heading takes focus when
+ * Land on the new results. The list heading takes focus when
  * `focus` is set; the page scrolls to the list when `always` (the phone drawer's Apply) or when
  * its top is out of view, and without
  * animation under prefers-reduced-motion.
@@ -305,7 +305,7 @@ const isDirty = (form: HTMLFormElement): boolean =>
         .some((input) => input.checked !== input.defaultChecked) || rangeChanged(form);
 
 /**
- * Apply mode never offers an empty result (Siteation/nebula-frontend#893): with no products the
+ * Apply mode never offers an empty result: with no products the
  * button stays disabled for assistive tech (aria-disabled keeps it focusable) and an "Undo last"
  * link takes the newest pick back.
  */
@@ -618,7 +618,7 @@ const TABBABLE = 'a[href], button, input, select, textarea, summary, [tabindex]'
 
 /**
  * The phone drawer is a manual popover, which does not hold focus: Tab would run on into the page
- * behind it (Siteation/nebula-frontend#892). While it is open Tab wraps at either end.
+ * behind it. While it is open Tab wraps at either end.
  *
  * @param event the keydown
  */

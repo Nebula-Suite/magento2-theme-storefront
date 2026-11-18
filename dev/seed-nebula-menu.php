@@ -195,8 +195,8 @@ if ($cleanup) {
  * which points at the current page, so the click reloads and assistive technology announces
  * a link that goes nowhere. Every variant did that until 2026-09-05.
  */
-// The block the static_block nodes point at. Content, not a title: the measured defect of
-// nebula-frontend#157 is a node rendering its TITLE with its content dropped, so the marker
+// The block the static_block nodes point at. Content, not a title: the measured defect is
+// a node rendering its TITLE with its content dropped, so the marker
 // the suite greps for lives only in the content and the title is a different invented string.
 $cmsBlock = $loadBlock() ?? $blockFactory->create();
 $cmsBlock->setIdentifier(E2E_BLOCK_IDENTIFIER);
@@ -276,7 +276,7 @@ echo json_encode([
     'newWindowLabel' => 'Zephyr Archive',
     'authoredClass' => 'is-highlighted',
     // The static_block fixture: the marker lives only in the block's CONTENT, so finding it
-    // proves the content rendered — the node labels rendering alone is nebula-frontend#157.
+    // proves the content rendered — the node labels rendering alone is the defect.
     'staticBlockRootLabel' => 'Zephyr Gazette Panel',
     'staticBlockChildLabel' => 'Zephyr Gazette Column',
     'staticBlockMarker' => E2E_BLOCK_MARKER,

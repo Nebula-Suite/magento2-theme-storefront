@@ -1,5 +1,5 @@
 /**
- * The Nebula Find popover (Siteation/nebula-frontend#777, part 2): the island switch between
+ * The Nebula Find popover: the island switch between
  * the classic dropdown and Find, the sectioned listbox model, popular terms on focus, and the
  * ARIA 1.2 combobox keyboard model (Down/Up, Home/End, Enter, Escape twice, Tab).
  */

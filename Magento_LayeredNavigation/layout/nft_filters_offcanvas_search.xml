@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <!--
 /**
- * Nebula NFT — layered filters as an off-canvas panel on a search results page
- * (Siteation/nebula-frontend#943). Added by Nebula\NftCore\Observer\FiltersPresentation.
+ * Nebula NFT — layered filters as an off-canvas panel on a search results page.
+ * Added by Nebula\NftCore\Observer\FiltersPresentation.
  *
  * The drawer leaves the sidebar, so the page needs no sidebar column. The nav is a closed
  * popover until the Filter button opens it, so its place in content does not show. The

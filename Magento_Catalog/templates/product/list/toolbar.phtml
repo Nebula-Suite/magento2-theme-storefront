@@ -33,7 +33,7 @@ $dirToggleUrl = $block->getPagerUrl([$dirParam => $currentDir === 'asc' ? 'desc'
 $filtersBar = $block->getChildHtml('filters_bar');
 ?>
 <div class="toolbar" data-nft-reload>
-    <?php // filters_bar: the off-canvas Filter button, moved here by nft_filters_offcanvas_* (Siteation/nebula-frontend#943). ?>
+    <?php // filters_bar: the off-canvas Filter button, moved here by nft_filters_offcanvas_*. ?>
     <?php if ($filtersBar !== '') : ?>
         <div data-filters>
             <?= /* @noEscape */ $filtersBar ?>

@@ -1,5 +1,5 @@
 /**
- * The range slider inside the drawer's filter form (Siteation/nebula-frontend#892): a plain
+ * The range slider inside the drawer's filter form: a plain
  * div[data-nft-range]. In Apply button mode (owner decision D1) a release or the range's own Apply
  * waits for, or goes with, the pending ticks; in Instant mode it applies at once on the drawer's URL.
  */

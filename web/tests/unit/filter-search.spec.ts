@@ -1,5 +1,5 @@
 /**
- * Search inside a long filter (Siteation/nebula-frontend#781): the hidden box is shown, typing
+ * Search inside a long filter: the hidden box is shown, typing
  * narrows the options (folded ones included), and clearing puts the fold back.
  */
 import { beforeEach, describe, expect, it } from 'vitest';

@@ -1,5 +1,5 @@
 /**
- * Back/forward cache restore (Siteation/nebula-frontend#1104): on `pageshow` with `persisted`,
+ * Back/forward cache restore: on `pageshow` with `persisted`,
  * the page reloads after a login or logout, otherwise repaints or refetches the header sections,
  * re-syncs the form key, closes open panels and announces the restore.
  */

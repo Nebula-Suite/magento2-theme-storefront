@@ -7,7 +7,7 @@
  * name carries the count ("Red, 3 products"), so the visible number is not read again.
  *
  * With Nebula Find active (installed, enabled and its flag on), attribute options
- * are form controls in the drawer's GET form (layer/view.phtml, Siteation/nebula-frontend#892):
+ * are form controls in the drawer's GET form (layer/view.phtml):
  * a fieldset of check boxes, or radios with an "All" choice when the attribute is single-select.
  * Ticking applies at once or waits for the Apply button, per Find's apply mode
  * (web/ts/components/filters.ts); without JS the Apply button submits the form and Find redirects
@@ -111,7 +111,7 @@ $position = 0;
     <legend class="sr-only"><?= $escaper->escapeHtml(__($filter->getName())) ?></legend>
     <?php // Posted even when nothing is ticked, so the redirect knows to drop this filter. ?>
     <input type="hidden" name="<?= $escaper->escapeHtmlAttr($fieldName) ?>" value="">
-    <?php // Clear this group only (Siteation/nebula-frontend#894). A plain link without JS; filters.css shows it
+    <?php // Clear this group only. A plain link without JS; filters.css shows it
           // while a box in the group is ticked, so Apply mode's pending ticks count too. ?>
     <a href="<?= $escaper->escapeUrl($filterUrls->getRemoveFilterUrl($filter)) ?>" rel="nofollow"
        class="nft-filter-clear" data-nft-clear

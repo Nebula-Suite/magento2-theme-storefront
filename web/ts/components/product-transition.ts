@@ -1,5 +1,5 @@
 /**
- * NFT listing to PDP view transition (nebula-frontend#496 step 7b).
+ * NFT listing to PDP view transition.
  *
  * Cross-document view transitions are opted into in authored-content.css, which
  * also names the PDP main image. A listing has many card images, and a name must

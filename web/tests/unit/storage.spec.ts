@@ -190,7 +190,7 @@ describe('onConsent', () => {
 });
 
 /**
- * Categories (Siteation/nebula-frontend#952): with a consent module exposing
+ * Categories: with a consent module exposing
  * window.nebulaConsent, non-necessary categories follow its choices; without
  * one, every category falls back to the single gate exactly as before.
  */

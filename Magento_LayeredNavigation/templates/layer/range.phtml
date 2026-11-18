@@ -1,6 +1,6 @@
 <?php
 /**
- * Nebula NFT — range filter for price and decimal attributes (Siteation/nebula-frontend#780).
+ * Nebula NFT — range filter for price and decimal attributes.
  *
  * Rendered by layer/filter.phtml when Nebula Find has range stats for the filter; without them
  * the filter keeps core's interval links. The data comes from Find's RangeSlider view model.
@@ -11,7 +11,7 @@
  * native range inputs (one per handle), keeps them and the fields in step, and applies the
  * same canonical link through the partial reload when a handle is released.
  *
- * Inside the drawer's filter form (Find's form controls, Siteation/nebula-frontend#892) a nested
+ * Inside the drawer's filter form (Find's form controls) a nested
  * form would be dropped by the HTML parser, so the range is a plain element there: its fields post
  * with the drawer form, which already carries the current query.
  *

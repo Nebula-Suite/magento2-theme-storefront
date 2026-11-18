@@ -8,7 +8,7 @@
  * Until it ships, add "fence" to that skip list at build time. Drop this file and its
  * plugin entry when @alpinejs/csp releases #4935. It throws when the pattern is missing,
  * so an Alpine bump that changes the parser (or ships the fix) fails the build instead of
- * silently leaving the patch dead. Nebula issue: Siteation/nebula-frontend#1342.
+ * silently leaving the patch dead.
  */
 const SKIP = /if \(key === "styleMedia" \|\| key === "sharedStorage"\)/;
 const FILE = /[\\/]@alpinejs[\\/]csp[\\/]dist[\\/]module\.esm\.js$/;

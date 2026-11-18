@@ -274,7 +274,7 @@ a.c-swatch[data-selected],
 .nft-filters-apply > .btn {
     inline-size: 100%;
 }
-/* Nothing matches (Siteation/nebula-frontend#893): the button looks disabled; "Undo last" is a link. */
+/* Nothing matches: the button looks disabled; "Undo last" is a link. */
 .nft-filters-apply > .btn[aria-disabled="true"] {
     opacity: 0.6;
     cursor: not-allowed;

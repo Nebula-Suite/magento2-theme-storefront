@@ -33,7 +33,7 @@ if ($filterUrls && !$filterUrls->isActive()) {
 $clearUrl = $filterUrls ? $filterUrls->getClearUrl() : $block->getClearUrl();
 $resultCount = (int) $block->getLayer()->getProductCollection()->getSize();
 
-// With Find the drawer is one GET form of option check boxes (Siteation/nebula-frontend#892).
+// With Find the drawer is one GET form of option check boxes.
 /** @var \Nebula\Find\ViewModel\FilterForm|null $filterForm */
 $filterForm = $filterUrls ? $optional->get(\Nebula\Find\ViewModel\FilterForm::class) : null;
 $formVars = [];
@@ -49,7 +49,7 @@ $applyLabel = $resultCount === 1 ? __('Show 1 product') : __('Show %1 products',
 ?>
 <?php // Sidebar: below lg the nav is a native popover drawer opened by the bar (zero JS); from lg
       // layout.css shows it inline and hides the bar. Off-canvas: the drawer at every width, and the
-      // bar sits on the toolbar row instead (Siteation/nebula-frontend#943). ?>
+      // bar sits on the toolbar row instead. ?>
 <?= $block->getChildHtml('bar') ?>
 <?php // data-nft-partial: Find is installed, so web/ts/components/filters.ts reloads the list in place.
       // data-apply-desktop / -mobile: when a tick applies, at once or on the Apply button (Find's config). ?>

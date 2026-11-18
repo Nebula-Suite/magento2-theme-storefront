@@ -1,5 +1,5 @@
 /**
- * NFT search autocomplete (S-35), and the Nebula Find popover (Siteation/nebula-frontend#777).
+ * NFT search autocomplete (S-35), and the Nebula Find popover.
  *
  * Debounced suggestions from the NFT suggest controller. The form still submits
  * to /catalogsearch/result on enter; this only adds a suggestion dropdown. The

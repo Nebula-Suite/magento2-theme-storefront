@@ -1,5 +1,5 @@
 /**
- * NFT back/forward cache restore (Siteation/nebula-frontend#1104).
+ * NFT back/forward cache restore.
  *
  * A page restored from bfcache resumes with the JS state it had when the visitor left, so
  * nothing that ran on load runs again. Magento core's own fix (magento/magento2#40750) adds

@@ -1,5 +1,5 @@
 /**
- * Filter form controls and Apply mode (Siteation/nebula-frontend#892): ticks build Find's
+ * Filter form controls and Apply mode: ticks build Find's
  * canonical URL, apply at once in Instant mode, and in Apply button mode wait for the button
  * while a debounced preview refreshes the counts, the chips and "Show N products".
  */
@@ -226,7 +226,7 @@ describe('apply button mode', () => {
     });
 });
 
-describe('per-group Clear (Siteation/nebula-frontend#894)', () => {
+describe('per-group Clear', () => {
     const clickClear = (): MouseEvent => {
         const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
         document.getElementById('clear-color')!.dispatchEvent(event);
@@ -291,7 +291,7 @@ describe('Selected count on the group title', () => {
     });
 });
 
-describe('value cap in apply button mode (Siteation/nebula-frontend#896)', () => {
+describe('value cap in apply button mode', () => {
     const capped = (): string[] => ['49', '52', '7'].filter((v) => (document.getElementById(`color-${v}`) as HTMLInputElement).disabled);
     const hint = (): HTMLElement => document.getElementById('nft-filter-cap-color')!;
 

@@ -14,7 +14,7 @@ import {
 } from "../magento";
 
 /**
- * Rendered colour contrast, for every skin in both colour modes (Siteation/nebula-frontend#1414).
+ * Rendered colour contrast, for every skin in both colour modes.
  *
  * The skin parity check reads token pairs, and the a11y sweep audits the default skin only and leaves
  * `.category-hero` out. Neither sees what a skin's CSS and seeded content do to a rendered page. This

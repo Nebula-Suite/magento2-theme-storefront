@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { test, expect, readNftState } from './fixtures';
 
 /**
- * PDP gallery `showcase` layout (nebula-frontend#504 step 9): media type tabs and a
+ * PDP gallery `showcase` layout: media type tabs and a
  * 360 frame sequence, and hover zoom beside the stage. No frame is requested before the
  * 360 tab first opens, dragging and the arrow keys turn the product, the tabs work from
  * the keyboard, and the full-size photo loads on mouse hover only.

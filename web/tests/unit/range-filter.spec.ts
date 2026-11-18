@@ -1,5 +1,5 @@
 /**
- * Range filter slider (Siteation/nebula-frontend#780): the handles and fields stay in step, and
+ * Range filter slider: the handles and fields stay in step, and
  * the applied link is Find's canonical `<var>=from-to` with an open side at the track's end.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

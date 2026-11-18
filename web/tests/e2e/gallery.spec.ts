@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { test, expect, readNftState } from './fixtures';
 
 /**
- * PDP gallery layout (nebula-frontend#496 step 2): the thumbnail rail is server
+ * PDP gallery layout: the thumbnail rail is server
  * rendered, so nothing shifts once Alpine starts, and on desktop the rail never
  * runs past the main image. Navigation (step 3): prev/next, swipe and arrow keys
  * on the stage, the rail and the lightbox. Screen reader semantics (step 4):

@@ -1,5 +1,5 @@
 /**
- * Filter partial reload (Siteation/nebula-frontend#779): filter and list links reload the
+ * Filter partial reload: filter and list links reload the
  * filters and the product list in place from the same URL, and anything unexpected falls back
  * to a full navigation.
  */
@@ -131,7 +131,7 @@ describe('clicks', () => {
     });
 });
 
-describe('landing on the list (Siteation/nebula-frontend#895)', () => {
+describe('landing on the list', () => {
     const rect = (top: number): void => {
         vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ top }) as DOMRect);
     };
@@ -170,7 +170,7 @@ describe('landing on the list (Siteation/nebula-frontend#895)', () => {
     });
 });
 
-describe('focus in the open phone drawer (Siteation/nebula-frontend#892)', () => {
+describe('focus in the open phone drawer', () => {
     const tab = (shiftKey = false): KeyboardEvent => {
         const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
         document.activeElement!.dispatchEvent(event);
@@ -203,7 +203,7 @@ describe('focus in the open phone drawer (Siteation/nebula-frontend#892)', () =>
     });
 });
 
-describe('apply mode per presentation (Siteation/nebula-frontend#943)', () => {
+describe('apply mode per presentation', () => {
     const drawer = (mode: string, wide: boolean): void => {
         document.body.innerHTML = `<nav data-nft-filters data-nft-filters-mode="${mode}"
             data-apply-desktop="instant" data-apply-mobile="button"></nav>`;

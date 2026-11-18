@@ -1,5 +1,5 @@
 /**
- * Range filter slider (Siteation/nebula-frontend#780).
+ * Range filter slider.
  *
  * layer/range.phtml renders a plain GET form with a min and a max field that works without JS
  * (Nebula Find redirects it to the canonical link). This shows the two native range inputs the

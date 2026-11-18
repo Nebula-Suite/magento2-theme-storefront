@@ -12,7 +12,7 @@
  * consent is Magento's `user_allowed_save_cookie` cookie (set by the cookie
  * notice), so this stays in sync with the server's own gating.
  *
- * Categories (Siteation/nebula-frontend#952): a write names the consent category
+ * Categories: a write names the consent category
  * it belongs to. When a consent module exposes `window.nebulaConsent` (the
  * nebula/magento2-cookie-consent package does), a non-necessary category needs
  * that module's per-category choice. Without such a module every category falls

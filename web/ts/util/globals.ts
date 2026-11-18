@@ -24,7 +24,7 @@ export interface NftCookieConfig {
 }
 
 /**
- * Nebula Find's popover contract (Siteation/nebula-frontend#777). Nebula_Find adds the key only while
+ * Nebula Find's popover contract. Nebula_Find adds the key only while
  * Find is enabled for the store; its absence means "keep the classic dropdown".
  */
 export interface NftFindConfig {
