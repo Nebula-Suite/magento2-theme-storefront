@@ -3,7 +3,7 @@ import type { Page, Request } from "@playwright/test";
 import { test, expect } from "./fixtures";
 
 /**
- * Configurable swatches are native radios (okf/decisions/native-inputs-for-pickers.md), so
+ * Configurable swatches are native radios, so
  * the browser owns the tab stop, arrow keys, the disabled skip, the required check and the
  * no JS post. These assert that behaviour on the live store, not the markup.
  *

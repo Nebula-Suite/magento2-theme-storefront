@@ -345,7 +345,7 @@
  * and keep a scrolled-to or focused card above it. A media query, because the
  * page root is outside the c-pdp container; 70rem is the 64rem container plus
  * page padding and a scrollbar, so it errs towards reserving. Deliberately
- * off the breakpoint grid, see okf/decisions/fylgja-breakpoints.md. */
+ * off the breakpoint grid, */
 @media (width < 70rem) {
     html:has(.c-pdp--bundle-a) { scroll-padding-block-end: 7rem; }
     body:has(.c-pdp--bundle-a) { padding-block-end: 6.5rem; }

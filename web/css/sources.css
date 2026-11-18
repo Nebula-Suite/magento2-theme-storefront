@@ -13,7 +13,7 @@
 
 /*
  * Template classes harvested by `bin/magento nebula:nft-tailwind:sources`, so classes in
- * templates outside web/ compile. See okf/architecture/tailwind-content-scan.md.
+ * templates outside web/ compile.
  */
 @source "./generated/tailwind-scanned.txt";
 

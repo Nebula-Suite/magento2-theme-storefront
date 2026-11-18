@@ -5,8 +5,7 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Versions move in **lockstep** across every package in the NFT stack — see
-`okf/decisions/versioning.md` in the monorepo.
+Versions move in **lockstep** across every package in the NFT stack.
 
 ## [Unreleased]
 
@@ -500,7 +499,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   Each template asks `getMenuTree()` for the depth it draws, so depth and markup cannot drift apart. In
   `inline` and `left`, an item whose children have children of their own opens a grouped panel (child as
   heading, its own list beneath, wrapping into columns) instead of the flat dropdown; an item that stops
-  at two levels keeps the flat dropdown unchanged. See `okf/architecture/menu-depth.md`.
+  at two levels keeps the flat dropdown unchanged.
 
 - **A menu heading is not a link.** A menu item authored with no target (a Nebula `label`, the
   type for a heading that only opens a dropdown) renders as a heading rather than an anchor with

@@ -54,8 +54,7 @@ The legacy KnockoutJS/RequireJS checkout is **replaced by a native Alpine checko
 - **5b deferred (11):** `Paypal`, `PaymentServicesPaypal`, `PaypalCaptcha`, `CardinalCommerce`
   (in-page SDK + CSP whitelist), `Vault` (saved cards), `InventoryInStorePickupFrontend`/`…Sales`,
   `InstantPurchase`, `ReCaptchaPaypal`/`…StorePickup`/`…CheckoutSalesRule`.
-- **Architecture / how to extend:** see the [`nft-checkout` skill](../../../magento2-nft-devdocs/skills/nft-checkout/SKILL.md)
-  and [`../m5-native-checkout-plan.md`](../m5-native-checkout-plan.md).
+- **Architecture / how to extend:** see [`../m5-native-checkout-plan.md`](../m5-native-checkout-plan.md).
 
 ### Verify-only pass (2026-07-11)
 

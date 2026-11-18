@@ -14,7 +14,7 @@
  * shopper fixing a typo in their surname should not be asked for a password.
  *
  * Every expression this drives is a bare property, because the theme runs the
- * `@alpinejs/csp` build. See okf/decisions/csp-single-statement-expressions.
+ * `@alpinejs/csp` build.
  */
 import { readConfig } from '../util/config';
 

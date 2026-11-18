@@ -21,8 +21,7 @@ NFT theme stack.
 - **Modern CSS** — container queries, `subgrid`, intrinsic `auto-grid`, logical properties, and
   a small set of reusable token-driven UI components.
 
-See the **developer + merchant docs** in the companion devdocs package
-(`magento2-nft-devdocs/site/`, an Astro/Starlight site) for the full picture.
+See the **developer + merchant docs** in `site/` (an Astro/Starlight site) at the monorepo root for the full picture.
 
 ## Install
 
@@ -31,7 +30,6 @@ installed standalone from a public registry.
 
 ## Docs
 
-- Knowledge catalog (OKF): [`../magento2-nft-devdocs/okf/index.md`](../magento2-nft-devdocs/okf/index.md)
 - Report site: `docs/nft-v2/`
 
 ## License

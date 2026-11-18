@@ -9,7 +9,7 @@ import { test, expect } from './fixtures';
  * `[x-cloak]` rule (`magento2-nft-core/etc/csp_whitelist.xml`). Any other inline `<style>`
  * element is blocked, and blocked does not mean absent: the element parses, lands in the DOM
  * and keeps its text content. What it does not get is a stylesheet — `sheet` is `null` and not
- * one rule applies. See `okf/architecture/inline-style-elements.md`.
+ * one rule applies.
  *
  * WHY THIS IS A BROWSER TEST AND NOTHING ELSE CAN BE. Three of the usual checks pass on a page
  * whose styling is gone (issue #186):
@@ -121,7 +121,7 @@ for (const { name, path } of PAGES) {
       'These inline <style> elements are on the page and apply nothing. Their markup is intact, '
         + 'their text is intact, and every rule in them is inert:\n'
         + blocked.map((element) => `  ${element.chars} chars: ${element.excerpt}`).join('\n')
-        + '\nSee okf/architecture/inline-style-elements.md. A <style> that must ship with content '
+        + '\n A <style> that must ship with content '
         + 'needs a registered hash, and content with per-save selectors cannot have one.',
     ).toEqual([]);
   });
