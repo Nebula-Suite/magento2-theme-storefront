@@ -34,6 +34,7 @@ $attr = (array) $block->getData('attr');
 $pdp = $block->getData('size') !== 'card';
 $aid = (int) $attr['id'];
 $radioName = $pdp ? 'super_attribute[' . $aid . ']' : 'nft-card-' . (int) $block->getData('product_id') . '-' . $aid;
+$selectId = $pdp ? 'nft-option-pdp-' . $aid : 'nft-option-card-' . (int) $block->getData('product_id') . '-' . $aid;
 $swatchSize = $block->getLayout()->createBlock(\Nebula\NftCore\Block\SwatchSize::class)->properties();
 
 $wrapperClass = $pdp ? '' : 'mt-3';
@@ -86,12 +87,8 @@ $selectClass = $pdp
 </fieldset>
 <?php else : ?>
 <div<?= $wrapperClass ? ' class="' . /* @noEscape */ $wrapperClass . '"' : '' ?>>
-    <?php if ($pdp) : ?>
-        <label class="<?= /* @noEscape */ $labelClass ?>"><?= $escaper->escapeHtml($attr['label']) ?></label>
-    <?php else : ?>
-        <span class="<?= /* @noEscape */ $labelClass ?>"><?= $escaper->escapeHtml($attr['label']) ?></span>
-    <?php endif; ?>
-    <select <?php if ($pdp) :
+    <label for="<?= /* @noEscape */ $selectId ?>" class="<?= /* @noEscape */ $labelClass ?>"><?= $escaper->escapeHtml($attr['label']) ?></label>
+    <select id="<?= /* @noEscape */ $selectId ?>" <?php if ($pdp) :
 ?>name="super_attribute[<?= $aid ?>]" <?php endif; ?>x-model="selected['<?= $aid ?>']"
             @change="onChange('<?= $aid ?>')"
             class="<?= /* @noEscape */ $selectClass ?>">
