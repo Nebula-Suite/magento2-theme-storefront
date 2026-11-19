@@ -81,6 +81,8 @@
         block-size: 100dvh;
         max-block-size: none;
         margin: 0;
+        position-area: none;
+        position-try-fallbacks: none;
         padding: 1.5rem;
         overflow-y: auto;
         border: 0;
