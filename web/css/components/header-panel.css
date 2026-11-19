@@ -3,14 +3,14 @@
  * under Account and Cart Display: a popover anchored to its icon (.--popover) or a modal side panel
  * (.--side, a <dialog>). The panel body is the same markup in both.
  */
-.c-header-panel-trigger.--account > span {
+.c-header-panel-name {
     display: none;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     font-weight: 500;
 }
 @media (width >= 30rem) {
-    .c-header-panel-trigger.--account > span {
+    .c-header-panel-name {
         display: inline;
     }
 }

@@ -103,10 +103,10 @@ $panelAttributes = static fn (string $titleId): string => $side
 
     <div x-data="nftCustomer">
         <button type="button" <?= /* @noEscape */ $opens('nft-account-panel') ?>
-                aria-label="<?= $escaper->escapeHtmlAttr(__('My Account')) ?>"
                 class="header-action c-header-panel-trigger --account">
             <?= /* @noEscape */ $icons->render('user') ?>
-            <span x-show="isLoggedIn" x-cloak x-text="firstname"></span>
+            <span class="sr-only"><?= $escaper->escapeHtml(__('My Account')) ?></span>
+            <span x-show="isLoggedIn" x-cloak x-text="firstname" class="c-header-panel-name"></span>
         </button>
         <<?= /* @noEscape */ $panelTag ?> id="nft-account-panel" class="<?= /* @noEscape */ $panelClass ?> --account"
             <?= /* @noEscape */ $panelAttributes('nft-account-panel-title') ?>>
@@ -164,9 +164,9 @@ $panelAttributes = static fn (string $titleId): string => $side
 <?php endif; ?>
     <?php if (!$themeConfig || $themeConfig->wishlistActive()) : ?>
     <a href="<?= $escaper->escapeUrl($block->getUrl('wishlist')) ?>" x-data="nftWishlist" @click="openLogin"
-       aria-label="<?= $escaper->escapeHtmlAttr(__('Wishlist')) ?>"
        class="header-action">
         <?= /* @noEscape */ $icons->render('heart') ?>
+        <span class="sr-only"><?= $escaper->escapeHtml(__('Wishlist')) ?></span>
         <span x-show="count > 0" x-cloak x-text="count"
               class="badge"></span>
     </a>
@@ -175,9 +175,9 @@ $panelAttributes = static fn (string $titleId): string => $side
     <?php // nft-cart-updated reveals the panel after an add to cart. ?>
     <div x-data="nftMinicart" @nft-cart-updated.window="reveal">
         <button type="button" <?= /* @noEscape */ $opens('nft-minicart-panel') ?>
-                aria-label="<?= $escaper->escapeHtmlAttr(__('Cart')) ?>"
                 class="header-action c-header-panel-trigger --cart">
             <?= /* @noEscape */ $icons->render('cart') ?>
+            <span class="sr-only"><?= $escaper->escapeHtml(__('Cart')) ?></span>
             <span x-show="count > 0" x-cloak x-text="count"
                   class="badge"></span>
         </button>
