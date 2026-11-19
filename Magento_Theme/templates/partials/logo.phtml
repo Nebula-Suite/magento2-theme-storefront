@@ -109,10 +109,15 @@ if ($src !== '') {
 $tagline = $isFooter ? '' : $logo->headerTagline();
 $linkClass = $tagline === '' ? $wrapClass : "inline-flex {$shrinkClass} items-center";
 
+// The visible text or the img alt is the link's name (WCAG 2.5.3). A label is only the
+// fallback for an image logo with no alt and no store name to fall back on.
+$nameless = $src !== '' && $alt === '';
+
 if ($link) {
     $mark = '<a href="' . $escaper->escapeUrl($logo->homeUrl()) . '"'
         . ' class="' . $escaper->escapeHtml($linkClass) . '"'
-        . ' aria-label="' . $escaper->escapeHtmlAttr(__('Go to Home page')) . '">'
+        . ($nameless ? ' aria-label="' . $escaper->escapeHtmlAttr(__('Go to Home page')) . '"' : '')
+        . '>'
         . /* @noEscape */ $inner
         . '</a>';
 } else {
