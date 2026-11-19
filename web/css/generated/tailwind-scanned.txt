@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: 2128a11940531ac59ea368ae8b5b218a6830f267581b217ce06723c71576a277
+# inputs-sha256: 4de5818419837fc9bf24fcda230a7710f37324a2f7eff7246cb76f8d4acd3aef
 # 
 -hint
 -lightbox
@@ -184,6 +184,7 @@ c-features-title
 c-field
 c-find
 c-header-actions
+c-header-panel-name
 c-header-panel-trigger
 c-header-search
 c-header-secondary
@@ -680,6 +681,8 @@ nft-nav-more-panel
 nft-nav-panel-more
 nft-nav-toggle
 nft-nav-trigger-more
+nft-option-card-
+nft-option-pdp-
 nft-pager
 nft-pager-ellipsis
 nft-pager-item
