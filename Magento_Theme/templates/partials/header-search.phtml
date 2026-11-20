@@ -52,7 +52,8 @@ $findSections = [
       x-data="nftSearch" @click.outside="close()"
       data-find-count="<?= $escaper->escapeHtmlAttr(__('%1 suggestions available.')) ?>"
       data-find-empty="<?= $escaper->escapeHtmlAttr(__('No suggestions.')) ?>"
-      data-find-search="<?= $escaper->escapeHtmlAttr(__('Search for “%1”')) ?>">
+      data-find-search="<?= $escaper->escapeHtmlAttr(__('Search for “%1”')) ?>"
+      data-find-all="<?= $escaper->escapeHtmlAttr(__('Show all results')) ?>">
     <label for="<?= $escaper->escapeHtmlAttr($inputId) ?>" class="sr-only"><?= $escaper->escapeHtml(__('Search')) ?></label>
     <div class="c-header-search<?= $showButton ? ' --button' : '' ?><?= $showLeadingIcon ? ' --icon' : '' ?>">
     <?php if ($showLeadingIcon) : ?>
@@ -95,6 +96,7 @@ $findSections = [
                 </li>
             </template>
         </ul>
+        <a :href="allUrl" class="c-search-all"><?= $escaper->escapeHtml(__('Show all results')) ?></a>
     </div>
     </template>
     <template x-if="find">
@@ -131,6 +133,17 @@ $findSections = [
                 <div id="<?= $escaper->escapeHtmlAttr($resultsId) ?>-fallback" role="presentation"
                      x-text="emptyMessage"></div>
                 <template x-for="option in section('fallback')" :key="option.id">
+                    <a role="option" tabindex="-1" :id="option.id" :href="option.url"
+                       :aria-selected="isActive(option) ? 'true' : 'false'">
+                        <span>
+                            <span x-text="option.label"></span>
+                        </span>
+                    </a>
+                </template>
+            </div>
+            <div role="group" aria-label="<?= $escaper->escapeHtmlAttr(__('Show all results')) ?>"
+                 x-show="hasSection('all')" data-section="all">
+                <template x-for="option in section('all')" :key="option.id">
                     <a role="option" tabindex="-1" :id="option.id" :href="option.url"
                        :aria-selected="isActive(option) ? 'true' : 'false'">
                         <span>

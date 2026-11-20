@@ -19,7 +19,7 @@
     border-width: 1px;
     --card-stroke: var(--color-border);
     --card-bg: var(--color-surface);
-    --card-radius: var(--radius-control);
+    --card-radius: var(--radius-surface);
     --card-shadow: var(--shadow-pop);
 }
 .card.--panel {

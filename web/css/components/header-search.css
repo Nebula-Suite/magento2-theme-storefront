@@ -73,8 +73,8 @@
 }
 .c-search-panel.--panel {
     border-block-end-width: 1px;
-    border-end-start-radius: var(--radius-control);
-    border-end-end-radius: var(--radius-control);
+    border-end-start-radius: var(--radius-surface);
+    border-end-end-radius: var(--radius-surface);
 }
 .c-search-panel.--panel > div {
     max-inline-size: 80rem;
@@ -84,7 +84,7 @@
     --search-gutter: 0.75rem;
     inset-inline: 0.5rem;
     border-width: 1px;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-surface);
 }
 @media (width >= 30rem) {
     .c-search-panel.--panel {

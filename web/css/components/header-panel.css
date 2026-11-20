@@ -36,7 +36,7 @@
     max-inline-size: calc(100vw - 2rem);
     max-block-size: calc(100dvh - 6rem);
     overflow-y: auto;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-surface);
     margin-block-start: 0.5rem;
     position-area: block-end span-inline-start;
     position-try-fallbacks: flip-inline;

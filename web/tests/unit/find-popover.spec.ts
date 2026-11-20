@@ -148,8 +148,9 @@ describe('sectioned listbox', () => {
             ['categories', 'Shirts', 'Men / Shirts'],
             ['products', 'Red shirt', '$10.00'],
             ['products', 'Blue shirt', '$12.00'],
+            ['all', 'Show all results', ''],
         ]);
-        expect(c.options.map((o: any) => o.id)).toEqual([0, 1, 2, 3].map((i) => `search-results-opt-${i}`));
+        expect(c.options.map((o: any) => o.id)).toEqual([0, 1, 2, 3, 4].map((i) => `search-results-opt-${i}`));
         expect(c.section('products')).toHaveLength(2);
         expect(c.hasSection('popular')).toBe(false);
         expect(c.open).toBe(true);
@@ -167,6 +168,7 @@ describe('sectioned listbox', () => {
             ['pages', 'Shipping', 'We ship within two days'],
             ['products', 'Red shirt', '$10.00'],
             ['products', 'Blue shirt', '$12.00'],
+            ['all', 'Show all results', ''],
         ]);
     });
 
@@ -177,7 +179,7 @@ describe('sectioned listbox', () => {
         calls[0].resolve({ ...ANSWER, pages: [{ name: 'Shipping', url: '/shipping' }] });
         await vi.runAllTimersAsync();
         expect(c.hasSection('pages')).toBe(false);
-        expect(c.options).toHaveLength(4);
+        expect(c.options).toHaveLength(5);
     });
 
     it('drops a section the store switched off', async () => {
@@ -187,7 +189,7 @@ describe('sectioned listbox', () => {
         calls[0].resolve(ANSWER);
         await vi.runAllTimersAsync();
         expect(c.hasSection('categories')).toBe(false);
-        expect(c.options).toHaveLength(3);
+        expect(c.options).toHaveLength(4);
     });
 
     it('shows terms and categories before products start', async () => {
@@ -196,7 +198,7 @@ describe('sectioned listbox', () => {
         await vi.advanceTimersByTimeAsync(250);
         calls[0].resolve({ terms: ANSWER.terms, categories: ANSWER.categories, products: [] });
         await vi.runAllTimersAsync();
-        expect(c.options.map((o: any) => o.section)).toEqual(['terms', 'categories']);
+        expect(c.options.map((o: any) => o.section)).toEqual(['terms', 'categories', 'all']);
     });
 
     it('announces the count, and says so when nothing matches', async () => {
@@ -234,6 +236,35 @@ describe('sectioned listbox', () => {
         const go = vi.spyOn(c, 'go').mockImplementation(() => {});
         c.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(go).toHaveBeenCalledWith('https://example.test/catalogsearch/result/?q=zzqxjv');
+    });
+
+    it('ends a typed lookup with "Show all results" to the results page, outside the count', async () => {
+        const { c } = await answered();
+        c.$root.action = 'https://example.test/catalogsearch/result/';
+        c.setOptions(c.options.filter((o: any) => o.section !== 'all'), true);
+        const all = c.section('all');
+        expect(all).toHaveLength(1);
+        expect(c.options[c.options.length - 1]).toBe(all[0]);
+        expect(all[0].url).toBe('https://example.test/catalogsearch/result/?q=shi');
+        expect(c.announcement).toBe('4 suggestions available.');
+
+        c.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+        expect(c.activeId).toBe(all[0].id);
+        const go = vi.spyOn(c, 'go').mockImplementation(() => {});
+        c.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(go).toHaveBeenCalledWith('https://example.test/catalogsearch/result/?q=shi');
+    });
+
+    it('leaves "Show all results" off popular terms and the no-match fallback', async () => {
+        const { c } = await answered();
+        c.query = '';
+        c.setOptions([{ id: 'p', index: 0, section: 'popular', label: 'shirt', url: '/s', meta: '', image: '' }], false);
+        expect(c.hasSection('all')).toBe(false);
+
+        c.query = 'zzz';
+        c.setOptions([], true);
+        expect(c.hasSection('fallback')).toBe(true);
+        expect(c.hasSection('all')).toBe(false);
     });
 
     it('drops the no-match line once a query has rows again', async () => {
@@ -318,12 +349,13 @@ describe('keyboard (ARIA 1.2 combobox)', () => {
         key(input, 'ArrowDown');
         key(input, 'ArrowDown');
         key(input, 'ArrowDown');
-        expect(c.active).toBe(3);
+        key(input, 'ArrowDown');
+        expect(c.active).toBe(4);
         key(input, 'ArrowDown');
         expect(c.active).toBe(0);
         key(input, 'ArrowUp');
-        expect(c.active).toBe(3);
-        expect(c.isActive(c.options[3])).toBe(true);
+        expect(c.active).toBe(4);
+        expect(c.isActive(c.options[4])).toBe(true);
     });
 
     it('Down on a closed popover reopens it on the first option, Up on the last', async () => {
@@ -334,7 +366,7 @@ describe('keyboard (ARIA 1.2 combobox)', () => {
         expect(c.active).toBe(0);
         c.close();
         key(input, 'ArrowUp');
-        expect(c.active).toBe(3);
+        expect(c.active).toBe(4);
     });
 
     it('arrows do nothing with no options', async () => {
@@ -348,7 +380,7 @@ describe('keyboard (ARIA 1.2 combobox)', () => {
         expect(key(input, 'End')).toBe(false); // caret key in the text box
         key(input, 'ArrowDown');
         expect(key(input, 'End')).toBe(true);
-        expect(c.active).toBe(3);
+        expect(c.active).toBe(4);
         expect(key(input, 'Home')).toBe(true);
         expect(c.active).toBe(0);
     });

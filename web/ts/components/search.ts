@@ -32,7 +32,7 @@ interface Suggestion {
     price: string;
 }
 
-export type FindSection = 'popular' | 'terms' | 'categories' | 'pages' | 'products' | 'fallback';
+export type FindSection = 'popular' | 'terms' | 'categories' | 'pages' | 'products' | 'fallback' | 'all';
 
 /** One row of the Find listbox, flattened across sections so the arrow keys walk one list. */
 export interface FindOption {
@@ -55,7 +55,7 @@ interface FindResponse {
 }
 
 /** Section order in the popover, which is also the order the arrow keys walk. */
-const SECTIONS: Array<Exclude<FindSection, 'fallback'>> = ['popular', 'terms', 'categories', 'pages', 'products'];
+const SECTIONS: Array<Exclude<FindSection, 'fallback' | 'all'>> = ['popular', 'terms', 'categories', 'pages', 'products'];
 
 /** How a request ended: applied, superseded by a newer one, or failed for real. */
 type Outcome = 'ok' | 'stale' | 'failed';
@@ -75,6 +75,8 @@ export interface SearchComponent {
     announcement: string;
     /** The visible no-match line; the same text the live region announces, empty otherwise. */
     emptyMessage: string;
+    /** The search results page for the typed term, behind "Show all results". */
+    allUrl: string;
     init(): void;
     onInput(): void;
     onFocus(): void;
@@ -87,6 +89,7 @@ export interface SearchComponent {
     hasSection(key: FindSection): boolean;
     isActive(option: FindOption): boolean;
     go(url: string): void;
+    resultsUrl(q: string): string;
     close(): void;
     clear(): void;
     closeDisclosure(): void;
@@ -203,6 +206,7 @@ export default function search(): AlpineComponent<SearchComponent> {
         activeId: null,
         announcement: '',
         emptyMessage: '',
+        allUrl: '',
 
         init() {
             input = this.$root.querySelector<HTMLInputElement>('input[name="q"]');
@@ -265,6 +269,7 @@ export default function search(): AlpineComponent<SearchComponent> {
                 const outcome = await request(globals().suggestUrl, q, (data) => {
                     const items = (data as { items?: unknown } | null)?.items;
                     this.results = Array.isArray(items) ? (items as Suggestion[]) : [];
+                    this.allUrl = this.resultsUrl(q);
                     this.open = this.results.length > 0;
                 });
                 if (outcome === 'stale') {
@@ -359,22 +364,31 @@ export default function search(): AlpineComponent<SearchComponent> {
             const q = this.query.trim();
             this.emptyMessage = '';
             if (options.length === 0 && announceEmpty && q !== '') {
-                const action = (this.$root as HTMLFormElement | undefined)?.action || window.location.href;
-                const url = new URL(action, window.location.origin);
-                url.searchParams.set('q', q);
                 this.emptyMessage = text.findEmpty || 'No suggestions.';
                 options = [{
                     id: `${listId}-opt-0`,
                     index: 0,
                     section: 'fallback',
                     label: (text.findSearch || 'Search for \u201c%1\u201d').replace('%1', q),
-                    url: url.toString(),
+                    url: this.resultsUrl(q),
                     meta: '',
                     image: '',
                 }];
                 this.announcement = this.emptyMessage;
             } else if (options.length > 0) {
                 this.announcement = (text.findCount || '%1 suggestions available.').replace('%1', String(options.length));
+                // Typed lookups only: popular terms on an empty box have no results page to show.
+                if (announceEmpty && q !== '') {
+                    options = [...options, {
+                        id: `${listId}-opt-${options.length}`,
+                        index: options.length,
+                        section: 'all',
+                        label: text.findAll || 'Show all results',
+                        url: this.resultsUrl(q),
+                        meta: '',
+                        image: '',
+                    }];
+                }
             } else {
                 this.announcement = announceEmpty ? text.findEmpty || 'No suggestions.' : '';
             }
@@ -463,6 +477,20 @@ export default function search(): AlpineComponent<SearchComponent> {
 
         go(url: string) {
             window.location.assign(url);
+        },
+
+        /**
+         * The search results page for a term: the form's own action, so a store code or custom
+         * route in the URL carries over.
+         *
+         * @param {string} q The typed term.
+         * @returns {string} Absolute results URL with `q` set.
+         */
+        resultsUrl(q: string) {
+            const action = (this.$root as HTMLFormElement | undefined)?.action || window.location.href;
+            const url = new URL(action, window.location.origin);
+            url.searchParams.set('q', q);
+            return url.toString();
         },
 
         close() {

@@ -225,6 +225,17 @@ describe('island-derived endpoint (T-13)', () => {
         expect(c.results[0].url).toBe('https://example.test/red-shirt');
         expect(c.results[0].price).toBe('€19,99');
     });
+
+    it('points "Show all results" at the form action with the typed term', async () => {
+        const c = mount(await setup(), '');
+        c.$root.action = 'https://example.test/catalogsearch/result/';
+        type(c, 'red shirt');
+        await vi.advanceTimersByTimeAsync(250);
+        calls[0].resolve([product('red-shirt', '€19,99')]);
+        await vi.runAllTimersAsync();
+
+        expect(c.allUrl).toBe('https://example.test/catalogsearch/result/?q=red+shirt');
+    });
 });
 
 describe('header disclosure', () => {
