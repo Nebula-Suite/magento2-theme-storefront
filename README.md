@@ -23,6 +23,10 @@ NFT theme stack.
 
 See the **developer + merchant docs** in `site/` (an Astro/Starlight site) at the monorepo root for the full picture.
 
+## Footer links
+
+The `columns` and `mega` footers read their link columns and legal row from `siteation/magento2-storeinfo-menus`, which is optional. Install it with `composer require siteation/magento2-storeinfo-menus`, then run `bin/magento module:enable Siteation_StoreInfoMenus` and `bin/magento setup:upgrade`. Set the menus under Stores > Configuration > Siteation > Store Menus: the Legal menu becomes the bottom row, and About, Services and Custom 1 to 3 each become a column. The module's default menus link About us and Customer Service, which return 404 on a shop without those CMS pages, so each shop must set its own menus under that same admin path. Without the module the `columns` footer shows placeholder text.
+
 ## Install
 
 Consumed via a Composer path repository as part of the NFT theme stack; it is not
