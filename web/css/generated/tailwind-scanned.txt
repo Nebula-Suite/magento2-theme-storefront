@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: 4de5818419837fc9bf24fcda230a7710f37324a2f7eff7246cb76f8d4acd3aef
+# inputs-sha256: 023c594597fb1208ac06622184612aba0d9f1ebcd4a1bf2da4a31ae39b712ae3
 # 
 -hint
 -lightbox
@@ -218,6 +218,7 @@ c-pdp-strip
 c-pdp-tiers
 c-promo
 c-promo-panel
+c-search-all
 c-search-form
 c-search-panel
 c-search-results
