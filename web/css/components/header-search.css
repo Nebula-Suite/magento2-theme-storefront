@@ -3,6 +3,10 @@
     min-block-size: var(--header-search-height, var(--control-height, auto));
     background-color: var(--header-search-bg, var(--color-surface));
 }
+.c-header-search > input::placeholder {
+    color: var(--header-search-placeholder-color, var(--color-muted));
+    opacity: 1;
+}
 
 .c-header-search {
     position: relative;
