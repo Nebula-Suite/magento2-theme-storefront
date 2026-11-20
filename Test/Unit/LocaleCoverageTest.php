@@ -18,7 +18,7 @@ final class LocaleCoverageTest extends TestCase
 {
     private const THEME = __DIR__ . '/../..';
 
-    private const LOCALES = ['nl_NL', 'de_DE', 'fr_FR'];
+    private const LOCALES = ['nl_NL', 'de_DE', 'fr_FR', 'pl_PL'];
 
     private const ACCOUNT_STRINGS = [
         'Hello, %1!',
