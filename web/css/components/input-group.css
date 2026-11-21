@@ -11,7 +11,7 @@
     box-shadow: none;
 }
 .input-group :where(.c-input):focus:not(:user-invalid) {
-    border-color: var(--color-border);
+    border-color: var(--color-control-border);
 }
 .input-group:focus-within {
     outline-width: 2px;

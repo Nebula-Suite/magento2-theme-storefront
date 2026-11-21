@@ -54,7 +54,7 @@
         background: var(--newsletter-band-input-bg, var(--color-surface));
     }
     .c-input:not(:focus, :user-invalid) {
-        border-color: var(--newsletter-band-input-stroke, var(--color-border));
+        border-color: var(--newsletter-band-input-stroke, var(--color-control-border));
     }
     .btn.--primary {
         --btn-bg: var(--newsletter-band-btn-bg, var(--color-primary));

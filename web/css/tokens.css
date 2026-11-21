@@ -56,6 +56,9 @@
     --color-muted: light-dark(#4b5563, #b9c2cf);
     --color-surface: light-dark(#ffffff, #111827);
     --color-border: light-dark(#e5e7eb, #374151);
+    /* WCAG 1.4.11: a field boundary needs 3:1, which the decorative border above does not reach. */
+    --color-control-border: color-mix(in oklab, var(--color-muted), var(--color-surface) 20%);
+    --form-stroke: var(--color-control-border);
 
     /* Hover moves away from on-primary (dark on a light label, light on a dark one), so the label contrast only rises. */
     --color-primary-hover: color-mix(

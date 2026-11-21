@@ -6,7 +6,7 @@
     display: inline-flex;
     align-items: stretch;
     inline-size: fit-content;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control-border);
     border-radius: var(--radius-control);
     background: var(--color-surface);
     min-block-size: var(--control-height, auto);
@@ -51,7 +51,7 @@
     padding-block: 0.375rem;
     padding-inline: 0.25rem;
     border: 0;
-    border-inline: 1px solid var(--color-border);
+    border-inline: 1px solid var(--color-control-border);
     background: transparent;
     color: var(--color-fg);
     font: inherit;

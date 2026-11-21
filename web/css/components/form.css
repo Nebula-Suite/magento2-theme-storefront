@@ -3,7 +3,7 @@
 
 :where(.c-input) {
     inline-size: 100%;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control-border);
     border-radius: var(--radius-control);
     background-color: var(--color-surface);
     padding: 0.5rem 0.75rem;
@@ -52,10 +52,7 @@
     box-shadow: 0 0 0 1px var(--color-error);
 }
 
-/*
- * A control boundary needs 3:1 against the page (WCAG 1.4.11), which the decorative border token
- * does not reach; muted holds text contrast in every skin.
- */
+/* Checkbox and radio boundaries keep the full muted tone. */
 :where(input[type="checkbox"], input[type="radio"]) {
     --form-stroke: var(--color-muted);
 }
