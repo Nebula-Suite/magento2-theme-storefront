@@ -40,7 +40,8 @@
 }
 .btn:where(.--tertiary) {
     --btn-border-width: 1px;
-    --btn-stroke: var(--color-border);
+    /* A fill-less button: the border is its only edge, so it takes the 3:1 control token (WCAG 1.4.11). */
+    --btn-stroke: var(--color-control-border);
     --btn-color: var(--color-fg);
     --btn-font-weight: 500;
     --btn-hover-bg: color-mix(in oklab, var(--color-muted), transparent 90%);
