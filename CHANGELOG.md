@@ -10,6 +10,7 @@ Versions move in **lockstep** across every package in the NFT stack.
 ## [Unreleased]
 
 ### Fixed
+- Ship the Nebula favicon (`favicon.ico` 16, 32, 48) and an apple-touch-icon in the NFT theme. A favicon uploaded under Content > Design > Configuration still wins.
 
 - **`.btn.--danger-outline` text holds AA in dark mode.** The variant took its text and hover tint from `--color-error-fill`, a lightness-capped fill token that sits at 2.8 to 3.6:1 on dark surfaces. It now uses `--color-error`, which is identical in light mode and holds AA on dark.
 
