@@ -1,4 +1,4 @@
-# NFT module parity — tiering & full 89-module map
+# NFT module parity: tiering & full 89-module map
 
 _Reconstructed 2026-07-11; **table refreshed 2026-07-12** after M5 native checkout (5a) +
 Multishipping shipped, so the old "N/A Loki" labels are corrected to their real status. See
@@ -13,26 +13,26 @@ theme layout XML. Everything else gets a verification note.
 
 ## Tiers
 
-- **Tier 1** — Storefront UX (catalog, PDP, cart, account, search, wishlist, CMS, theme shell).
+- **Tier 1**: Storefront UX (catalog, PDP, cart, account, search, wishlist, CMS, theme shell).
   NFT's core surface. **Done.**
-- **Tier 2/3** — Checkout, payment, carriers. **Native checkout (M5) is in scope** (overrode the
-  earlier Loki delegation, 2026-07-11). **M5 5a is DONE** — the whole checkout is native + 0-legacy;
+- **Tier 2/3**: Checkout, payment, carriers. **Native checkout (M5) is in scope** (overrode the
+  earlier Loki delegation, 2026-07-11). **M5 5a is DONE**, the whole checkout is native + 0-legacy;
   the generic payment/shipping path means `Payment`, `OfflinePayments`, `OfflineShipping`,
   `CheckoutAgreements` and the live carriers `Dhl/Fedex/Ups/Usps` all work with no per-module code,
-  and `ReCaptchaCheckout` is wired. **Multishipping is DONE** (native Sets A–D). What remains is
-  **M5 5b** — payment/flows that need real gateway credentials, an in-page SDK, or a distinct flow:
+  and `ReCaptchaCheckout` is wired. **Multishipping is DONE** (native Sets A to D). What remains is
+  **M5 5b**, payment/flows that need real gateway credentials, an in-page SDK, or a distinct flow:
   `Paypal`, `PaymentServicesPaypal`, `PaypalCaptcha`, `CardinalCommerce`, `Vault`, `InstantPurchase`,
   `InventoryInStorePickupFrontend`/`…Sales`, and their reCAPTCHAs
   (`ReCaptchaPaypal`/`…StorePickup`/`…CheckoutSalesRule`).
-- **Tier 4** — Verify-only / infra: analytics tags, CAPTCHA, CSP, SEO (robots/sitemap), i18n,
+- **Tier 4**: Verify-only / infra: analytics tags, CAPTCHA, CSP, SEO (robots/sitemap), i18n,
   UI-component JS. No NFT template unless a shopper-visible surface is stripped; most are the module's
   own block rendering into an NFT page. **Re-certified under CSP-enforce 2026-07-12.**
-- **Tier 6** — Dev-only (Swagger API UI). **N/A.**
+- **Tier 6**: Dev-only (Swagger API UI). **N/A.**
 
 ## Legend
 
-- **Core tpl** — `Y` if the core module ships frontend `.phtml`.
-- **Status** — `Done` (NFT renders it), `Verify-only` (no template needed), `M5 5b` (deferred —
+- **Core tpl**: `Y` if the core module ships frontend `.phtml`.
+- **Status**: `Done` (NFT renders it), `Verify-only` (no template needed), `M5 5b` (deferred.
   gateway/credentials/SDK), `N/A dev`, `N/A`.
 
 ## Full map (89 modules)
@@ -42,7 +42,7 @@ theme layout XML. Everything else gets a verification note.
 | `Magento_AdvancedSearch` | Y | 1 | Done | NFT template dir |
 | `Magento_Bundle` | Y | 1 | Done | NFT template dir |
 | `Magento_Captcha` | Y | 4 | Verify-only | Legacy CAPTCHA off by default; module renders its own block into NFT forms when enabled |
-| `Magento_CardinalCommerce` | - | 2/3 | M5 5b | 3DS in-page SDK + CSP whitelist — needs gateway |
+| `Magento_CardinalCommerce` | - | 2/3 | M5 5b | 3DS in-page SDK + CSP whitelist, needs gateway |
 | `Magento_Catalog` | Y | 1 | Done | NFT template dir (+ Product Compare) |
 | `Magento_CatalogInventory` | Y | 1 | Done | NFT template dir |
 | `Magento_CatalogSearch` | Y | 1 | Done | NFT template dir |
@@ -69,14 +69,14 @@ theme layout XML. Everything else gets a verification note.
 | `Magento_GroupedProduct` | Y | 1 | Done | NFT template dir |
 | `Magento_InstantPurchase` | Y | 2/3 | M5 5b | Needs a stored payment (Vault) + gateway |
 | `Magento_InventoryConfigurableProductFrontendUi` | Y | 1 | Done | Per-variant "Only N left" (SwatchData::lowStockMap + nftConfigurable) |
-| `Magento_InventoryInStorePickupFrontend` | Y | 2/3 | M5 5b | Distinct pickup delivery flow — needs pickup-source config |
-| `Magento_InventoryInStorePickupSales` | - | 2/3 | M5 5b | Pickup sales infra — pairs with the pickup flow |
+| `Magento_InventoryInStorePickupFrontend` | Y | 2/3 | M5 5b | Distinct pickup delivery flow, needs pickup-source config |
+| `Magento_InventoryInStorePickupSales` | - | 2/3 | M5 5b | Pickup sales infra, pairs with the pickup flow |
 | `Magento_InventorySwatchesFrontendUi` | - | 4 | Verify-only | No shopper phtml (JS/config/infra) |
 | `Magento_LayeredNavigation` | Y | 1 | Done | NFT template dir |
 | `Magento_LoginAsCustomerAssistance` | Y | 1 | Done | NFT template dir |
 | `Magento_LoginAsCustomerFrontendUi` | Y | 1 | Done | NFT template dir |
 | `Magento_Msrp` | Y | 1 | Done | NFT template dir |
-| `Magento_Multishipping` | Y | 2/3 | Done | Native ship-to-multiple flow, Sets A–D (2026-07-12) |
+| `Magento_Multishipping` | Y | 2/3 | Done | Native ship-to-multiple flow, Sets A to D (2026-07-12) |
 | `Magento_Newsletter` | Y | 1 | Done | NFT template dir |
 | `Magento_OfflinePayments` | Y | 2/3 | Done | checkmo/banktransfer/COD/PO/free via the generic M5 payment path |
 | `Magento_OfflineShipping` | - | 2/3 | Done | flatrate/free/tablerate via the generic M5 shipping path |
@@ -84,9 +84,9 @@ theme layout XML. Everything else gets a verification note.
 | `Magento_OrderCancellationUi` | Y | 1 | Done | NFT template dir |
 | `Magento_PageBuilder` | Y | 4 | N/A | Out of scope (2026-07-11 decision); Nebula_Cms is the intended owner |
 | `Magento_PageCache` | Y | 1 | Done | form_key + FPC version cookie verified working |
-| `Magento_Payment` | Y | 2/3 | Done | Generic payment path (M5 §5.5) — methods render with no per-module code |
-| `Magento_PaymentServicesPaypal` | Y | 2/3 | M5 5b | In-page PayPal SDK — needs credentials |
-| `Magento_Paypal` | Y | 2/3 | M5 5b | Smart Buttons / in-page SDK — needs credentials |
+| `Magento_Payment` | Y | 2/3 | Done | Generic payment path (M5 §5.5), methods render with no per-module code |
+| `Magento_PaymentServicesPaypal` | Y | 2/3 | M5 5b | In-page PayPal SDK, needs credentials |
+| `Magento_Paypal` | Y | 2/3 | M5 5b | Smart Buttons / in-page SDK, needs credentials |
 | `Magento_PaypalCaptcha` | - | 2/3 | M5 5b | Pairs with PayPal |
 | `Magento_Persistent` | Y | 1 | Done | NFT template dir |
 | `Magento_ProductAlert` | Y | 1 | Done | NFT template dir |
@@ -124,7 +124,7 @@ theme layout XML. Everything else gets a verification note.
 | `Magento_Ui` | - | 4 | Verify-only | No shopper phtml (JS/config/infra) |
 | `Magento_Ups` | - | 2/3 | Done | Live carrier via the generic M5 shipping path (once keyed) |
 | `Magento_Usps` | - | 2/3 | Done | Live carrier via the generic M5 shipping path (once keyed) |
-| `Magento_Vault` | Y | 2/3 | M5 5b | Saved cards — needs a gateway |
+| `Magento_Vault` | Y | 2/3 | M5 5b | Saved cards, needs a gateway |
 | `Magento_Weee` | Y | 1 | Done | FPT display + charge (PDP/cart); needs Weee attribute+values (dev/seed-weee-test-data.php) |
 | `Magento_Widget` | - | 4 | Verify-only | Widgets render into NFT surfaces (e.g. the login-container slot); no NFT template |
 | `Magento_Wishlist` | Y | 1 | Done | NFT template dir |
@@ -135,7 +135,7 @@ theme layout XML. Everything else gets a verification note.
 **74/89**. The remaining 15 = 11 M5 5b (all gateway/credential/SDK-gated) + 4 N/A
 (PageBuilder + Swagger ×3).
 
-### M5 5b — the 11 deferred (all need a real gateway/credentials or a distinct flow)
+### M5 5b: the 11 deferred (all need a real gateway/credentials or a distinct flow)
 
 `Paypal`, `PaymentServicesPaypal`, `PaypalCaptcha`, `CardinalCommerce` (in-page SDK + CSP whitelist);
 `Vault` (saved cards); `InstantPurchase` (needs Vault); `InventoryInStorePickupFrontend`/`…Sales`
@@ -147,6 +147,6 @@ with the above). Mollie is the chosen first gateway target but is parked on prof
 Everything previously here is **Done** (Product Compare, Recently Compared, Weee FPT, MSI configurable
 stockQty, cart coupon, Multishipping). The only non-5b item left is:
 
-- **`Magento_PageBuilder`** (N/A) — content-type rendering (category description, product attribute
+- **`Magento_PageBuilder`** (N/A), content-type rendering (category description, product attribute
   sections, widget carousels). Nebula_Cms is the intended owner (soft-dep); NFT should render
   sensibly without it. Tracked under the Nebula CMS plan, not core M4.

@@ -329,7 +329,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   unit price and are not shown yet.
 - **A missing companion package degrades instead of 500ing the storefront**. The
   `Siteation_StoreInfo*` layouts named external view models as `xsi:type="object"` arguments,
-  which die at layout argument resolution when the class is missing — and the payments layout
+  which die at layout argument resolution when the class is missing, and the payments layout
   reached into `siteation/magento2-icons-payment`, which nothing in the stack requires. All
   five layouts now inject NftCore's always-present `OptionalViewModel`, and the templates
   resolve the real view models through it, rendering nothing when one is absent. This also
@@ -509,7 +509,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
 
 - **The Tailwind default skin** and the **Fylgja skin** (a CSS-only bundle with zero Tailwind) render the
   same templates to the same computed styles. Selecting a skin is an admin setting, per store view.
-- **Fylgja-native component adoption** — buttons on `@fylgja/base/btn-class-only`, plus `@fylgja/badge`
+- **Fylgja-native component adoption**: buttons on `@fylgja/base/btn-class-only`, plus `@fylgja/badge`
   (header count bubbles), `@fylgja/breadcrumbs` (CSS separator, no SVG), `@fylgja/card` (product cards,
   the eight header flyouts, panels), `@fylgja/input-group` (newsletter and coupon), `@fylgja/toast` (flash
   messages, with new `--color-{success,warning,error,info}` status tokens) and `@fylgja/form-extend`
@@ -523,38 +523,38 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
 
 #### Storefront surfaces
 
-- **Product page rebuild** — a container-query two-column media/buy-box layout, an aspect-locked gallery
+- **Product page rebuild**: a container-query two-column media/buy-box layout, an aspect-locked gallery
   with a vertical thumbnail rail, a **native `<dialog>` lightbox** opened through `x-ref` (CSP-safe, with
   native top-layer, Escape and focus handling, showing the full-size original), a semantic `<dl>` "More
   Information" list built on CSS `subgrid`, and a key-facts block.
-- **Authored-content prose layer** — `authored-content.css`, scoped to `.cms-content`, gives standard
+- **Authored-content prose layer**: `authored-content.css`, scoped to `.cms-content`, gives standard
   Magento WYSIWYG output token-driven headings, lists, links, tables, quotes and code, with a `ch` reading
   measure and fluid logical gutters. Applied to CMS pages, product descriptions and category descriptions.
 - **Multishipping**, **product compare**, **cart coupon form**, client-side **recently viewed / compared**
   strips (FPC-safe), **login and account UX**, and Weee/FPT and MSI low-stock surfaces.
 - **Committed Playwright e2e smoke suite** (home, PDP, search) asserting Alpine boots with zero `script-src`
   violations and zero page errors.
-- **Cross-skin parity suite** (`npm run test:parity`) — eight pages under both skins, diffing computed
+- **Cross-skin parity suite** (`npm run test:parity`), eight pages under both skins, diffing computed
   styles and geometry on structural selectors, store-gated and with a written `accepted-differences.json`.
   A skin is meant to look different; anything not listed as an accepted difference fails.
-- **Skin coverage gate** (`npm run skin:parity`) — measures what the Fylgja skin does not provide, using
+- **Skin coverage gate** (`npm run skin:parity`), measures what the Fylgja skin does not provide, using
   the **built CSS** as ground truth, with a PHPStan-style baseline that can only shrink.
 
 ### Changed
 
-- **The Fylgja skin is a production skin.** It shipped labelled "preview — incomplete"; the measured gap was
+- **The Fylgja skin is a production skin.** It shipped labelled "preview, incomplete"; the measured gap was
   58 classes (87.1% coverage) and was closed to zero. Values were read out of the compiled default bundle
   rather than retyped, so the **default bundle is byte-identical** and a default-skin regression is
   impossible by construction. Verified across 64 computed-value checks and nine pages on both skins.
-- **Breakpoints aligned** — Tailwind's `sm` moved 640px → 480px so both skins switch at the same widths.
+- **Breakpoints aligned**: Tailwind's `sm` moved 640px → 480px so both skins switch at the same widths.
 - **Physical properties replaced by logical properties** across 24 templates and the theme's own CSS
   (`pl-*` → `ps-*`, `left-0` → `start-0`, `text-left` → `text-start`, `width` → `inline-size`, and so on).
   The theme is now RTL-ready.
-- **Single-side block spacing migrated to modern CSS** across ~84 templates — `mt-*`/`pt-*`/`pb-*` and
+- **Single-side block spacing migrated to modern CSS** across ~84 templates, `mt-*`/`pt-*`/`pb-*` and
   `space-y-*` replaced by token-driven logical spacing and Fylgja's `.flow`.
 - **Layered navigation filters use native `<details>`/`<summary>`** instead of an Alpine collapse: no
   JavaScript, built-in accessibility, and they work with JS disabled.
-- **Product grids use an intrinsic `auto-grid`**, so one grid shows 2–4 columns in a sidebar-constrained
+- **Product grids use an intrinsic `auto-grid`**, so one grid shows 2 to 4 columns in a sidebar-constrained
   category and flows to 6 on full-width search, with no media queries.
 - The content-scan safelist replaced the hand-maintained `tailwind-safelist.txt`.
 
@@ -602,10 +602,10 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
   Removed, and `tools/source-paths.mjs` now runs inside `npm run build` and fails on any hand-authored
   `@source` whose path resolves to nothing.
 - **A whole class of missing-style defects, fixed at the root.** `@tailwindcss/vite` scans only files inside
-  the Vite root, so a utility used **only** in a `.phtml` was purged from the shipped bundle — the CSS was
+  the Vite root, so a utility used **only** in a `.phtml` was purged from the shipped bundle, the CSS was
   simply absent in production while looking correct in source. The permanent fix is the content-scan
   generator in `nebula/magento2-nft-core`. The visible symptoms it had been causing:
-  - **Colour swatch dots computed 0×0 on both skins — a shopper could not pick a colour.**
+  - **Colour swatch dots computed 0×0 on both skins, a shopper could not pick a colour.**
   - The PDP gallery showed thumbnails but no main image (the frame collapsed to zero height).
   - The PDP rendered as a single stacked column, putting price and Add to Cart below the fold.
   - PDP star ratings rendered as seven stars; PLP swatch chips ran together; the minicart flyout clipped
@@ -614,7 +614,7 @@ CSS, and TypeScript/Alpine bundles, built with Vite from the package's own `web/
     templates were never scanned at all, so the shipping default footer was under-styled.
 - **The checkout and minicart showed the parent (grey) image for a selected configurable variant.**
 - **Escape closed nothing, site-wide.** The five header variants used a multi-statement Alpine expression,
-  which the CSP build cannot parse — it threw on every Escape press. Replaced with a single method call.
+  which the CSP build cannot parse, it threw on every Escape press. Replaced with a single method call.
 - **The Fylgja skin had no dark mode**, and its page shell had two layout defects: the skin's universal
   reset clobbered Fylgja's gutter utilities so full-width pages ran edge-to-edge, and an un-reset UA
   `body` margin left a 16px inset.

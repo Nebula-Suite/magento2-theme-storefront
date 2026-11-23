@@ -7,18 +7,18 @@ NFT theme stack.
 
 ## Highlights
 
-- **No legacy** on storefront pages — no parent-theme inheritance, RequireJS, KnockoutJS,
+- **No legacy** on storefront pages, no parent-theme inheritance, RequireJS, KnockoutJS,
   jQuery or LESS. Pages start from a module layout strip and are composed from small JSON
   definitions that compile to standard Magento layout.
-- **Vite build** — content-hashed assets + a manifest (kills the stale `static/version<N>`
+- **Vite build**: content-hashed assets + a manifest (kills the stale `static/version<N>`
   bug), per-page ES-module bundles, and a dev HMR mode.
-- **Token / skin engine** — an engine-neutral design-token contract with admin-switchable
+- **Token / skin engine**: an engine-neutral design-token contract with admin-switchable
   **skins** and **variants** (header/menu/footer/card), a runtime brand colour, and light/dark
-  mode — all per store view, no rebuild. Ships a Tailwind default skin and a Fylgja-engine skin
+  mode, all per store view, no rebuild. Ships a Tailwind default skin and a Fylgja-engine skin
   that resolve the same markup.
-- **CSP-safe by default** — a CSP-safe Alpine build under a strict, enforced `script-src 'self'`
+- **CSP-safe by default**: a CSP-safe Alpine build under a strict, enforced `script-src 'self'`
   (FPC-safe inline-script hashing).
-- **Modern CSS** — container queries, `subgrid`, intrinsic `auto-grid`, logical properties, and
+- **Modern CSS**: container queries, `subgrid`, intrinsic `auto-grid`, logical properties, and
   a small set of reusable token-driven UI components.
 
 See the **developer + merchant docs** in `site/` (an Astro/Starlight site) at the monorepo root for the full picture.
