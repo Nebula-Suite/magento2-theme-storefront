@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: 91b48ed775aa26a45b5c2267b2e7d24def7022f69cc4ae71c11728d3586ad47a
+# inputs-sha256: 4e98560d35d34b3bd5795e34d69e723c52d62d74bfdb5fd831b598720b2f4b3e
 # 
 -hint
 -lightbox
@@ -19,6 +19,7 @@ Code
 Create
 Customer
 Grand
+JSON-LD,
 Magento_Bundle::catalog/product/view/type/bundle/option/card-option.phtml
 Magento_Bundle::catalog/product/view/type/bundle/option/cards.phtml
 Magento_Catalog::partials/add-to-cart-form.phtml
@@ -35,6 +36,7 @@ Magento_Catalog::product/view/gallery/pager.phtml
 Magento_Catalog::product/view/gallery/slides.phtml
 Magento_Catalog::product/view/gallery/thumbs.phtml
 Magento_Catalog::product/view/gallery/video.phtml
+Magento_Contact::partials/store-details.phtml
 Magento_Directory::currency.phtml
 Magento_LayeredNavigation::layer/range.phtml
 Magento_LoginAsCustomerAssistance::optin.phtml
@@ -47,6 +49,7 @@ Magento_Store::switch/stores.phtml
 Magento_Theme::partials/button.phtml
 Magento_Theme::partials/footer-back-to-top.phtml
 Magento_Theme::partials/footer-centre-text.phtml
+Magento_Theme::partials/footer-socials.phtml
 Magento_Theme::partials/footer-wordmark.phtml
 Magento_Theme::partials/form-field.phtml
 Magento_Theme::partials/globals.phtml
@@ -78,7 +81,10 @@ Nebula_NftCore::images/variants/header/classic.png
 Nebula_NftCore::images/variants/header/compact.png
 Nebula_NftCore::images/variants/menu/inline.png
 Ship
+Siteation_StoreInfo::head/schema.phtml
+Siteation_StoreInfo::images/socials.svg
 Siteation_StoreInfoUsps::images/usps.svg
+Store
 To
 Tracking
 Your
@@ -310,6 +316,7 @@ compare-thumb
 comply
 confirm-password
 consent
+contact-details-title
 contact-form
 contact-layout
 container
@@ -393,14 +400,18 @@ footer-cols-signup
 footer-cols-signup-note
 footer-cols-signup-title
 footer-cols-tagline
+footer-columns
 footer-columns-newsletter
 footer-columns-newsletter-title
 footer-info
+footer-minimal
 footer-newsletter
 footer-simple
 footer-simple-bottom
 footer-simple-logo
 footer-simple-signup
+footer-socials
+footer-socials-list
 footer-wordmark
 footer-wordmark-text
 for
@@ -567,6 +578,7 @@ min-h-[2.5rem]
 min-w-0
 minicart-qty-
 minimal-price
+module
 ms-success
 ms-success-continue
 ms-success-item
@@ -618,6 +630,7 @@ nft-card-media
 nft-cart-grid
 nft-color-mode
 nft-contact
+nft-contact-details
 nft-currency-panel-
 nft-filter-cap
 nft-filter-cap-
@@ -711,6 +724,7 @@ options-
 order
 overflow-hidden
 overflow-x-auto
+own
 p-0
 p-1
 p-2
@@ -749,6 +763,7 @@ price-box
 price-container
 price-label
 price-wrapper
+printed
 privacy-policy-cookie-restriction-mode
 product-addtocart-form
 product-image-photo
@@ -878,6 +893,7 @@ specs-group-count
 specs-group-title
 sr-only
 stock
+store-notice
 strict-origin-when-cross-origin
 super_attribute[
 tabs
@@ -899,6 +915,7 @@ text-xs
 that
 the
 these
+through
 thumbs-below
 to
 toast
