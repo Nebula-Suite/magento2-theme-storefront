@@ -39,7 +39,7 @@ $createUrl = $createAccount
 $recaptcha = $header ? $header->getData('recaptcha') : null;
 $rcFormId = \Nebula\NftCore\ViewModel\ReCaptcha::FORM_CUSTOMER_LOGIN;
 $rcOn = $recaptcha && $recaptcha->isV3($rcFormId);
-$searchLayout = $themeConfig ? $themeConfig->headerSearchLayout() : \Nebula\NftCore\ViewModel\ThemeConfig::SEARCH_LAYOUT_PANEL;
+$searchLayout = $themeConfig ? $themeConfig->headerSearchLayout() : \Nebula\NftCore\ViewModel\ThemeConfig::SEARCH_LAYOUT_SHEET;
 $sheet = $searchLayout === \Nebula\NftCore\ViewModel\ThemeConfig::SEARCH_LAYOUT_SHEET;
 $side = $themeConfig
     && $themeConfig->headerPanelDisplay() === \Nebula\NftCore\ViewModel\ThemeConfig::PANEL_DISPLAY_SIDE;
