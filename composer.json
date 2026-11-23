@@ -13,9 +13,7 @@
         "siteation/magento2-storeinfo-menus": "Fills the link columns and legal row of the columns and mega footers. Without it, or until its menus are configured in the admin, the columns footer shows placeholder text."
     },
     "type": "magento2-theme",
-    "license": [
-        "proprietary"
-    ],
+    "license": ["OSL-3.0", "AFL-3.0"],
     "autoload": {
         "files": [
             "registration.php"
