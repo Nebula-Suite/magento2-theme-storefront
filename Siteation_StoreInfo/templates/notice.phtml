@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Store notice bar above the header (Siteation StoreInfo > Notices). Renders nothing while the
+ * notice is off or empty. Styled by css/components/store-notice.css.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+/** @var \Siteation\StoreInfo\ViewModel\StoreInfoNotice|null $notice */
+$notice = $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfoNotice::class);
+$message = $notice ? trim($notice->getNotices()) : '';
+if ($message === '') {
+    return;
+}
+?>
+<section class="store-notice" aria-label="<?= $escaper->escapeHtmlAttr(__('Store Notice')) ?>">
+    <p class="container"><?= /* @noEscape */ $escaper->escapeHtml($message, ['a', 'strong', 'em', 'br']) ?></p>
+</section>

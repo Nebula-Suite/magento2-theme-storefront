@@ -1,29 +1,52 @@
 <?xml version="1.0"?>
 <!--
 /**
- * NFT theme integration for Siteation StoreInfo (base).
+ * NFT theme integration for Siteation StoreInfo.
  *
- * Renders a store contact/info band (address, phone, email, opening hours, socials)
- * into the NFT footer. Theme-level + reset-safe; consumes the module ViewModels as
- * block arguments (NFT uses no Hyvä ViewModelRegistry). Scoped to Siteation_StoreInfo.
- *
- * NOTE (draft): placed as a band after nft.footer to avoid editing the actively-
- * themed footer variants. A tighter integration into the footer column grid would
- * mean reconciling with the theme's hardcoded footer columns — review before merge.
+ * One place per setting: the notice bar above the header, the contact, hours and company band
+ * after the footer, the social row inside every footer variant (FooterSocials, wired on nft.footer),
+ * and StoreInfo's JSON-LD only while Nebula SEO prints no Organization. The module's own footer,
+ * notice and schema blocks are removed so nothing renders twice.
  */
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
+        <referenceBlock name="storeinfo.address" remove="true"/>
+        <referenceBlock name="storeinfo.hours" remove="true"/>
+        <referenceBlock name="storeinfo.socials" remove="true"/>
+        <referenceBlock name="storeinfo.notice" remove="true"/>
+        <referenceBlock name="storeinfo.schema" remove="true"/>
+        <!-- head.additional does not survive the base-layout reset; JSON-LD is valid in the body. -->
+        <referenceContainer name="before.body.end">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.storeinfo.schema"
+                   template="Siteation_StoreInfo::schema.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                    <argument name="schema" xsi:type="object">Nebula\NftCore\ViewModel\StoreInfoSchema</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <referenceContainer name="after.body.start">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="nft.storeinfo.notice"
+                   after="nft.top.anchor"
+                   template="Siteation_StoreInfo::notice.phtml">
+                <arguments>
+                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
         <referenceContainer name="footer-container">
             <block class="Magento\Framework\View\Element\Template"
                    name="nft.footer.storeinfo.info"
                    after="nft.footer"
                    template="Siteation_StoreInfo::footer-info.phtml">
                 <arguments>
-                    <argument name="optional" xsi:type="object">Nebula\NftCore\ViewModel\OptionalViewModel</argument>
                     <argument name="theme_config" xsi:type="object">Nebula\NftCore\ViewModel\ThemeConfig</argument>
                     <argument name="footer_bands" xsi:type="object">Nebula\NftCore\ViewModel\FooterBands</argument>
+                    <argument name="store_details" xsi:type="object">Nebula\NftCore\ViewModel\StoreDetails</argument>
                 </arguments>
             </block>
         </referenceContainer>

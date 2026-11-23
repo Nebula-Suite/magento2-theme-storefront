@@ -30,25 +30,25 @@
             }
         }
     }
-    > .container > div > div:has(address, p) {
+    > .container > div > div {
         font-size: 0.875rem;
         line-height: 1.25rem;
         color: var(--color-muted);
-        > p {
-            margin-block-start: 0.75rem;
-        }
-        > p + p {
-            margin-block-start: 0.25rem;
-        }
     }
-    ul {
+    address + dl {
+        margin-block-start: 0.75rem;
+    }
+    dl > div {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem 1.5rem;
-        font-size: 0.875rem;
-        line-height: 1.25rem;
-        font-weight: 500;
-        color: var(--color-muted);
+        gap: 0 0.5rem;
+    }
+    dl > div + div {
+        margin-block-start: 0.25rem;
+    }
+    dt {
+        min-inline-size: 7rem;
+        color: var(--color-fg);
     }
 }
 @media (width >= 30rem) {

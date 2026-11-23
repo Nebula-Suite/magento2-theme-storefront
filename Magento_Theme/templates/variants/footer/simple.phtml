@@ -30,6 +30,7 @@ $showSignup = !$bandOn && (!$themeConfig || $themeConfig->newsletterActive());
                 <?= /* @noEscape */ $partial->render('Magento_Newsletter::partials/subscribe.phtml', []) ?>
             </div>
         <?php endif; ?>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-socials.phtml', ['footer_socials' => $block->getData('footer_socials'), 'id_prefix' => 'footer-simple']) ?>
         <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-wordmark.phtml', ['theme_config' => $themeConfig]) ?>
         <div class="footer-simple-bottom">
             <?php $copyright = $themeConfig ? $themeConfig->footerCopyright() : ''; ?>

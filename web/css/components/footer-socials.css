@@ -1,0 +1,46 @@
+/* Footer social row (Magento_Theme/templates/partials/footer-socials.phtml). */
+.footer-socials {
+    margin-block-start: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    > p {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+    &.--center {
+        flex-direction: column;
+        > ul {
+            justify-content: center;
+        }
+    }
+}
+.footer-socials-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: calc(infinity * 1px);
+        color: var(--color-fg);
+        @media (hover: hover) {
+            &:hover {
+                border-color: currentColor;
+                color: var(--color-accent);
+            }
+        }
+    }
+    svg {
+        fill: currentColor;
+    }
+}

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * StoreInfo's own Store JSON-LD, printed through the module's template only when
+ * StoreInfoSchema allows it (Schema Data on, Nebula SEO not printing its Organization).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\StoreInfoSchema|null $schema */
+$schema = $block->getSchema();
+if (!$schema || !$schema->shouldRender()) {
+    return;
+}
+/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
+$optional = $block->getOptional();
+$models = [
+    'store_info' => $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfo::class),
+    'store_info_hours' => $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfoHours::class),
+    'store_info_socials' => $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfoSocials::class),
+    'store_info_logo' => $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfoLogo::class),
+];
+if (in_array(null, $models, true)) {
+    return;
+}
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
+?>
+<?= /* @noEscape */ $partial->render('Siteation_StoreInfo::head/schema.phtml', $models);

@@ -76,6 +76,9 @@
 @import "./components/footer-bottom.css" layer(components);
 @import "./components/footer-info.css" layer(components);
 @import "./components/footer-simple.css" layer(components);
+@import "./components/footer-socials.css" layer(components);
+@import "./components/store-notice.css" layer(components);
+@import "./components/contact-details.css" layer(components);
 @import "./components/search-results.css" layer(components);
 @import "./components/header-search.css" layer(components);
 @import "./components/header-panel.css" layer(components);

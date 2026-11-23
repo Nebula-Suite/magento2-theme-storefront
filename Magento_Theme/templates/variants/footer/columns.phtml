@@ -79,6 +79,7 @@ if (!$taglineLines) {
             <?php endforeach; ?>
         </nav>
         </div>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-socials.phtml', ['footer_socials' => $block->getData('footer_socials'), 'id_prefix' => 'footer-columns']) ?>
         <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-wordmark.phtml', ['theme_config' => $themeConfig]) ?>
         <div class="footer-cols-bottom">
             <?php if ($copyright !== '') : ?>

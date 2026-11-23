@@ -9,6 +9,14 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ## [Unreleased]
 
+### Added
+
+- **StoreInfo fields render everywhere they fit.** `Siteation_StoreInfo/templates/notice.phtml` (notice bar),
+  `footer-info.phtml` (contact, hours and company band, socials removed from it), `schema.phtml` (guarded
+  JSON-LD), `Magento_Contact::partials/store-details.phtml` (contact page) and
+  `Magento_Theme::partials/footer-socials.phtml`, the social row the simple, columns and minimal footers
+  render. The module's own footer, notice and schema blocks are removed so nothing renders twice.
+
 ### Fixed
 - Ship the Nebula favicon (`favicon.ico` 16, 32, 48) and an apple-touch-icon in the NFT theme. A favicon uploaded under Content > Design > Configuration still wins.
 

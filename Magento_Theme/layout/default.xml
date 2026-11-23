@@ -107,6 +107,7 @@
                     <argument name="logo" xsi:type="object">Nebula\NftCore\ViewModel\Logo</argument>
                     <argument name="footer_menus" xsi:type="object">Nebula\NftCore\ViewModel\FooterMenus</argument>
                     <argument name="footer_usps" xsi:type="object">Nebula\NftCore\ViewModel\FooterUsps</argument>
+                    <argument name="footer_socials" xsi:type="object">Nebula\NftCore\ViewModel\FooterSocials</argument>
                     <argument name="newsletter_band" xsi:type="object">Nebula\NftCore\ViewModel\NewsletterBand</argument>
                 </arguments>
             </block>

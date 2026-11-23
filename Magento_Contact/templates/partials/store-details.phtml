@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Contact page store details from Siteation StoreInfo: address, ways to reach the store and
+ * opening hours, shown above the form. Renders nothing while none is filled in.
+ * Styled by css/components/contact-details.css.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\StoreDetails|null $details */
+$details = $block->getData('store_details');
+if (!$details) {
+    return;
+}
+$address = $details->addressLines();
+$contacts = $details->contacts();
+$hours = $details->hours();
+if (!$address && !$contacts && !$hours) {
+    return;
+}
+?>
+<section class="nft-contact-details" aria-labelledby="contact-details-title">
+    <h2 id="contact-details-title" class="sr-only"><?= $escaper->escapeHtml(__('Contact details')) ?></h2>
+    <?php if ($address) : ?>
+        <div>
+            <h3><?= $escaper->escapeHtml(__('Visit us')) ?></h3>
+            <address>
+                <?php if ($details->name() !== '') : ?>
+                    <strong><?= $escaper->escapeHtml($details->name()) ?></strong><br>
+                <?php endif; ?>
+                <?= implode('<br>', array_map([$escaper, 'escapeHtml'], $address)) ?>
+            </address>
+        </div>
+    <?php endif; ?>
+    <?php if ($contacts) : ?>
+        <div>
+            <h3><?= $escaper->escapeHtml(__('Reach us')) ?></h3>
+            <dl>
+                <?php foreach ($contacts as $row) : ?>
+                    <div>
+                        <dt><?= $escaper->escapeHtml($row['label']) ?></dt>
+                        <dd><a href="<?= $escaper->escapeUrl($row['url']) ?>"<?= $row['type'] === 'whatsapp' ? ' target="_blank" rel="noopener"' : '' ?>><?= $escaper->escapeHtml($row['value']) ?></a></dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+        </div>
+    <?php endif; ?>
+    <?php if ($hours) : ?>
+        <div>
+            <h3><?= $escaper->escapeHtml(__('Opening Hours')) ?></h3>
+            <dl>
+                <?php foreach ($hours as $row) : ?>
+                    <div>
+                        <?php if ($row['day'] !== '') : ?>
+                            <dt><?= $escaper->escapeHtml($row['day']) ?></dt>
+                        <?php endif; ?>
+                        <dd><?= $escaper->escapeHtml($row['hours']) ?></dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+        </div>
+    <?php endif; ?>
+</section>

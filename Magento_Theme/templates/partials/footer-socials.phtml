@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * The footer social row: one icon link per network filled in under Siteation StoreInfo > Socials.
+ * Every footer variant renders it; nothing renders without a configured network.
+ * Styled by css/components/footer-socials.css.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \Nebula\NftCore\ViewModel\FooterSocials|null $footerSocials */
+$footerSocials = $block->getData('footer_socials');
+$items = $footerSocials ? $footerSocials->items() : [];
+if (!$items) {
+    return;
+}
+$idPrefix = (string) ($block->getData('id_prefix') ?: 'footer');
+$extraClass = (string) $block->getData('class');
+$sprite = $block->getViewFileUrl('Siteation_StoreInfo::images/socials.svg');
+?>
+<div class="footer-socials<?= $extraClass !== '' ? ' ' . $escaper->escapeHtmlAttr($extraClass) : '' ?>">
+    <p id="<?= $escaper->escapeHtmlAttr($idPrefix) ?>-socials"><?= $escaper->escapeHtml(__('Follow us')) ?></p>
+    <ul role="list" class="footer-socials-list" aria-labelledby="<?= $escaper->escapeHtmlAttr($idPrefix) ?>-socials">
+        <?php foreach ($items as $social) : ?>
+            <li>
+                <a href="<?= $escaper->escapeUrl($social['url']) ?>" target="_blank" rel="noopener me">
+                    <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="<?= $escaper->escapeUrl($sprite) ?>#<?= $escaper->escapeHtmlAttr($social['type']) ?>"/></svg>
+                    <span class="sr-only"><?= $escaper->escapeHtml($social['label']) ?></span>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

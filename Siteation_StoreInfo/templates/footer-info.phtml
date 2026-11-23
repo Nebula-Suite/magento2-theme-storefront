@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 /**
- * NFT footer store-info band — Siteation StoreInfo (address / contact / socials).
+ * NFT footer store-info band: Siteation StoreInfo contact details, opening hours and company numbers.
+ * Social links are not here; every footer variant renders them in its own social row.
  *
  * Styled by css/components/footer-info.css.
  *
@@ -17,63 +18,63 @@ $footerBands = $block->getFooterBands();
 if ($themeConfig && $footerBands && $footerBands->owns($footerBands::INFO, $themeConfig->footerVariant())) {
     return;
 }
-/** @var \Nebula\NftCore\ViewModel\OptionalViewModel $optional */
-$optional = $block->getOptional();
-/** @var \Siteation\StoreInfo\ViewModel\StoreInfo|null $info */
-$info = $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfo::class);
-/** @var \Siteation\StoreInfo\ViewModel\StoreInfoSocials|null $socials */
-$socials = $optional->get(\Siteation\StoreInfo\ViewModel\StoreInfoSocials::class);
-if (!$info || !$socials) {
+/** @var \Nebula\NftCore\ViewModel\StoreDetails|null $details */
+$details = $block->getStoreDetails();
+if (!$details || !$details->hasAny()) {
     return;
 }
-$socialList = $socials->getList();
-
-$hasAddress = $info->getStreetLine1() !== '' || $info->getCity() !== '';
-$hasContact = $info->getPhone() !== '' || $info->getEmail() !== '';
-if (!$hasAddress && !$hasContact && !$socialList) {
-    return;
-}
+$address = $details->addressLines();
+$contacts = $details->contacts();
+$hours = $details->hours();
+$company = $details->company();
 ?>
 <div class="footer-info">
     <div class="container">
         <div>
-            <?php if ($hasAddress || $hasContact) : ?>
+            <?php if ($address || $contacts) : ?>
                 <div>
-                    <h2>
-                        <?= $escaper->escapeHtml($info->getStoreName() ?: __('Contact')) ?>
-                    </h2>
-                    <?php if ($hasAddress) : ?>
-                        <address>
-                            <?php if ($line1 = $info->getStreetLine1()) :
-?><?= $escaper->escapeHtml($line1) ?><br><?php endif; ?>
-                            <?php if ($info->getPostcode() || $info->getCity()) : ?>
-                                <?= $escaper->escapeHtml(trim($info->getPostcode() . ' ' . $info->getCity())) ?><br>
-                            <?php endif; ?>
-                            <?php if ($country = $info->getCountry()) :
-?><?= $escaper->escapeHtml($country) ?><?php endif; ?>
-                        </address>
+                    <h2><?= $escaper->escapeHtml($details->name() ?: __('Contact')) ?></h2>
+                    <?php if ($address) : ?>
+                        <address><?= implode('<br>', array_map([$escaper, 'escapeHtml'], $address)) ?></address>
                     <?php endif; ?>
-                    <?php if ($info->getPhone()) : ?>
-                        <p><a href="tel:<?= $escaper->escapeHtmlAttr($info->formatPhoneNumber($info->getPhone())) ?>"><?= $escaper->escapeHtml($info->getPhone()) ?></a></p>
-                    <?php endif; ?>
-                    <?php if ($info->getEmail()) : ?>
-                        <p><a href="mailto:<?= $escaper->escapeHtmlAttr($info->getEmail()) ?>"><?= $escaper->escapeHtml($info->getEmail()) ?></a></p>
+                    <?php if ($contacts) : ?>
+                        <dl>
+                            <?php foreach ($contacts as $row) : ?>
+                                <div>
+                                    <dt><?= $escaper->escapeHtml($row['label']) ?></dt>
+                                    <dd><a href="<?= $escaper->escapeUrl($row['url']) ?>"<?= $row['type'] === 'whatsapp' ? ' target="_blank" rel="noopener"' : '' ?>><?= $escaper->escapeHtml($row['value']) ?></a></dd>
+                                </div>
+                            <?php endforeach; ?>
+                        </dl>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
-
-            <?php if ($socialList) : ?>
+            <?php if ($hours) : ?>
                 <div>
-                    <h2><?= $escaper->escapeHtml(__('Follow us')) ?></h2>
-                    <ul role="list">
-                        <?php foreach ($socialList as $social) : ?>
-                            <li>
-                                <a href="<?= $escaper->escapeUrl($social['link']) ?>" target="_blank" rel="noopener">
-                                    <?= $escaper->escapeHtml($social['title']) ?>
-                                </a>
-                            </li>
+                    <h2><?= $escaper->escapeHtml(__('Opening Hours')) ?></h2>
+                    <dl>
+                        <?php foreach ($hours as $row) : ?>
+                            <div>
+                                <?php if ($row['day'] !== '') : ?>
+                                    <dt><?= $escaper->escapeHtml($row['day']) ?></dt>
+                                <?php endif; ?>
+                                <dd><?= $escaper->escapeHtml($row['hours']) ?></dd>
+                            </div>
                         <?php endforeach; ?>
-                    </ul>
+                    </dl>
+                </div>
+            <?php endif; ?>
+            <?php if ($company) : ?>
+                <div>
+                    <h2><?= $escaper->escapeHtml(__('Company details')) ?></h2>
+                    <dl>
+                        <?php foreach ($company as $row) : ?>
+                            <div>
+                                <dt><?= $escaper->escapeHtml($row['label']) ?></dt>
+                                <dd><?= $escaper->escapeHtml($row['value']) ?></dd>
+                            </div>
+                        <?php endforeach; ?>
+                    </dl>
                 </div>
             <?php endif; ?>
         </div>

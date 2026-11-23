@@ -41,6 +41,7 @@ if (!$taglineLines) {
                 <?php endforeach; ?>
             </ul>
         </nav>
+        <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-socials.phtml', ['footer_socials' => $block->getData('footer_socials'), 'id_prefix' => 'footer-minimal', 'class' => '--center']) ?>
         <?= /* @noEscape */ $partial->render('Magento_Theme::partials/footer-wordmark.phtml', ['theme_config' => $themeConfig]) ?>
         <div class="<?= $slot('bottom') ?>">
             <?php if ($copyright !== '') : ?>

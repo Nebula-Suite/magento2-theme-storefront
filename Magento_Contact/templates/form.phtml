@@ -53,6 +53,7 @@ $rcAttr = $rcOn
 <?php endif; ?>
     <h1 class="c-title<?= $eyebrow !== '' ? ' mbs-2' : '' ?>"><?= $escaper->escapeHtml($heading) ?></h1>
     <p class="text-sm text-muted mbs-2"><?= $escaper->escapeHtml($intro) ?></p>
+    <?= /* @noEscape */ $partial->render('Magento_Contact::partials/store-details.phtml', ['store_details' => $block->getData('store_details')]) ?>
 
     <form action="<?= $escaper->escapeUrl($block->getFormAction()) ?>" method="post" id="contact-form" class="flow mbs-6 flow-4<?= $split ? '' : ' max-w-xl' ?>"<?= /* @noEscape */ $rcAttr ?>>
         <?= /* @noEscape */ $field(['name' => 'name', 'label' => __('Name'), 'required' => true, 'value' => $viewModel->getUserName(), 'autocomplete' => 'name']) ?>

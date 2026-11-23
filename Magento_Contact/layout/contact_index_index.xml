@@ -17,6 +17,7 @@
                     <argument name="view_model" xsi:type="object">Magento\Contact\ViewModel\UserDataProvider</argument>
                     <argument name="recaptcha" xsi:type="object">Nebula\NftCore\ViewModel\ReCaptcha</argument>
                     <argument name="contact_layout" xsi:type="object">Nebula\NftCore\ViewModel\ContactLayout</argument>
+                    <argument name="store_details" xsi:type="object">Nebula\NftCore\ViewModel\StoreDetails</argument>
                 </arguments>
                 <block name="nft.contact.story" class="Magento\Cms\Block\Block" as="story">
                     <arguments>
