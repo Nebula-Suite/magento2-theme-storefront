@@ -21,7 +21,7 @@ NFT theme stack.
 - **Modern CSS**: container queries, `subgrid`, intrinsic `auto-grid`, logical properties, and
   a small set of reusable token-driven UI components.
 
-See the **developer + merchant docs** in `site/` (an Astro/Starlight site) at the monorepo root for the full picture.
+See the **developer + merchant docs** in `docs/` at the monorepo root for the full picture.
 
 ## Footer links
 

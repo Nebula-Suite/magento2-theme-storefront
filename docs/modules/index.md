@@ -54,7 +54,7 @@ The legacy KnockoutJS/RequireJS checkout is **replaced by a native Alpine checko
 - **5b deferred (11):** `Paypal`, `PaymentServicesPaypal`, `PaypalCaptcha`, `CardinalCommerce`
   (in-page SDK + CSP whitelist), `Vault` (saved cards), `InventoryInStorePickupFrontend`/`…Sales`,
   `InstantPurchase`, `ReCaptchaPaypal`/`…StorePickup`/`…CheckoutSalesRule`.
-- **Architecture / how to extend:** see the Architecture page of the docs site (`site/src/content/docs/developer/architecture.md`).
+- **Architecture / how to extend:** see the Architecture page of the docs site (`docs/developer/architecture/overview.md`).
 
 ### Verify-only pass (2026-07-11)
 
