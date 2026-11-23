@@ -50,11 +50,11 @@ The legacy KnockoutJS/RequireJS checkout is **replaced by a native Alpine checko
 - **`Multishipping` DONE 2026-07-12**: the full ship-to-multiple-addresses flow is native + 0-legacy +
   0-CSP end-to-end (entry link → guest gate → Addresses → Shipping → Billing → Overview → places N
   orders → Success). Sets A to D, all merged; reuses vendor blocks/controllers, NFT owns templates + the
-  layout XML re-adding the stripped blocks. See `../multishipping-parity-plan.md`.
+  layout XML re-adding the stripped blocks.
 - **5b deferred (11):** `Paypal`, `PaymentServicesPaypal`, `PaypalCaptcha`, `CardinalCommerce`
   (in-page SDK + CSP whitelist), `Vault` (saved cards), `InventoryInStorePickupFrontend`/`…Sales`,
   `InstantPurchase`, `ReCaptchaPaypal`/`…StorePickup`/`…CheckoutSalesRule`.
-- **Architecture / how to extend:** see [`../m5-native-checkout-plan.md`](../m5-native-checkout-plan.md).
+- **Architecture / how to extend:** see the Architecture page of the docs site (`site/src/content/docs/developer/architecture.md`).
 
 ### Verify-only pass (2026-07-11)
 
