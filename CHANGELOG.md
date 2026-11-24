@@ -9,6 +9,12 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ## [Unreleased]
 
+## [1.2.0]
+
+No changes in this package. The version moves in lockstep with the stack.
+
+## [1.0.0]
+
 ### Added
 
 - **StoreInfo fields render everywhere they fit.** `Siteation_StoreInfo/templates/notice.phtml` (notice bar),
