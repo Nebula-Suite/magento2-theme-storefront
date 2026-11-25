@@ -131,7 +131,7 @@ theme layout XML. Everything else gets a verification note.
 
 ## Roll-up (89)
 
-**Done 51 · Verify-only 23 · M5 5b (deferred) 11 · N/A 4.** Parity-complete (Done + Verify-only) =
+**Done 51, Verify-only 23, M5 5b (deferred) 11, N/A 4.** Parity-complete (Done + Verify-only) =
 **74/89**. The remaining 15 = 11 M5 5b (all gateway/credential/SDK-gated) + 4 N/A
 (PageBuilder + Swagger ×3).
 
