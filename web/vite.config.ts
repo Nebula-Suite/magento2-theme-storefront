@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { alpineCspFence } from '../tools/alpine-csp-fence.mjs';
+import { cssAsciiEscape } from '../tools/css-ascii-escape.mjs';
 
 /*
  * One entry per bundle, emitted only by the templates that use it. Content-hashed output plus
@@ -10,7 +11,7 @@ import { alpineCspFence } from '../tools/alpine-csp-fence.mjs';
  */
 export default defineConfig({
     // alpineCspFence: drop when @alpinejs/csp ships alpinejs/alpine#4935 (see the tool).
-    plugins: [alpineCspFence(), tailwindcss()],
+    plugins: [alpineCspFence(), tailwindcss(), cssAsciiEscape()],
     // Dev server for HMR (enabled per-store via `bin/magento nebula:nft:vite-hmr
     // --enable`). cors lets the Magento origin load modules cross-origin; origin
     // makes Vite emit absolute URLs for its own assets.
