@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: 4e98560d35d34b3bd5795e34d69e723c52d62d74bfdb5fd831b598720b2f4b3e
+# inputs-sha256: a1622536bc10ab1e2c13adaf0b4a7b81fee59cd92f03f9afd39e1e77b10e30ac
 # 
 -hint
 -lightbox
@@ -179,6 +179,7 @@ bundle_option[
 c-account-menu
 c-brand-spotlight
 c-cookie-notice
+c-demo-notice
 c-dl-all
 c-dl-row
 c-dl-rows
