@@ -9,6 +9,10 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ## [Unreleased]
 
+### Fixed
+
+- The demo store notice (Stores > Configuration > General > Design > HTML Head > Display Demo Store Notice) shows again. The layout reset had stripped `global_notices` and the theme never re-added it. It renders as a slim bar above the header on the skin's brand colours.
+
 ## [1.2.0]
 
 No changes in this package. The version moves in lockstep with the stack.

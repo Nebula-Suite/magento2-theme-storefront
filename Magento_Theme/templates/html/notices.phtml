@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * Nebula NFT — demo store notice (Magento_Theme).
+ *
+ * Renders the "Display Demo Store Notice" setting (design/head/demonotice) as a slim bar above the
+ * header. Empty when the flag is off. The core noscript and local storage notices are not
+ * rendered: they depend on RequireJS and jQuery, which this theme does not load.
+ *
+ * @var \Magento\Theme\Block\Html\Notices $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->displayDemoNotice()) {
+    return;
+}
+?>
+<div class="c-demo-notice" role="note">
+    <p><?= $escaper->escapeHtml(__('This is a demo store. No orders will be fulfilled.')) ?></p>
+</div>

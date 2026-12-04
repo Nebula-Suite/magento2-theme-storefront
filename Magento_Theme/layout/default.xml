@@ -8,6 +8,14 @@
                    name="nft.top.anchor"
                    template="Magento_Theme::partials/top-anchor.phtml"
                    before="-"/>
+            <!--
+                The base-layout reset stripped Magento_Theme's global_notices. Re-add it for the demo store
+                notice; the NFT template self-suppresses unless design/head/demonotice is on.
+            -->
+            <block class="Magento\Theme\Block\Html\Notices"
+                   name="global_notices"
+                   template="Magento_Theme::html/notices.phtml"
+                   after="nft.top.anchor"/>
         </referenceContainer>
         <referenceContainer name="header.container">
             <block class="Magento\Framework\View\Element\Template"

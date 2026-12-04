@@ -96,6 +96,7 @@
 @import "./components/panels.css" layer(components);
 @import "./components/swatch.css" layer(components);
 @import "./components/cookie-notice.css" layer(components);
+@import "./components/demo-notice.css" layer(components);
 @import "./components/toast-dismiss.css" layer(components);
 @import "./components/tracking.css" layer(components);
 @import "./components/address-select.css" layer(components);

@@ -1,0 +1,17 @@
+@layer components {
+
+    /* Demo store notice: a slim bar above the header on the brand pair, so every skin
+     * supplies its own contrast. Static, not fixed: it scrolls away with the page. */
+    .c-demo-notice {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        padding: 0.5rem var(--page-gutter, 1rem);
+        text-align: center;
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+    .c-demo-notice p {
+        margin: 0;
+    }
+
+}

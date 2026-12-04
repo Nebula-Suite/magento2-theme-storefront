@@ -96,6 +96,7 @@ final class LocaleCoverageTest extends TestCase
             glob(self::THEME . '/Magento_Theme/templates/variants/menu/*.phtml') ?: [],
             [
                 self::THEME . '/Magento_Theme/templates/partials/logo.phtml',
+                self::THEME . '/Magento_Theme/templates/html/notices.phtml',
                 self::THEME . '/Siteation_StoreInfoUsps/templates/header-usps.phtml',
             ]
         );
