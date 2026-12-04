@@ -41,6 +41,7 @@ export default function navOverflow(): AlpineComponent<NavOverflowComponent> {
                 item.hidden = false;
             }
             more.hidden = true;
+            this.$el.dataset.navMeasured = '';
             if (!overflows()) {
                 return;
             }

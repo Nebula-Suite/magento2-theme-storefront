@@ -80,6 +80,8 @@
 }
 .nft-nav-list.--start { justify-content: flex-start; }
 .nft-nav-list > * { flex: none; }
+/* Until nftNavOverflow has measured, the items it will move into "More" must not paint over the search. */
+.nft-nav-bar:not([data-nav-measured]) .nft-nav-list { overflow-x: clip; }
 .nft-nav-list [hidden] { display: none; }
 .nft-nav-list .nft-nav-link { white-space: nowrap; }
 .nft-nav-more-panel {

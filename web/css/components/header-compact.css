@@ -72,4 +72,10 @@
         flex-shrink: 1;
         min-inline-size: 0;
     }
+    /* Only the menu gives way. Before nftNavOverflow collapses it, the full menu would wrap the
+       brand and switcher onto two lines, and the header would shrink under the page (CLS). */
+    .header-compact-logo,
+    .header-compact-actions {
+        flex-shrink: 0;
+    }
 }
