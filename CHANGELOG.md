@@ -14,6 +14,8 @@ Versions move in **lockstep** across every package in the NFT stack.
 - The cart and the order view (account, guest and print) let a module supply what a line shows as its name, unit price and row total, through the `nebula_nft_line_display` event. A kit or bundled set can show its own title and total instead of a placeholder name and 0.00. Without an observer the output is unchanged. See the README, Line display hook.
 - `Magento_Catalog::partials/selection-summary.phtml` has a server mode. Pass `lines` (label, amount, optional `editHref`), `total`, and optionally `statusText`, `complete` and `bomHtml`, and the summary renders on the server and works without JavaScript, with an Edit link per line and a slot for a bill of materials. Without `lines` it is the Alpine summary the bundle and downloadable pickers use, unchanged.
 
+- **Styles for the selection parts.** `status`, `notice`, `delta`, `choice` and `section-tick` components, plus a `.c-choice-group` grid. `.c-notice` is styled through `[data-tone]` so existing banners without a tone are untouched.
+
 ### Fixed
 
 - The demo store notice (Stores > Configuration > General > Design > HTML Head > Display Demo Store Notice) shows again. The layout reset had stripped `global_notices` and the theme never re-added it. It renders as a slim bar above the header on the skin's brand colours.

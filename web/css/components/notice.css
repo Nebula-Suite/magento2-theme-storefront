@@ -1,0 +1,21 @@
+/* [data-tone] keeps the checkout marketing banner's own .c-notice (no tone attribute) out of this rule. */
+.c-notice[data-tone] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 3px solid var(--_tone);
+    border-radius: var(--radius-control);
+    background: color-mix(in oklab, var(--_tone) 10%, var(--color-surface));
+    color: var(--color-fg);
+
+    & .c-notice-action {
+        font-weight: 600;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}

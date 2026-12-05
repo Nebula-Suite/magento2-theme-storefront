@@ -1,0 +1,19 @@
+.c-delta {
+    font-size: var(--font-size-0);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+    white-space: nowrap;
+
+    &[data-current="true"] {
+        color: var(--color-fg);
+        font-weight: 600;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    [aria-busy="true"] & {
+        opacity: 0.6;
+    }
+}

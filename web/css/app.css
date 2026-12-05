@@ -95,6 +95,11 @@
 @import "./components/pdp.css" layer(components);
 @import "./components/panels.css" layer(components);
 @import "./components/swatch.css" layer(components);
+@import "./components/status.css" layer(components);
+@import "./components/notice.css" layer(components);
+@import "./components/delta.css" layer(components);
+@import "./components/choice.css" layer(components);
+@import "./components/section-tick.css" layer(components);
 @import "./components/cookie-notice.css" layer(components);
 @import "./components/demo-notice.css" layer(components);
 @import "./components/toast-dismiss.css" layer(components);

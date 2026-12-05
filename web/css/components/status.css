@@ -1,0 +1,43 @@
+/* Status badge on Fylgja's .badge, so it imports after badge.css: same layer, later rule wins. */
+:is(.c-status, .c-notice[data-tone]) {
+    --_tone: var(--color-muted);
+
+    &:is([data-tone="forced"], [data-tone="info"]) {
+        --_tone: var(--color-info);
+    }
+
+    &[data-tone="valid"] {
+        --_tone: var(--color-success);
+    }
+
+    &[data-tone="included"] {
+        --_tone: var(--color-primary);
+    }
+
+    &:is([data-tone="error"], [data-tone="conflict"]) {
+        --_tone: var(--color-error);
+    }
+}
+
+.c-status {
+    gap: 0.25em;
+    block-size: auto;
+    min-inline-size: 0;
+    padding-block: 0.125rem;
+    border: 1px solid color-mix(in oklab, var(--_tone) 45%, var(--color-surface));
+    font-size: var(--font-size-0);
+    --badge-px: 0.5rem;
+    --badge-bg: color-mix(in oklab, var(--_tone) 10%, var(--color-surface));
+    --badge-color: var(--color-fg);
+
+    &[hidden],
+    & .c-status-icon[hidden] {
+        display: none;
+    }
+
+    & .c-status-icon {
+        inline-size: 1em;
+        block-size: 1em;
+        color: var(--_tone);
+    }
+}
