@@ -14,8 +14,8 @@ NFT theme stack.
   bug), per-page ES-module bundles, and a dev HMR mode.
 - **Token / skin engine**: an engine-neutral design-token contract with admin-switchable
   **skins** and **variants** (header/menu/footer/card), a runtime brand colour, and light/dark
-  mode, all per store view, no rebuild. Ships a Tailwind default skin and a Fylgja-engine skin
-  that resolve the same markup.
+  mode, all per store view, no rebuild. Every skin uses one stylesheet (Fylgja on Tailwind v4), so a skin changes token
+  values and component defaults, not the CSS.
 - **CSP-safe by default**: a CSP-safe Alpine build under a strict, enforced `script-src 'self'`
   (FPC-safe inline-script hashing).
 - **Modern CSS**: container queries, `subgrid`, intrinsic `auto-grid`, logical properties, and
