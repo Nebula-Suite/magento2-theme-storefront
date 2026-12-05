@@ -10,8 +10,9 @@
  * link picker). Styles: web/css/source/components/bundle.css.
  *
  * Layouts A and B render their own summary and set `without_summary` on this
- * block. Layout C sets `steps`: each option becomes a numbered <details> step,
- * rendered open so every card shows without JS; nftBundleOptions folds them.
+ * block. Layout C sets `steps`: the options render as the step flow (nft-core
+ * ui/step-flow.phtml), every step in full without JS; nftBundleOptions restates the
+ * ticks as choices are made. The last step links to the buy bar (#bundle-buy).
  *
  * @var \Magento\Bundle\Block\Catalog\Product\View\Type\Bundle $block
  * @var \Magento\Framework\Escaper $escaper
@@ -26,34 +27,45 @@ $steps = (bool) $block->getData('steps');
 /** @var \Nebula\NftCore\ViewModel\BundleData|null $bundleData */
 $bundleData = $block->getData('bundle_data')
     ?: ($block->getLayout()->getBlock('product.info') ? $block->getLayout()->getBlock('product.info')->getData('bundle_data') : null);
-$number = 0;
+/** @var \Nebula\NftCore\ViewModel\Icons|null $icons */
+$icons = $block->getData('icons');
+$flow = [];
+if ($steps && $bundleData) {
+    foreach ($options as $option) {
+        if (!$option->getSelections()) {
+            continue;
+        }
+        $flow[] = [
+            'id' => 'bundle-step-' . (int) $option->getId(),
+            'title' => (string) $option->getTitle(),
+            'state' => $flow ? 'todo' : 'current',
+            'note' => $bundleData->optionRule((string) $option->getType(), (bool) $option->getRequired()),
+            'html' => $block->getOptionHtml($option),
+        ];
+    }
+}
+$partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
 ?>
 <?php if (count($options)) : ?>
     <div class="bundle">
-        <div class="bundle-options<?= $steps ? ' --steps' : '' ?>">
-            <?php foreach ($options as $option) : ?>
-                <?php if (!$option->getSelections()) : ?>
-                    <?php continue; ?>
-                <?php endif; ?>
-                <?php if ($steps && $bundleData) : ?>
-                    <?php $oid = (int) $option->getId();
-$number++; ?>
-                    <details class="bundle-step" data-step="<?= $oid ?>" open>
-                        <summary>
-                            <b aria-hidden="true" :data-done="stepDone(<?= $oid ?>)"><?= $number ?></b>
-                            <span>
-                                <strong><?= $escaper->escapeHtml((string) $option->getTitle()) ?></strong>
-                                <small x-show="!stepDone(<?= $oid ?>)"><?= $escaper->escapeHtml($bundleData->optionRule((string) $option->getType(), (bool) $option->getRequired())) ?></small>
-                                <small x-show="stepDone(<?= $oid ?>)" x-cloak x-text="stepChosen(<?= $oid ?>)"></small>
-                            </span>
-                            <span class="bundle-step-action" aria-hidden="true" x-text="stepAction(<?= $oid ?>)"></span>
-                        </summary>
-                        <?= /* @noEscape */ $block->getOptionHtml($option) ?>
-                    </details>
-                <?php else : ?>
+        <div class="bundle-options">
+            <?php if ($flow) : ?>
+                <?= /* @noEscape */ $partial->render('Nebula_NftCore::ui/step-flow.phtml', [
+                    'steps' => $flow,
+                    'id' => 'bundle-steps',
+                    'label' => __('Choose your set'),
+                    'finish' => ['label' => __('Your set'), 'href' => '#bundle-buy'],
+                    'partial' => $partial,
+                    'icons' => $icons,
+                ]) ?>
+            <?php else : ?>
+                <?php foreach ($options as $option) : ?>
+                    <?php if (!$option->getSelections()) : ?>
+                        <?php continue; ?>
+                    <?php endif; ?>
                     <?= /* @noEscape */ $block->getOptionHtml($option) ?>
-                <?php endif; ?>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
         <?php if (!$block->getData('without_summary')) : ?>
             <?= /* @noEscape */ $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class)

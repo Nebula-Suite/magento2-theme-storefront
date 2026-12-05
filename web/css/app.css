@@ -100,6 +100,8 @@
 @import "./components/delta.css" layer(components);
 @import "./components/choice.css" layer(components);
 @import "./components/section-tick.css" layer(components);
+@import "./components/step-flow.css" layer(components);
+@import "./components/buy-bar.css" layer(components);
 @import "./components/cookie-notice.css" layer(components);
 @import "./components/demo-notice.css" layer(components);
 @import "./components/toast-dismiss.css" layer(components);

@@ -27,6 +27,7 @@
                    template="Magento_Bundle::catalog/product/view/type/bundle/options.phtml">
                 <arguments>
                     <argument name="bundle_data" xsi:type="object">Nebula\NftCore\ViewModel\BundleData</argument>
+                    <argument name="icons" xsi:type="object">Nebula\NftCore\ViewModel\Icons</argument>
                 </arguments>
                 <block class="Magento\Bundle\Block\Catalog\Product\View\Type\Bundle\Option\Select"
                        name="product.info.bundle.options.select" as="select"/>

@@ -356,89 +356,83 @@ describe('layout B: the hero card and the slim bar', () => {
     });
 });
 
-describe('layout C: steps', () => {
-    /** One step as options.phtml renders it for layout C: open, so it works without JS. */
-    function step(id: number, kind: 'single' | 'multi', required: boolean, cards: string): string {
-        return `<details class="bundle-step" data-step="${id}" open><summary>Step ${id}</summary>${option(id, kind, required, cards)}</details>`;
+describe('layout C: step flow', () => {
+    /** The flow as step-flow.phtml renders it: a tick per step above the sections, all in the page. */
+    function flow(steps: { id: number; kind: 'single' | 'multi'; required: boolean; cards: string }[]): string {
+        const ticks = steps
+            .map((st, i) => `<li class="c-steps-item" data-state="${i ? 'todo' : 'current'}" data-step-tick="bundle-step-${st.id}"><a class="c-steps-link" href="#bundle-step-${st.id}"${i ? '' : ' aria-current="step"'}><span class="c-steps-summary"></span></a></li>`)
+            .join('');
+        const sections = steps
+            .map((st) => `<section data-step="bundle-step-${st.id}">${option(st.id, st.kind, st.required, st.cards)}</section>`)
+            .join('');
+        return `<div data-step-flow><ol>${ticks}</ol>${sections}</div>`;
     }
     function priced(html: string, name: string, price: string): string {
         return `<label>${html}<strong>${name}</strong><span data-price>${price}</span></label>`;
     }
-    const steps = () => Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-step]'));
-    const openIds = () => steps().filter((d) => d.open).map((d) => d.dataset.step);
+    const tick = (id: number) => document.querySelector<HTMLElement>(`[data-step-tick="bundle-step-${id}"]`)!;
+    const states = () => Array.from(document.querySelectorAll<HTMLElement>('[data-step-tick]')).map((li) => li.dataset.state);
+    /** Which ticks (1 based) carry aria-current on their link. */
+    const currentLinks = () =>
+        Array.from(document.querySelectorAll<HTMLElement>('[data-step-tick]'))
+            .map((li, i) => (li.querySelector('a')!.getAttribute('aria-current') === 'step' ? i + 1 : 0))
+            .filter(Boolean);
     const pick = (sid: string) => {
         input(sid).checked = true;
         input(sid).dispatchEvent(new Event('change', { bubbles: true }));
     };
 
-    it('folds every step but the first unanswered required one', () => {
-        mount(step(1, 'single', true, radio(1, '10', true)) + step(2, 'single', true, radio(2, '20')) + step(3, 'multi', false, box(3, '30')));
-        expect(openIds()).toEqual(['2']);
+    it('marks the first unanswered required step current and the rest todo', () => {
+        mount(flow([
+            { id: 1, kind: 'single', required: true, cards: radio(1, '10', true) },
+            { id: 2, kind: 'single', required: true, cards: radio(2, '20') },
+            { id: 3, kind: 'multi', required: false, cards: box(3, '30') },
+        ]));
+        expect(states()).toEqual(['done', 'current', 'todo']);
     });
 
-    it('opens the next unanswered required step once a single choice is picked, then none', () => {
-        mount(step(1, 'single', true, radio(1, '10')) + step(2, 'multi', false, box(2, '20')) + step(3, 'single', true, radio(3, '30')));
-        expect(openIds()).toEqual(['1']);
+    it('moves the current mark on once a step is answered, then leaves none current', () => {
+        mount(flow([
+            { id: 1, kind: 'single', required: true, cards: radio(1, '10') },
+            { id: 2, kind: 'multi', required: false, cards: box(2, '20') },
+            { id: 3, kind: 'single', required: true, cards: radio(3, '30') },
+        ]));
+        expect(states()).toEqual(['current', 'todo', 'todo']);
+        expect(currentLinks()).toEqual([1]);
         pick('10');
-        expect(openIds()).toEqual(['3']);
+        expect(states()).toEqual(['done', 'todo', 'current']);
+        expect(currentLinks()).toEqual([3]);
         pick('30');
-        expect(openIds()).toEqual([]);
+        expect(states()).toEqual(['done', 'todo', 'done']);
     });
 
-    it('keeps a multi-choice step open while pieces are added', () => {
-        mount(step(1, 'multi', true, box(1, '10') + box(1, '20')) + step(2, 'single', true, radio(2, '30')));
-        pick('10');
-        expect(openIds()).toEqual(['1']);
+    it('writes what was chosen into the tick and clears it when the choice goes', () => {
+        mount(flow([
+            { id: 1, kind: 'single', required: true, cards: priced(radio(1, '10', true), 'Ten', 'Included') },
+            { id: 2, kind: 'multi', required: false, cards: priced(box(2, '20'), 'Twenty', '+ $20.00') },
+        ]));
+        expect(tick(1).querySelector('.c-steps-summary')!.textContent).toBe('Ten · Included');
+        pick('20');
+        expect(tick(2).querySelector('.c-steps-summary')!.textContent).toBe('Twenty · + $20.00');
+        input('20').checked = false;
+        input('20').dispatchEvent(new Event('change', { bubbles: true }));
+        expect(tick(2).querySelector('.c-steps-summary')!.textContent).toBe('');
+        expect(tick(2).dataset.state).toBe('todo');
     });
 
-    it('closes the others when a step is opened by hand', () => {
-        mount(step(1, 'single', true, radio(1, '10')) + step(2, 'single', true, radio(2, '20')));
-        const second = steps()[1];
-        second.open = true;
-        second.dispatchEvent(new Event('toggle'));
-        expect(openIds()).toEqual(['2']);
-    });
-
-    it('opens a folded required step on a refused submit and focuses its choice', () => {
-        const c = mount(step(1, 'multi', true, box(1, '10')) + step(2, 'multi', false, box(2, '20')));
-        const second = steps()[1];
-        second.open = true;
-        second.dispatchEvent(new Event('toggle'));
-        expect(openIds()).toEqual(['2']);
+    it('focuses the first unanswered required choice on a refused submit', () => {
+        const c = mount(flow([
+            { id: 1, kind: 'multi', required: true, cards: box(1, '10') },
+            { id: 2, kind: 'multi', required: false, cards: box(2, '20') },
+        ]));
         const event = new Event('submit', { cancelable: true });
         c.validateSubmit(event);
         expect(event.defaultPrevented).toBe(true);
-        expect(openIds()).toEqual(['1']);
         expect(document.activeElement).toBe(input('10'));
     });
 
-    it('opens the step of the first invalid control the browser reports', () => {
-        mount(step(1, 'single', true, radio(1, '10')) + step(2, 'single', true, radio(2, '20')) + step(3, 'multi', false, box(3, '30')));
-        steps().forEach((d) => (d.open = d.dataset.step === '3'));
-        input('10').dispatchEvent(new Event('invalid', { cancelable: true }));
-        input('20').dispatchEvent(new Event('invalid', { cancelable: true }));
-        expect(openIds()).toEqual(['1']);
-    });
-
-    it('describes a step: what was chosen, and which action its folded line offers', () => {
-        const c = mount(
-            step(1, 'single', true, priced(radio(1, '10', true), 'Ten', 'Included'))
-            + step(2, 'multi', false, priced(box(2, '20'), 'Twenty', '+ $20.00'))
-            + step(3, 'single', true, radio(3, '30')),
-            { i18n: { change: 'Wijzig', add: 'Voeg toe', choose: 'Kies' } }
-        );
-        expect(c.stepDone(1)).toBe(true);
-        expect(c.stepChosen(1)).toBe('Ten · Included');
-        expect(c.stepAction(1)).toBe('Wijzig');
-        expect(c.stepDone(2)).toBe(false);
-        expect(c.stepChosen(2)).toBe('');
-        expect(c.stepAction(2)).toBe('Voeg toe');
-        expect(c.stepAction(3)).toBe('Kies');
-    });
-
-    it('leaves a page without steps alone', () => {
-        const c = mount(option(1, 'single', true, radio(1, '10')));
-        expect(c.stepDone(1)).toBe(false);
-        expect(steps()).toEqual([]);
+    it('leaves a page without a flow alone', () => {
+        mount(option(1, 'single', true, radio(1, '10')));
+        expect(states()).toEqual([]);
     });
 });

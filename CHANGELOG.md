@@ -15,6 +15,11 @@ Versions move in **lockstep** across every package in the NFT stack.
 - `Magento_Catalog::partials/selection-summary.phtml` has a server mode. Pass `lines` (label, amount, optional `editHref`), `total`, and optionally `statusText`, `complete` and `bomHtml`, and the summary renders on the server and works without JavaScript, with an Edit link per line and a slot for a bill of materials. Without `lines` it is the Alpine summary the bundle and downloadable pickers use, unchanged.
 
 - **Styles for the selection parts.** `status`, `notice`, `delta`, `choice` and `section-tick` components, plus a `.c-choice-group` grid. `.c-notice` is styled through `[data-tone]` so existing banners without a tone are untouched.
+- **Styles for the step flow and buy bar.** `step-flow` and `buy-bar` components. The buy bar stays fixed to the viewport foot on narrow screens only.
+
+### Changed
+
+- **Bundle layout C is a step flow, not an accordion.** Options render through `ui/step-flow` instead of `<details data-step>`, so every step is in the page without JS and none folds. `nftBundleOptions` restates each tick (`data-state`, chosen summary) as choices are made; `steps()`, `openStep()`, `nextStep()`, `stepDone()`, `stepChosen()` and `stepAction()` are gone. The layout C buy row and the layout B slim bar render through `ui/buy-bar`.
 
 ### Fixed
 

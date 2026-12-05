@@ -16,9 +16,9 @@
  * that card has scrolled up out of view (heroOut). The bar's qty field
  * ([data-qty-mirror]) posts nothing; it and the real `qty` field copy each other.
  *
- * Layout C wraps each option in a <details data-step>, rendered open so every card
- * shows without JS. Here one step stays open: the first unanswered required one,
- * then after a single-choice pick the next; opening one by hand closes the others.
+ * Layout C renders the options as a step flow (nft-core ui/step-flow.phtml): every step
+ * is in the page without JS. Here each tick of the jump list is restated from the
+ * choices: done with what was chosen, current for the first unanswered required step.
  *
  * For a dynamic bundle basePrice is 0 and each selection carries its full price;
  * for a fixed bundle basePrice is the product price and selections carry deltas.
@@ -90,13 +90,10 @@ export interface BundleComponent {
     readonly chosenNames: string;
     watchHero(): void;
     syncQty(source: HTMLInputElement): void;
-    steps(): HTMLDetailsElement[];
-    openStep(step: HTMLDetailsElement | undefined): void;
-    nextStep(after?: HTMLDetailsElement): HTMLDetailsElement | undefined;
-    stepSet(id: number | string): HTMLElement | null;
-    stepDone(id: number | string): boolean;
-    stepChosen(id: number | string): string;
-    stepAction(id: number | string): string;
+    steps(): HTMLElement[];
+    firstOpenStep(): HTMLElement | undefined;
+    chosenText(set: HTMLElement): string;
+    syncTicks(): void;
     validateSubmit(event?: Event): void;
 }
 
@@ -180,44 +177,6 @@ export default function bundleOptions(): AlpineComponent<BundleComponent> {
                 this.recompute();
             });
             this.watchHero();
-            // toggle does not bubble, so listen while it travels down.
-            this.$root.addEventListener(
-                'toggle',
-                (event) => {
-                    const step = event.target as HTMLDetailsElement;
-                    if (step.matches?.('details[data-step]') && step.open) {
-                        this.steps().forEach((other) => other !== step && (other.open = false));
-                    }
-                },
-                true
-            );
-            // The browser cannot focus an invalid control inside a closed step and refuses the
-            // submit silently. `invalid` fires first, per control in tree order: open the first.
-            let revealing = false;
-            this.$root.addEventListener(
-                'invalid',
-                (event) => {
-                    const step = (event.target as HTMLElement).closest<HTMLDetailsElement>('details[data-step]');
-                    if (!step || revealing) {
-                        return;
-                    }
-                    revealing = true;
-                    setTimeout(() => (revealing = false));
-                    this.openStep(step);
-                },
-                true
-            );
-            this.$root.addEventListener('change', (event) => {
-                const target = event.target as HTMLInputElement | null;
-                const step = target?.closest<HTMLDetailsElement>('details[data-step]');
-                const set = target?.closest<HTMLElement>('[data-bundle-option]');
-                if (step && set?.getAttribute('data-kind') === 'single' && target?.hasAttribute('data-selection')) {
-                    this.openStep(this.nextStep(step));
-                }
-            });
-            if (this.steps().length) {
-                this.openStep(this.nextStep());
-            }
             this.$root.addEventListener('nft-options-price', (e) => {
                 this.optionsDelta = (e as CustomEvent<CustomOptionsPriceDetail>).detail?.delta || 0;
             });
@@ -256,39 +215,17 @@ export default function bundleOptions(): AlpineComponent<BundleComponent> {
         },
 
         steps() {
-            return Array.from(this.$root.querySelectorAll<HTMLDetailsElement>('details[data-step]'));
+            return Array.from(this.$root.querySelectorAll<HTMLElement>('[data-step-flow] [data-step]'));
         },
 
-        openStep(step) {
-            this.steps().forEach((other) => (other.open = other === step));
-        },
-
-        // The next unanswered required step after `after`, wrapping round; none once all are answered.
-        nextStep(after) {
-            const all = this.steps();
-            const start = after ? all.indexOf(after) + 1 : 0;
-            const ordered = [...all.slice(start), ...all.slice(0, start)];
-            return ordered.find((step) => {
+        firstOpenStep() {
+            return this.steps().find((step) => {
                 const set = step.querySelector<HTMLElement>('[data-bundle-option]');
                 return !!set && set.hasAttribute('data-required') && chosenIn(set).length === 0;
             });
         },
 
-        // Reads `lines` so Alpine re-evaluates the step bindings on every change: the DOM is not reactive.
-        stepSet(id) {
-            return this.lines && this.$root.querySelector<HTMLElement>(`[data-bundle-option="${id}"]`);
-        },
-
-        stepDone(id) {
-            const set = this.stepSet(id);
-            return !!set && chosenIn(set).length > 0;
-        },
-
-        stepChosen(id) {
-            const set = this.stepSet(id);
-            if (!set) {
-                return '';
-            }
+        chosenText(set) {
             return chosenIn(set)
                 .map((input) => {
                     const name = this.config.selections?.[input.getAttribute('data-selection') || input.value]?.name || '';
@@ -298,13 +235,28 @@ export default function bundleOptions(): AlpineComponent<BundleComponent> {
                 .join(', ');
         },
 
-        stepAction(id) {
-            const i18n = this.config.i18n || {};
-            if (this.stepDone(id)) {
-                return i18n.change || 'Change';
-            }
-            const set = this.stepSet(id);
-            return set?.hasAttribute('data-required') ? i18n.choose || 'Choose' : i18n.add || 'Add';
+        syncTicks() {
+            const current = this.firstOpenStep();
+            this.steps().forEach((step) => {
+                const tick = this.$root.querySelector<HTMLElement>(`[data-step-tick="${step.getAttribute('data-step')}"]`);
+                const set = step.querySelector<HTMLElement>('[data-bundle-option]');
+                if (!tick || !set) {
+                    return;
+                }
+                const done = chosenIn(set).length > 0;
+                const state = done ? 'done' : step === current ? 'current' : 'todo';
+                tick.setAttribute('data-state', state);
+                const link = tick.querySelector<HTMLElement>('a');
+                if (state === 'current') {
+                    link?.setAttribute('aria-current', 'step');
+                } else {
+                    link?.removeAttribute('aria-current');
+                }
+                const summary = tick.querySelector<HTMLElement>('.c-steps-summary');
+                if (summary) {
+                    summary.textContent = done ? this.chosenText(set) : '';
+                }
+            });
         },
 
         optionSets() {
@@ -363,6 +315,7 @@ export default function bundleOptions(): AlpineComponent<BundleComponent> {
             this.touched = lines.length > 0;
             this.total = sum;
             this.requiredLeft = this.unanswered().length;
+            this.syncTicks();
             // The add to cart button reads as unavailable until every required option is
             // answered; aria-disabled keeps it focusable, so a press can say why.
             addButtonsOf(this.$root.querySelector<HTMLFormElement>('form[action*="checkout/cart"]')).forEach((button) =>
@@ -423,10 +376,6 @@ export default function bundleOptions(): AlpineComponent<BundleComponent> {
             }
             ev?.preventDefault();
             const first = missing[0];
-            const step = first.closest<HTMLDetailsElement>('details[data-step]');
-            if (step) {
-                this.openStep(step);
-            }
             const input = first.querySelector<HTMLInputElement>('input[data-selection]:not(:disabled)');
             (input ?? first).focus();
             first.scrollIntoView?.({ block: 'center', behavior: 'smooth' });

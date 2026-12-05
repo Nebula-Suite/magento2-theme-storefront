@@ -464,18 +464,21 @@ if ($isConfigureMode && $configureItemId) {
                     <?php endif; ?>
 
                     <?php if ($isBundleC) : ?>
-                        <div class="bundle-steps-buy">
-                            <div>
-                                <span class="bundle-total">
-                                    <span x-show="!formattedTotal"><?= /* @noEscape */ $block->getProductPrice($product) ?></span>
-                                    <span x-show="formattedTotal" x-cloak x-text="formattedTotal"></span>
-                                </span>
-                                <span class="bundle-status" aria-live="polite" aria-atomic="true" :data-done="isComplete" x-text="statusLabel"></span>
-                            </div>
-                            <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
-                                'aria_label' => __('Quantity'),
+                        <div id="bundle-buy">
+                            <?= /* @noEscape */ $partial->render('Nebula_NftCore::ui/buy-bar.phtml', [
+                                'total' => '<span class="bundle-total"><span x-show="!formattedTotal">' . $block->getProductPrice($product) . '</span>'
+                                    . '<span x-show="formattedTotal" x-cloak x-text="formattedTotal"></span></span>',
+                                'status' => '<span aria-live="polite" aria-atomic="true" :data-done="isComplete" x-text="statusLabel"></span>',
+                                'summaryHref' => '#bundle-steps',
+                                'summaryLabel' => __('Review your choices'),
+                                'action' => $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
+                                    'aria_label' => __('Quantity'),
+                                ]) . $partial->render('Magento_Theme::partials/button.phtml', [
+                                    'label' => $submitLabel,
+                                    'variant' => 'primary',
+                                    'size' => 'lg',
+                                ]),
                             ]) ?>
-                            <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => $submitLabel, 'variant' => 'primary', 'size' => 'lg']) ?>
                         </div>
                     <?php elseif (!$buyOutsideForm) : ?>
                     <div class="c-pdp-buy">
@@ -559,16 +562,20 @@ if ($isConfigureMode && $configureItemId) {
                     <strong><?= $escaper->escapeHtml($product->getName()) ?></strong>
                     <span x-show="chosenNames" x-text="chosenNames"></span>
                 </p>
-                <span class="bundle-total" x-text="formattedTotal"></span>
-                <?= /* @noEscape */ $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
-                    'mirror' => true,
-                    'aria_label' => __('Quantity'),
-                ]) ?>
-                <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', [
-                    'label' => $submitLabel,
-                    'variant' => 'primary',
-                    'form' => $formId,
-                    'class' => 'bundle-add',
+                <?= /* @noEscape */ $partial->render('Nebula_NftCore::ui/buy-bar.phtml', [
+                    'total' => '<span class="bundle-total" x-text="formattedTotal"></span>',
+                    'status' => '<span aria-live="polite" aria-atomic="true" :data-done="isComplete" x-text="requiredMadeLabel"></span>',
+                    'summaryHref' => '#bundle-build-title',
+                    'summaryLabel' => __('Review your set'),
+                    'action' => $partial->render('Magento_Catalog::partials/qty-stepper.phtml', $qtyPartial + [
+                        'mirror' => true,
+                        'aria_label' => __('Quantity'),
+                    ]) . $partial->render('Magento_Theme::partials/button.phtml', [
+                        'label' => $submitLabel,
+                        'variant' => 'primary',
+                        'form' => $formId,
+                        'class' => 'bundle-add',
+                    ]),
                 ]) ?>
             </div>
         </div>
