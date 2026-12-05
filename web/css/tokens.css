@@ -1,7 +1,7 @@
 /*
  * The design token contract: plain :root custom properties read by the theme, module CSS
  * and CMS CSS alike. A skin (Magento_Theme/templates/skins/*.json, midnight.json is the
- * reference) and the admin brand colour override them at runtime through <html style>.
+ * reference) and the admin brand colour override them at runtime through a :root rule in a <style> element.
  *
  * A skin may set:
  *   brand       --color-primary, --color-secondary, --color-tertiary, --color-on-primary,
