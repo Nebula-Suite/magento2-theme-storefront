@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: 77cd126ad8913fa2bc7b69794e18a4a4a32532d43cdc7a7cb1dc7a92bef6975a
+# inputs-sha256: 5a23fb0abfd9037ecbac76e9e8aac6988f7163ba840e07022a5a2c5fda071731
 # 
 -hint
 -lightbox
@@ -80,6 +80,8 @@ Nebula_NftCore::images/variants/gallery/thumbs-below.png
 Nebula_NftCore::images/variants/header/classic.png
 Nebula_NftCore::images/variants/header/compact.png
 Nebula_NftCore::images/variants/menu/inline.png
+Nebula_NftCore::ui/buy-bar.phtml
+Nebula_NftCore::ui/step-flow.phtml
 Ship
 Siteation_StoreInfo::head/schema.phtml
 Siteation_StoreInfo::images/socials.svg
@@ -170,9 +172,8 @@ bundle-options-empty
 bundle-set
 bundle-slim
 bundle-status
-bundle-step
-bundle-step-action
-bundle-steps-buy
+bundle-step-
+bundle-steps
 bundle-summary
 bundle-summary-edit
 bundle-summary-title

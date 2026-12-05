@@ -21,7 +21,7 @@
     "isEntry": true
   },
   "ts/catalog.ts": {
-    "file": "nft-catalog.ByywStuL.js",
+    "file": "nft-catalog.BUhEBfrO.js",
     "name": "nft-catalog",
     "src": "ts/catalog.ts",
     "isEntry": true,
@@ -32,7 +32,7 @@
     ]
   },
   "ts/core.ts": {
-    "file": "nft-core.DEiqNpm8.js",
+    "file": "nft-core.BpxDIECs.js",
     "name": "nft-core",
     "src": "ts/core.ts",
     "isEntry": true,
@@ -42,7 +42,7 @@
       "_config.CCS_YBub.js"
     ],
     "css": [
-      "nft-core.9H3dM1HJ.css"
+      "nft-core.BzsvQArU.css"
     ]
   },
   "ts/customer.ts": {
