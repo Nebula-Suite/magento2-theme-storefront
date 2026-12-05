@@ -24,6 +24,8 @@ $estimator = $block->getShippingEstimator();
 $cartConfig = $block->getCartConfig();
 /** @var \Nebula\NftCore\ViewModel\Icons $icons */
 $icons = $block->getIcons();
+/** @var \Nebula\NftCore\ViewModel\LineDisplay|null $lineDisplay */
+$lineDisplay = $block->getData('line_display');
 $updateUrl = $block->getUrl('checkout/cart/updatePost');
 $deleteUrl = $block->getUrl('checkout/cart/delete');
 $baseUrl = $block->getBaseUrl();
@@ -113,10 +115,15 @@ $cleanOptionValue = static fn($value): string =>
                         $qtyDecimal = $qtyVm && $qtyVm->isItemDecimal($item);
                         $rowTotal = (float) ($item->getRowTotalInclTax() ?: $item->getRowTotal());
                         $unitPrice = (float) ($item->getPriceInclTax() ?: $item->getPrice());
+                        $lineName = (string) $item->getName();
+                        if ($lineDisplay) {
+                            $display = $lineDisplay->line($item, $lineDisplay::CONTEXT_CART, $unitPrice, $rowTotal);
+                            [$lineName, $unitPrice, $rowTotal] = [$display['name'], $display['price'], $display['row_total']];
+                        }
                         ?>
                         <li class="cart-line">
                             <?php $thumb = '<img src="' . $escaper->escapeUrl($imageVm->url($thumbProduct, 'cart_page_product_thumbnail')) . '"'
-                                . ' alt="' . $escaper->escapeHtmlAttr($item->getName()) . '">'; ?>
+                                . ' alt="' . $escaper->escapeHtmlAttr($lineName) . '">'; ?>
                             <?php if ($productUrl !== '') : ?>
                                 <a href="<?= $escaper->escapeUrl($productUrl) ?>"><?= /* @noEscape */ $thumb ?></a>
                             <?php else : ?>
@@ -126,10 +133,10 @@ $cleanOptionValue = static fn($value): string =>
                                 <div class="cart-line-head">
                                     <?php if ($productUrl !== '') : ?>
                                         <a href="<?= $escaper->escapeUrl($productUrl) ?>">
-                                            <?= $escaper->escapeHtml($item->getName()) ?>
+                                            <?= $escaper->escapeHtml($lineName) ?>
                                         </a>
                                     <?php else : ?>
-                                        <span><?= $escaper->escapeHtml($item->getName()) ?></span>
+                                        <span><?= $escaper->escapeHtml($lineName) ?></span>
                                     <?php endif; ?>
                                     <span>
                                         <?= $escaper->escapeHtml($price->format($rowTotal)) ?>
@@ -186,7 +193,7 @@ $cleanOptionValue = static fn($value): string =>
                                         <?php if ($canEdit) : ?>
                                             <a href="<?= $escaper->escapeUrl($block->getUrl('checkout/cart/configure', ['id' => $itemId, 'product_id' => $product->getId()])) ?>"
                                                class="icon-btn icon-btn--labelled"
-                                               aria-label="<?= $escaper->escapeHtmlAttr(__('Edit %1', $item->getName())) ?>">
+                                               aria-label="<?= $escaper->escapeHtmlAttr(__('Edit %1', $lineName)) ?>">
                                                 <?= /* @noEscape */ $icons->render('pencil', '', 20) ?>
                                                 <span class="icon-btn-label" aria-hidden="true"><?= $escaper->escapeHtml(__('Edit')) ?></span>
                                             </a>
@@ -195,7 +202,7 @@ $cleanOptionValue = static fn($value): string =>
                                                 formaction="<?= $escaper->escapeUrl($deleteUrl) ?>"
                                                 name="id" value="<?= $itemId ?>"
                                                 class="icon-btn icon-btn--labelled --danger"
-                                                aria-label="<?= $escaper->escapeHtmlAttr(__('Remove %1', $item->getName())) ?>">
+                                                aria-label="<?= $escaper->escapeHtmlAttr(__('Remove %1', $lineName)) ?>">
                                             <?= /* @noEscape */ $icons->render('trash', '', 20) ?>
                                             <span class="icon-btn-label" aria-hidden="true"><?= $escaper->escapeHtml(__('Remove')) ?></span>
                                         </button>

@@ -19,6 +19,7 @@
                    template="Magento_Sales::order/view.phtml">
                 <arguments>
                     <argument name="order_pages" xsi:type="object">Nebula\NftCore\ViewModel\OrderPages</argument>
+                    <argument name="line_display" xsi:type="object">Nebula\NftCore\ViewModel\LineDisplay</argument>
                     <argument name="page_container" xsi:type="boolean">true</argument>
                     <argument name="print" xsi:type="boolean">true</argument>
                 </arguments>

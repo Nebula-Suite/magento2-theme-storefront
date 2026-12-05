@@ -9,6 +9,10 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ## [Unreleased]
 
+### Added
+
+- The cart and the order view (account, guest and print) let a module supply what a line shows as its name, unit price and row total, through the `nebula_nft_line_display` event. A kit or bundled set can show its own title and total instead of a placeholder name and 0.00. Without an observer the output is unchanged. See the README, Line display hook.
+
 ### Fixed
 
 - The demo store notice (Stores > Configuration > General > Design > HTML Head > Display Demo Store Notice) shows again. The layout reset had stripped `global_notices` and the theme never re-added it. It renders as a slim bar above the header on the skin's brand colours.

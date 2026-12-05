@@ -18,6 +18,8 @@ if (!$order) {
 $items = $order->getAllVisibleItems();
 /** @var \Nebula\NftCore\ViewModel\OrderPages|null $orderPages */
 $orderPages = $block->getData('order_pages');
+/** @var \Nebula\NftCore\ViewModel\LineDisplay|null $lineDisplay */
+$lineDisplay = $block->getData('line_display');
 $orderTab = (string) $block->getData('order_tab');
 $guest = (bool) $block->getData('guest');
 $print = (bool) $block->getData('print');
@@ -102,10 +104,16 @@ try {
                 </thead>
                 <tbody>
                     <?php foreach ($items as $item) : ?>
-                        <?php $options = $item->getProductOptions(); ?>
+                        <?php
+                        $options = $item->getProductOptions();
+                        $display = ['name' => (string) $item->getName(), 'price' => (float) $item->getPrice(), 'row_total' => (float) $item->getRowTotal()];
+                        if ($lineDisplay) {
+                            $display = $lineDisplay->line($item, $lineDisplay::CONTEXT_ORDER, $display['price'], $display['row_total']);
+                        }
+                        ?>
                         <tr>
                             <td>
-                                <span><?= $escaper->escapeHtml($item->getName()) ?></span>
+                                <span><?= $escaper->escapeHtml($display['name']) ?></span>
                                 <?php $optionLines = $orderPages ? $orderPages->itemOptions($item) : null; ?>
                                 <?php if ($optionLines !== null) : ?>
                                     <?php if ($optionLines) : ?>
@@ -144,9 +152,9 @@ try {
                                 <?php endif; ?>
                             </td>
                             <td><?= $escaper->escapeHtml($item->getSku()) ?></td>
-                            <td><?= /* @noEscape */ $order->formatPrice($item->getPrice()) ?></td>
+                            <td><?= /* @noEscape */ $order->formatPrice($display['price']) ?></td>
                             <td><?= $escaper->escapeHtml((string) (float) $item->getQtyOrdered()) ?></td>
-                            <td><?= /* @noEscape */ $order->formatPrice($item->getRowTotal()) ?></td>
+                            <td><?= /* @noEscape */ $order->formatPrice($display['row_total']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

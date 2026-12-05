@@ -46,6 +46,7 @@
                     <argument name="cart_config" xsi:type="object">Nebula\NftCore\ViewModel\CartConfig</argument>
                     <argument name="qty_view_model" xsi:type="object">Nebula\NftCore\ViewModel\Qty</argument>
                     <argument name="icons" xsi:type="object">Nebula\NftCore\ViewModel\Icons</argument>
+                    <argument name="line_display" xsi:type="object">Nebula\NftCore\ViewModel\LineDisplay</argument>
                 </arguments>
             </block>
             <!-- Cross-sell below the cart, through the same card as the category grid. A sibling
