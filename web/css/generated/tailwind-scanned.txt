@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: 679dd6a1a2cf1fd1c04cddd7a32a5477120e144caf2db32d9007431e0fcfddd0
+# inputs-sha256: 77cd126ad8913fa2bc7b69794e18a4a4a32532d43cdc7a7cb1dc7a92bef6975a
 # 
 -hint
 -lightbox
@@ -153,6 +153,7 @@ btn
 bundle
 bundle-
 bundle-add
+bundle-bom
 bundle-build
 bundle-build-title
 bundle-buy
@@ -173,6 +174,7 @@ bundle-step
 bundle-step-action
 bundle-steps-buy
 bundle-summary
+bundle-summary-edit
 bundle-summary-title
 bundle-total
 bundle_option[
