@@ -257,6 +257,9 @@
 }
 .bundle-summary li > :last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bundle-summary details > p { margin: 0.625rem 0 0; color: var(--color-muted); }
+.bundle-summary-edit { margin-inline-start: 0.375rem; font-size: 0.8125rem; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.bundle-summary-edit:focus-visible { outline: 2px solid var(--ring-focus); outline-offset: 2px; border-radius: 0.125rem; }
+.bundle-bom { margin-block-start: 0.625rem; }
 .bundle-summary .bundle-status { font-size: inherit; }
 
 /* ---- Layout A: the set panel under the gallery ---------------------------

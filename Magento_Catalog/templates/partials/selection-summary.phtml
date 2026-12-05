@@ -2,23 +2,34 @@
 /**
  * Nebula NFT — running selection summary (shared partial).
  *
- * Shared by the bundle configurator and the downloadable link picker: what is
- * chosen, the running total, and what is still required. It sits beside the
- * choices on a wide screen and is a bottom sheet on a narrow one (the bundle
- * grid in web/css/source/components/bundle.css). Everything in it is component
- * state, so without JavaScript it stays hidden and the native form still posts.
+ * What is chosen, the running total, and what is still required. It sits
+ * beside the choices on a wide screen and is a bottom sheet on a narrow one
+ * (the bundle grid in web/css/components/bundle.css).
  *
- * Alpine API (nftBundleOptions, nftDownloadableLinks):
- *   lines[]{key,label,amount}, formattedTotal, requiredLeft, requiredLeftLabel,
- *   and isComplete, statusLabel with `status`.
+ * Two modes:
+ * - Alpine (no `lines` given): the bundle configurator and the downloadable
+ *   link picker drive it from component state, so without JavaScript it stays
+ *   hidden and the native form still posts. Alpine API (nftBundleOptions,
+ *   nftDownloadableLinks): lines[]{key,label,amount}, formattedTotal,
+ *   requiredLeft, requiredLeftLabel, and isComplete, statusLabel with `status`.
+ * - Server (`lines` given, even empty): the caller renders every value, and the
+ *   summary works without JavaScript.
  *
  * Data:
  *   titleId       (string) id for the summary heading, unique on the page
  *   title         (string) heading text, default "Your selection"
- *   status        (bool)   one live region for "N required choices left" and
- *                          "All required choices made", instead of the left line
+ *   status        (bool)   Alpine: one live region for "N required choices left"
+ *                          and "All required choices made", instead of the left line
  *   completeShort (string) optional, a visual-only complete line inside the bar,
  *                          for a layout that folds the summary to its bar
+ *   lines         (array)  server: list of {label, amount, editHref?}; editHref
+ *                          adds an Edit link that goes back to that choice
+ *   total         (string) server: formatted running total
+ *   statusText    (string) server: optional status line, e.g. "2 required choices left"
+ *   complete      (bool)   server: all required choices made (shows completeShort,
+ *                          marks the status line done)
+ *   bomHtml       (string) server: optional rendered bill of materials, shown
+ *                          under the lines; the caller escapes it
  *
  * @var \Magento\Framework\View\Element\Template $block
  * @var \Magento\Framework\Escaper $escaper
@@ -27,7 +38,52 @@ $titleId = (string) $block->getData('titleId');
 $title = (string) ($block->getData('title') ?: __('Your selection'));
 $status = (bool) $block->getData('status');
 $completeShort = (string) $block->getData('completeShort');
+/** @var array<int, array{label: string, amount: string, editHref?: string}>|null $lines */
+$lines = $block->getData('lines');
 ?>
+<?php if (is_array($lines)) : ?>
+<?php
+$total = (string) $block->getData('total');
+$statusText = (string) $block->getData('statusText');
+$complete = (bool) $block->getData('complete');
+$bomHtml = (string) $block->getData('bomHtml');
+?>
+<aside class="bundle-summary" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+    <details open data-bundle-sheet>
+        <summary>
+            <strong id="<?= $escaper->escapeHtmlAttr($titleId) ?>"><?= $escaper->escapeHtml($title) ?></strong>
+            <span class="bundle-total"><?= $escaper->escapeHtml($total) ?></span>
+            <?php if ($completeShort !== '' && $complete) : ?>
+                <span class="bundle-status" data-done aria-hidden="true"><?= $escaper->escapeHtml($completeShort) ?></span>
+            <?php endif; ?>
+        </summary>
+        <?php if ($lines) : ?>
+            <ul role="list">
+                <?php foreach ($lines as $line) : ?>
+                    <?php $label = (string) ($line['label'] ?? ''); ?>
+                    <li>
+                        <span>
+                            <?= $escaper->escapeHtml($label) ?>
+                            <?php if (!empty($line['editHref'])) : ?>
+                                <a class="bundle-summary-edit" href="<?= $escaper->escapeUrl((string) $line['editHref']) ?>"><?= $escaper->escapeHtml(__('Edit')) ?><span class="sr-only"> <?= $escaper->escapeHtml($label) ?></span></a>
+                            <?php endif; ?>
+                        </span>
+                        <span><?= $escaper->escapeHtml((string) ($line['amount'] ?? '')) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else : ?>
+            <p><?= $escaper->escapeHtml(__('Nothing chosen yet.')) ?></p>
+        <?php endif; ?>
+        <?php if ($bomHtml !== '') : ?>
+            <div class="bundle-bom"><?= /* @noEscape */ $bomHtml ?></div>
+        <?php endif; ?>
+    </details>
+    <?php if ($statusText !== '') : ?>
+        <p class="bundle-status"<?= $complete ? ' data-done' : '' ?>><?= $escaper->escapeHtml($statusText) ?></p>
+    <?php endif; ?>
+</aside>
+<?php else : ?>
 <aside class="bundle-summary" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>" x-cloak>
     <details open data-bundle-sheet>
         <summary>
@@ -54,3 +110,4 @@ $completeShort = (string) $block->getData('completeShort');
         <p class="bundle-status" aria-live="polite" x-show="requiredLeft" x-text="requiredLeftLabel"></p>
     <?php endif; ?>
 </aside>
+<?php endif; ?>
