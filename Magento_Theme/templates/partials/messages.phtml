@@ -5,7 +5,8 @@
  *
  * Renders the nftMessages Alpine component. Messages are delivered through the
  * 'mage-messages' cookie by Magento's MessagePlugin (see web/ts/components/messages.ts).
- * Each message renders as a Fylgja `.toast`; the Magento message type is bound to the
+ * The region is a fixed overlay (web/css/components/toast.css), so a message never shifts the
+ * page. Each message renders as a Fylgja `.toast`; the Magento message type is bound to the
  * `data-type` attribute, which seeds the toast's status colour (web/css/components/toast.css).
  *
  * @var \Magento\Framework\View\Element\Template $block
@@ -15,14 +16,13 @@
 <div x-data="nftMessages"
      @nft-message.window="add"
      x-cloak
-     class="container px-(--page-gutter)"
-     role="region"
-     aria-live="polite"
+     class="nft-toasts"
+     role="status"
      aria-label="<?= $escaper->escapeHtmlAttr(__('Notifications')) ?>">
     <template x-for="msg in messages" :key="msg.id">
-        <div class="toast mbs-4"
+        <div class="toast"
              :data-type="msg.type"
-             role="alert"
+             :role="msg.type === 'error' || msg.type === 'warning' ? 'alert' : null"
              x-transition.opacity.duration.200ms>
             <div class="flex-1 break-words" x-nfthtml="msg.text"></div>
             <button type="button"

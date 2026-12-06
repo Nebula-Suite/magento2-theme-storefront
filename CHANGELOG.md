@@ -24,6 +24,7 @@ Versions move in **lockstep** across every package in the NFT stack.
 ### Fixed
 
 - The demo store notice (Stores > Configuration > General > Design > HTML Head > Display Demo Store Notice) shows again. The layout reset had stripped `global_notices` and the theme never re-added it. It renders as a slim bar above the header on the skin's brand colours.
+- **Flash messages overlay the page instead of pushing it down (Nebula-Suite/nebula-frontend#128).** The messages region is a fixed `.nft-toasts` stack (top right from 48rem, full width below), so the sign out message and every other session message no longer shift the layout. Errors and warnings use `role="alert"`, the region itself is `role="status"`.
 
 ## [1.2.0]
 

@@ -16,3 +16,27 @@
     color: inherit;
     cursor: pointer;
 }
+
+.nft-toasts {
+    position: fixed;
+    inset-block-start: 4.5rem;
+    inset-inline: 0.5rem;
+    z-index: 60;
+    display: grid;
+    gap: 0.5rem;
+    max-block-size: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
+}
+.nft-toasts > .toast {
+    pointer-events: auto;
+}
+@media (min-width: 48rem) {
+    .nft-toasts {
+        max-block-size: calc(100dvh - 5.75rem);
+        inset-block-start: 4.75rem;
+        inset-inline: auto 1rem;
+        inline-size: min(26rem, calc(100% - 2rem));
+    }
+}
