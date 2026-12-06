@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import {
+  baseSkins,
   baseUrl,
   magentoRoot,
   restoreSkin,
@@ -29,7 +30,8 @@ import {
  * Colour mode is the visitor choice the header toggle stores under `nft-color-mode`; the theme's
  * no-flash head setter turns it into `.dark` on `<html>` before paint, for every skin alike.
  *
- * `NFT_CONTRAST_SKINS` and `NFT_CONTRAST_CAMPAIGNS` (`skin:cms-page,…`, empty for none) narrow the
+ * The skins are every base skin the install registers, so a newly installed skin package is measured
+ * without an edit here. `NFT_CONTRAST_SKINS` and `NFT_CONTRAST_CAMPAIGNS` (`skin:cms-page,…`, empty for none) narrow the
  * matrix for a shop that does not carry every demo. `NFT_CONTRAST_CATEGORY` names the category path for a
  * shop whose home page links to none. A skin or page named here that the shop cannot
  * render fails, rather than passing on a page that was never measured.
@@ -51,7 +53,7 @@ function list(value: string | undefined, fallback: string): string[] {
     .filter(Boolean);
 }
 
-const SKINS = list(process.env.NFT_CONTRAST_SKINS, "default,midnight,beauty,track,construction");
+const SKINS = process.env.NFT_CONTRAST_SKINS !== undefined ? list(process.env.NFT_CONTRAST_SKINS, "") : root ? baseSkins(root) : [];
 
 /** Campaign skins with the CMS page the campaign renders as its home page. */
 const CAMPAIGNS = list(
@@ -174,6 +176,10 @@ test.describe("rendered contrast", () => {
   const snapshots: SkinSnapshot[] = [];
   test.afterAll(() => {
     if (root) for (const snapshot of snapshots.reverse()) restoreSkin(root, snapshot);
+  });
+
+  test("every registered skin is in the matrix", () => {
+    expect(SKINS.length, "no skin to measure: the install registers none, or NFT_CONTRAST_SKINS is empty").toBeGreaterThan(0);
   });
 
   for (const target of TARGETS) {

@@ -260,6 +260,28 @@ function unsetSkinAt(root: string, { scope, code }: Scope): void {
 }
 
 /**
+ * Every base skin the install registers: the theme's own and each installed skin module's,
+ * seasonal skins left out since they render on top of their base skin.
+ *
+ * @param root The Magento install.
+ * @returns The skin keys in registry order.
+ */
+export function baseSkins(root: string): string[] {
+  const php = `
+    require 'app/bootstrap.php';
+    $om = Magento\\Framework\\App\\Bootstrap::create(BP, $_SERVER)->getObjectManager();
+    $om->get(Magento\\Framework\\App\\State::class)->setAreaCode('frontend');
+    foreach ($om->get(Nebula\\NftCore\\Model\\Skin\\Registry::class)->all() as $skin) {
+      if (($skin['kind'] ?? 'base') !== 'seasonal') echo $skin['key'], "\\n";
+    }
+  `;
+  return execFileSync('php', ['-r', php], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    .split('\n')
+    .map((key) => key.trim())
+    .filter(Boolean);
+}
+
+/**
  * A product page on the store under test that can be added to the cart straight from its page.
  *
  * With an install to ask, Magento names a salable simple product: a crawl cannot see stock,
