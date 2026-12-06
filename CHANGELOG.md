@@ -11,6 +11,8 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ### Added
 
+- **Back/forward cache headers.** nft-core now drops `no-store` from pages the full page cache may store on NFT storefronts, so the restore handler added in 1.0.0 has pages to restore without a core patch. See nft-core's changelog.
+
 - The cart and the order view (account, guest and print) let a module supply what a line shows as its name, unit price and row total, through the `nebula_nft_line_display` event. A kit or bundled set can show its own title and total instead of a placeholder name and 0.00. Without an observer the output is unchanged. See the README, Line display hook.
 - `Magento_Catalog::partials/selection-summary.phtml` has a server mode. Pass `lines` (label, amount, optional `editHref`), `total`, and optionally `statusText`, `complete` and `bomHtml`, and the summary renders on the server and works without JavaScript, with an Edit link per line and a slot for a bill of materials. Without `lines` it is the Alpine summary the bundle and downloadable pickers use, unchanged.
 
