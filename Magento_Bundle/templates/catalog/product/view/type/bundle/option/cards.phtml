@@ -84,7 +84,9 @@ $name = static fn (int $sid): string => match ($kind) {
                 <?php endif; ?>
                 <span class="bundle-card-thumb" aria-hidden="true">
                     <?php if ($card['image'] !== '') : ?>
-                        <img src="<?= $escaper->escapeUrl($card['image']) ?>" alt="" loading="lazy" decoding="async" width="160" height="160">
+                        <img src="<?= $escaper->escapeUrl($card['image']) ?>"
+                             srcset="<?= $escaper->escapeUrl($card['image']) ?> 280w, <?= $escaper->escapeUrl($card['image2x']) ?> 560w"
+                             sizes="auto, 17rem" alt="" loading="lazy" decoding="async" width="280" height="280">
                     <?php else : ?>
                         <?= $escaper->escapeHtml($card['initials']) ?>
                     <?php endif; ?>

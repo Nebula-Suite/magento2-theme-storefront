@@ -11,6 +11,16 @@
 <view xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
     <media>
         <images module="Magento_Catalog">
+            <!-- Bundle option card picture: a card is at most about 17rem wide, so 280 covers 1x
+                 and the large one is its 2x srcset candidate. -->
+            <image id="bundle_option_card" type="thumbnail">
+                <width>280</width>
+                <height>280</height>
+            </image>
+            <image id="bundle_option_card_large" type="thumbnail">
+                <width>560</width>
+                <height>560</height>
+            </image>
             <image id="bundled_product_customization_page" type="thumbnail">
                 <width>140</width>
                 <height>140</height>
@@ -68,9 +78,10 @@
                 <height>1400</height>
                 <frame>false</frame>
             </image>
+            <!-- Gallery thumbs render up to 6rem, so 192 keeps them sharp at DPR 2. -->
             <image id="product_page_image_small" type="thumbnail">
-                <width>90</width>
-                <height>90</height>
+                <width>192</width>
+                <height>192</height>
             </image>
             <image id="product_swatch_image_large" type="image"/>
             <image id="product_swatch_image_medium" type="image">

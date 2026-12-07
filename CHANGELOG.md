@@ -25,6 +25,8 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ### Fixed
 
+- **Sharp product page images on Retina screens.** Bundle option cards serve a 280/560 px srcset (`sizes="auto, 17rem"`) instead of a 75 px thumbnail, and gallery thumbnails (`product_page_image_small`) go from 90 to 192 px, so both stay sharp at device pixel ratio 2. New view.xml ids `bundle_option_card` and `bundle_option_card_large`. A child theme that overrides `product_page_image_small` keeps its own size.
+
 - The demo store notice (Stores > Configuration > General > Design > HTML Head > Display Demo Store Notice) shows again. The layout reset had stripped `global_notices` and the theme never re-added it. It renders as a slim bar above the header on the skin's brand colours.
 - **Flash messages overlay the page instead of pushing it down (Nebula-Suite/nebula-frontend#128).** The messages region is a fixed `.nft-toasts` stack (top right from 48rem, full width below), so the sign out message and every other session message no longer shift the layout. Errors and warnings use `role="alert"`, the region itself is `role="status"`.
 
