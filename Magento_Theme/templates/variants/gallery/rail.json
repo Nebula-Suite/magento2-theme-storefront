@@ -5,6 +5,7 @@
     "default": true,
     "order": 10,
     "adaptation": "native",
+    "sizes": "(min-width: 72rem) min(calc((100vw - 7rem) / 2 - 5rem), 488px), (min-width: 30rem) calc(100vw - 3rem), calc(100vw - 2rem)",
     "source": "",
     "preview": "Nebula_NftCore::images/variants/gallery/rail.png"
 }

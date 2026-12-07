@@ -15,14 +15,12 @@
 $images = $block->getData('images') ?: [];
 $count = count($images);
 $productName = (string) $block->getData('product_name');
-$sizes = (string) ($block->getData('sizes') ?: '(min-width: 64rem) 40vw, 100vw');
+$sizes = (string) ($block->getData('sizes') ?: '(min-width: 72rem) min(calc((100vw - 7rem) / 2), 584px), (min-width: 30rem) calc(100vw - 3rem), calc(100vw - 2rem)');
 $playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 ?>
 <?php foreach ($images as $i => $image) : ?>
     <?php
-    $srcset = ($image['large'] ?? '') !== '' && ($image['width'] ?? 0) && ($image['large_width'] ?? 0)
-        ? $image['main'] . ' ' . $image['width'] . 'w, ' . $image['large'] . ' ' . $image['large_width'] . 'w'
-        : '';
+    $srcset = (string) ($image['srcset'] ?? '');
     ?>
     <?php $alt = $image['caption'] !== '' ? $image['caption'] : ($productName !== '' ? $productName : (string) __('Product image %1', $i + 1)); ?>
     <?php // Off-screen slides are inert once Alpine runs; without JavaScript every slide stays reachable. ?>

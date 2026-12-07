@@ -18,6 +18,7 @@ export interface GalleryImage {
     width?: number; // served size of main
     height?: number;
     large_width?: number;
+    srcset?: string; // width ladder of the stage image; wins over the main/large pair
     thumb_width?: number;
     thumb_height?: number;
     full?: string; // original, full-resolution URL used by the lightbox (falls back to main)
@@ -493,6 +494,9 @@ export default function gallery(): AlpineComponent<GalleryComponent> {
         },
         // Variant image sets carry no large size; null drops srcset so src decides.
         srcsetFor(image) {
+            if (image.srcset) {
+                return image.srcset;
+            }
             if (!image.large || !image.width || !image.large_width) {
                 return null;
             }

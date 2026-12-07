@@ -48,7 +48,7 @@ $modifiers = ($galleryVariant !== '' ? ' gallery--' . $galleryVariant : '')
     . (!empty($layout['index']) ? ' gallery--indexed' : '');
 $sizes = is_string($layout['sizes'] ?? null) && $layout['sizes'] !== ''
     ? $layout['sizes']
-    : '(min-width: 64rem) 40vw, 100vw';
+    : '(min-width: 72rem) min(calc((100vw - 7rem) / 2), 584px), (min-width: 30rem) calc(100vw - 3rem), calc(100vw - 2rem)';
 $partial = $block->getLayout()->createBlock(\Nebula\NftCore\Block\Partial::class);
 $count = count($images);
 $many = $count > 1;

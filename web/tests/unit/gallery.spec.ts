@@ -320,6 +320,12 @@ describe('slide srcset', () => {
             .toBe('/media/a-main.jpg 700w, /media/a-large.jpg 1400w');
     });
 
+    it('prefers the server width ladder when the image carries one', () => {
+        const c = make([]);
+        expect(c.srcsetFor(image('a', { srcset: '/a-400.jpg 400w, /a-800.jpg 800w', large: '/l.jpg', width: 700, large_width: 1400 })))
+            .toBe('/a-400.jpg 400w, /a-800.jpg 800w');
+    });
+
     it('is absent for an image without a large size, so src alone decides', () => {
         const c = make([]);
         expect(c.srcsetFor(image('variant'))).toBeNull();

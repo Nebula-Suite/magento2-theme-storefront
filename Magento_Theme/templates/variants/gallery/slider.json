@@ -5,6 +5,7 @@
     "default": false,
     "order": 30,
     "adaptation": "native",
+    "sizes": "(min-width: 72rem) min(calc((100vw - 7rem) / 2), 584px), (min-width: 30rem) calc(100vw - 3rem), calc(100vw - 2rem)",
     "source": "",
     "preview": "Nebula_NftCore::images/variants/gallery/slider.png"
 }
