@@ -45,6 +45,14 @@
                 <width>285</width>
                 <height>285</height>
             </image>
+            <image id="grouped_item_thumbnail" type="small_image">
+                <width>96</width>
+                <height>96</height>
+            </image>
+            <image id="grouped_item_thumbnail_3x" type="small_image">
+                <width>144</width>
+                <height>144</height>
+            </image>
             <image id="mini_cart_product_thumbnail" type="thumbnail">
                 <width>156</width>
                 <height>156</height>

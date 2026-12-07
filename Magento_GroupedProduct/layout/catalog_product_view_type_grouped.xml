@@ -13,6 +13,9 @@
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
         <referenceBlock name="product.info">
+            <arguments>
+                <argument name="product_image" xsi:type="object">Nebula\NftCore\ViewModel\ProductImage</argument>
+            </arguments>
             <block class="Magento\GroupedProduct\Block\Product\View\Type\Grouped"
                    name="product.info.grouped" as="product_type_options"
                    template="Magento_GroupedProduct::product/view/type/grouped.phtml"/>

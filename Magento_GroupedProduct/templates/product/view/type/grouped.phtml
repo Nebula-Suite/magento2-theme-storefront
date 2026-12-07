@@ -22,6 +22,8 @@ $saleable = $product->isSaleable();
 $tierPrices = $block->getParentBlock() ? $block->getParentBlock()->getData('tier_prices') : null;
 /** @var \Nebula\NftCore\ViewModel\Qty|null $qtyVm */
 $qtyVm = $block->getParentBlock() ? $block->getParentBlock()->getData('qty_view_model') : null;
+/** @var \Nebula\NftCore\ViewModel\ProductImage|null $imageVm */
+$imageVm = $block->getParentBlock() ? $block->getParentBlock()->getData('product_image') : null;
 ?>
 <div class="grouped-items">
     <h2><?= $escaper->escapeHtml(__('Items in this set')) ?></h2>
@@ -29,6 +31,9 @@ $qtyVm = $block->getParentBlock() ? $block->getParentBlock()->getData('qty_view_
         <table>
             <thead>
                 <tr>
+                    <?php if ($imageVm) : ?>
+                        <th scope="col"><span class="sr-only"><?= $escaper->escapeHtml(__('Image')) ?></span></th>
+                    <?php endif; ?>
                     <th scope="col"><?= $escaper->escapeHtml(__('Product Name')) ?></th>
                     <?php if ($showPrice) : ?>
                         <th scope="col"><?= $escaper->escapeHtml(__('Price')) ?></th>
@@ -41,6 +46,18 @@ $qtyVm = $block->getParentBlock() ? $block->getParentBlock()->getData('qty_view_
             <tbody>
                 <?php foreach ($items as $item) : ?>
                     <tr>
+                        <?php if ($imageVm) : ?>
+                            <?php
+                            $thumb2x = $imageVm->urlWithImageAttributes($item, 'grouped_item_thumbnail');
+                            $thumb3x = $imageVm->url($item, 'grouped_item_thumbnail_3x');
+                            ?>
+                            <td>
+                                <img src="<?= $escaper->escapeUrl($thumb2x) ?>"
+                                     srcset="<?= $escaper->escapeUrl($thumb2x) ?> 2x, <?= $escaper->escapeUrl($thumb3x) ?> 3x"
+                                     alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>"
+                                     width="48" height="48" loading="lazy" decoding="async">
+                            </td>
+                        <?php endif; ?>
                         <td><?= $escaper->escapeHtml($item->getName()) ?></td>
                         <?php if ($showPrice) : ?>
                             <td>

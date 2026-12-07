@@ -60,6 +60,16 @@
         }
     }
 
+    & img {
+        inline-size: calc(var(--spacing) * 12);
+        min-inline-size: calc(var(--spacing) * 12);
+        block-size: calc(var(--spacing) * 12);
+        max-inline-size: none;
+        object-fit: contain;
+        border-radius: var(--radius-control);
+        background: var(--color-surface);
+    }
+
     & .c-input {
         inline-size: calc(var(--spacing) * 20);
     }
