@@ -143,6 +143,8 @@ $panelAttributes = static fn (string $titleId): string => $side
                         <?= /* @noEscape */ $partial->render('Magento_Theme::partials/recaptcha-field.phtml', ['formId' => $rcFormId]) ?>
 <?php endif; ?>
                         <?= /* @noEscape */ $partial->render('Magento_Theme::partials/button.phtml', ['label' => __('Sign In'), 'variant' => 'primary', 'size' => 'md', 'full' => true]) ?>
+<?php // Unindented so an empty slot emits no whitespace. ?>
+<?= /* @noEscape */ trim((string) $block->getLayout()->renderElement('nft.account.panel.login')) ?>
                         <input type="hidden" name="form_key" value="">
                     </form>
                     <p>
@@ -151,6 +153,8 @@ $panelAttributes = static fn (string $titleId): string => $side
                         <a href="<?= $escaper->escapeUrl($createUrl) ?>"><?= $escaper->escapeHtml(__('Create Account')) ?></a>
 <?php endif; ?>
                     </p>
+<?php // Unindented so an empty slot emits no whitespace. ?>
+<?= /* @noEscape */ trim((string) $block->getLayout()->renderElement('nft.account.panel.extra')) ?>
                 </div>
             </div>
         </<?= /* @noEscape */ $panelTag ?>>

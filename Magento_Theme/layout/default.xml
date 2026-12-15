@@ -43,6 +43,12 @@
                     strip with keptBlocks on StripRules. Empty without such a module.
                 -->
                 <container name="nft.header.actions" as="header_actions" label="Header Actions"/>
+                <!--
+                    Guest area of the account drawer, under the sign-in form and its links. Widgets
+                    or CMS blocks target it by name. Empty by default.
+                -->
+                <container name="nft.account.panel.login" as="account_panel_login" label="Account Drawer Sign-in Form"/>
+                <container name="nft.account.panel.extra" as="account_panel_extra" label="Account Drawer Extra"/>
                 <block class="Magento\Framework\View\Element\Template"
                        name="nft.header.navigation"
                        as="navigation"

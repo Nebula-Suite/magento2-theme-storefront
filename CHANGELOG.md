@@ -9,6 +9,9 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ## [Unreleased]
 
+### Added
+- **Account drawer slots.** The `nft.account.panel.login` container renders inside the guest sign-in form of the My Account drawer, under the Sign In button, and `nft.account.panel.extra` renders under the Forgot password and Create Account links. Both are empty by default and emit no whitespace. A module or a widget targets them by name, so the drawer can carry the passkey button or a CMS block without a template override.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added
