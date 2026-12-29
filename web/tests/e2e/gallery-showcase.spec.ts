@@ -11,7 +11,7 @@ import { test, expect, readStorefrontState } from './fixtures';
  * Needs a product with photos and 360 frames, and the store's
  * `nebula_storefront/components/gallery_variant` set to `showcase`. Seed one first:
  *
- *   php <nebula-storefront>/dev/seed-gallery-test-data.php <shop root>
+ *   php <Nebula-Suite/frontend checkout>/dev/seed-gallery-test-data.php <shop root>
  */
 const PATH = process.env.STOREFRONT_GALLERY_SHOWCASE_PATH || '/nft-gallery-showcase.html';
 

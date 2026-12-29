@@ -32,7 +32,7 @@ const TOOLS = dirname(fileURLToPath(import.meta.url));
 const THEME = join(TOOLS, '..');
 const SAFELIST = join(THEME, 'web/css/generated/tailwind-scanned.txt');
 const REGENERATE = 'bin/magento nebula:storefront-tailwind:sources --scanned-only';
-const REGENERATE_HERE = 'In the nebula-storefront repo: `php dev/regen-safelist.php`, and do not commit it (main regenerates it after each merge).';
+const REGENERATE_HERE = 'In the Nebula-Suite/frontend repo: `php dev/regen-safelist.php`, and do not commit it (main regenerates it after each merge).';
 
 const verbose = process.argv.includes('--verbose');
 

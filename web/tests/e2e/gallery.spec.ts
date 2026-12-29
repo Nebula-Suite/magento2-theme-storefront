@@ -15,7 +15,7 @@ import { test, expect, readStorefrontState } from './fixtures';
  * Luma sample data has at most five, so the Playwright run seeds one first
  * (`gallery-seed.setup.ts`). To seed by hand:
  *
- *   php <nebula-storefront>/dev/seed-gallery-test-data.php <shop root>
+ *   php <Nebula-Suite/frontend checkout>/dev/seed-gallery-test-data.php <shop root>
  *
  * Layout specific tests run for the layout named in `STOREFRONT_GALLERY_LAYOUT` (default
  * `rail`), which must match the store's `nebula_storefront/components/gallery_variant`.

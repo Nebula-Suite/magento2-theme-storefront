@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
  * storefront URL is, and which skin is active.
  *
  * Point `MAGENTO_ROOT` at the install, or let it be discovered by walking up from
- * here (the dev layout: <root>/package-source/nebula-storefront/packages/<pkg>/web).
+ * here (the dev layout: <root>/package-source/frontend/src/<pkg>/web).
  */
 export function magentoRoot(): string | null {
   if (process.env.MAGENTO_ROOT) {

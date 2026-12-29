@@ -27,7 +27,7 @@
     "test:unit": "vitest run",
     "//test:unit:coverage": "test:unit plus a v8 coverage report over ts/ (text + html). Reporting only - no threshold fails the build; wiring coverage into CI is the integrator's call.",
     "test:unit:coverage": "vitest run --coverage",
-    "//lint": "ESLint (flat, typescript-eslint) over ts/ + tests/, Stylelint (correctness rules, see stylelint.config.js) over css/, and the Alpine single-statement gate over every packages/ .phtml - the CSP build parses one statement per expression and a second statement fails silently at runtime, never at build time.",
+    "//lint": "ESLint (flat, typescript-eslint) over ts/ + tests/, Stylelint (correctness rules, see stylelint.config.js) over css/, and the Alpine single-statement gate over every src/ .phtml - the CSP build parses one statement per expression and a second statement fails silently at runtime, never at build time.",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:alpine",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"css/**/*.css\"",

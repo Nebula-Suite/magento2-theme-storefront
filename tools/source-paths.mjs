@@ -16,8 +16,8 @@
  * legitimate (a generated manifest on an install with no such modules).
  *
  * Two layouts, and only one of them can be right at a time. In this repository the theme
- * is `packages/magento2-theme-storefront`; in a Composer install it is
- * `vendor/nebula/magento2-theme-storefront`, with `vendor/` where `packages/` was. A
+ * is `src/magento2-theme-storefront`; in a Composer install it is
+ * `vendor/nebula/magento2-theme-storefront`, with `vendor/` where `src/` was. A
  * relative glob that leaves the theme lands somewhere different in each.
  *
  * **Every glob is held to the layout the build runs in, generated ones included** (#62).

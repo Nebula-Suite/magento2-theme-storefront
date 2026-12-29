@@ -12,7 +12,7 @@
  * statement semicolons never false-positive.
  *
  * **Two modes, because the rule is not the theme's private business.** Given this
- * repository it scans `packages/` and `dev/fixtures/`; given anything else it scans
+ * repository it scans `src/` and `dev/fixtures/`; given anything else it scans
  * that directory itself. A module author runs it over their own module and gets the
  * same answer, which matters: the hazard is Alpine's, not Nebula Storefront's, and an extension
  * author has no other way to see it — a second statement fails at runtime, on the
@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 
 /**
- * Directories to scan. In this repository the .phtml live under `packages/`, and the sample
+ * Directories to scan. In this repository the .phtml live under `src/`, and the sample
  * modules under `dev/fixtures/` are held to the rule too — a fixture that demonstrates the
  * contract while breaking it would be worse than no fixture. Anywhere else, the given
  * directory IS the tree to scan, which is what makes this runnable against a module.
@@ -35,9 +35,28 @@ const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.u
  * @returns {string[]} absolute directories
  */
 function scanRoots() {
-    const repoRoots = [join(root, 'packages'), join(root, 'dev/fixtures')].filter(existsSync);
+    const repoRoots = [...storefrontPackages(join(root, 'src')), join(root, 'dev/fixtures')].filter(existsSync);
 
     return repoRoots.length > 0 ? repoRoots : [root];
+}
+
+/**
+ * The storefront packages under `src/`. The `module-nebula-*` packages joined this repository at the
+ * consolidation (cookie consent, SEO, reviews, the product label bridge) and are not held to this
+ * rule yet: SEO's admin templates use multi-statement `x-data` objects, which the admin's Alpine
+ * accepts. Bringing them in is a follow-up, not part of the move.
+ *
+ * @returns {string[]} absolute directories, none when `src/` does not exist
+ */
+function storefrontPackages(src) {
+    if (!existsSync(src)) {
+        return [];
+    }
+
+    return readdirSync(src)
+        .filter((name) => !name.startsWith('.') && !name.startsWith('module-nebula-'))
+        .map((name) => join(src, name))
+        .filter((dir) => statSync(dir).isDirectory());
 }
 
 /** @returns {string[]} every .phtml file under dir */
