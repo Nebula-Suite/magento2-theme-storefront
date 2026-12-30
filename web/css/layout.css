@@ -170,14 +170,14 @@
     /* Single tone logo: black on a light surface, white on a dark one. */
     .nft-logo-mono { filter: grayscale(1) brightness(0); }
     .dark .nft-logo-mono { filter: grayscale(1) brightness(0) invert(1); }
+}
 
+/* In utilities: these override display utilities set on the same elements in the templates. */
+@layer utilities {
     /* A separate dark logo replaces the light one under .dark. */
     :root:not(.dark) .nft-logo-dark,
     .dark .nft-logo-light { display: none; }
-}
 
-/* In utilities: the sidebar presentation overrides the display utilities on the filter head and bar. */
-@layer utilities {
     @media (width >= 64rem) {
         .nft-filters-bar:has(+ [data-nft-filters-mode="sidebar"]),
         [data-nft-filters-mode="sidebar"] .nft-filters-head {
