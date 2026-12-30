@@ -311,7 +311,14 @@ nebula-banner-intro
 nebula-banner-lead-in
 nebula-banner-media
 nebula-banner-shade
+nebula-btn
+nebula-btn--highlight
+nebula-btn--link
+nebula-btn--primary
+nebula-btn--secondary
+nebula-btn--subtle
 nebula-card--tone-
+nebula-cms-placeholder
 nebula-consent-frame--
 nebula-disclosure-
 nebula-disclosure-body
@@ -320,6 +327,8 @@ nebula-disclosure-marker--
 nebula-disclosure-text
 nebula-find-groups-
 nebula-frame-
+nebula-image-placeholder
+nebula-image-placeholder-label
 nebula-landing-page__related
 nebula-landing-page__related-item
 nebula-landing-page__related-list

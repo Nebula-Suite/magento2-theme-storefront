@@ -15,6 +15,7 @@ Versions move in **lockstep** across every package in the NFT stack.
 ### Fixed
 
 - **One header logo when a separate dark logo is set.** Both images showed next to each other in light and dark mode. Now light mode shows the normal logo and dark mode the dark one.
+- **Nine more classes on the Pro class list.** `web/css/pro-classes.txt` now names the button and placeholder classes Nebula Pro templates use.
 
 ## [1.3.0] - 2026-12-13
 
