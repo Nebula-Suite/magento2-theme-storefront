@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: b5d11ac257f728bf22ffda2ae681e2285e97f77bafb6991f5297af6212f6f66d
+# inputs-sha256: a5f11a4ca990fd0dced90787a621e6e3fba7b6553ca27c4d09ed0c212bb4078c
 # 
 -hint
 -lightbox
@@ -552,8 +552,8 @@ mage-messages
 max-h-10
 max-h-9
 max-w-7xl
-max-w-[150px]
 max-w-[180px]
+max-w-[min(150px,100%)]
 max-w-full
 max-w-lg
 max-w-sm
@@ -895,7 +895,7 @@ sm:h-10
 sm:items-center
 sm:justify-between
 sm:max-h-10
-sm:max-w-[200px]
+sm:max-w-[min(200px,100%)]
 sm:px-6
 sm:text-3xl
 specs-group-count
