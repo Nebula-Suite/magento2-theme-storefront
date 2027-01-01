@@ -6,7 +6,7 @@
 # Regenerate after editing template class lists, then rebuild the theme CSS.
 # 
 # inputs-scope: theme-only
-# inputs-sha256: a5f11a4ca990fd0dced90787a621e6e3fba7b6553ca27c4d09ed0c212bb4078c
+# inputs-sha256: 4be74c160c765e9c9dfaf79221080366ed7645bf98d1281f4a4fea1895dc2aa7
 # 
 -hint
 -lightbox
@@ -670,6 +670,7 @@ nft-language-panel-
 nft-logo-dark
 nft-logo-light
 nft-logo-mono
+nft-logo-text
 nft-menu-cards
 nft-menu-mega
 nft-menu-mega-media
