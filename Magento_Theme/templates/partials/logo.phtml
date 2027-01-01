@@ -58,7 +58,7 @@ $textClass = (string) ($block->getData('text_class')
 $imgClass = (string) ($block->getData('img_class')
     ?: ($isFooter
         ? 'block h-auto w-auto max-h-10 max-w-[180px] object-contain'
-        : 'block h-auto w-auto max-h-9 sm:max-h-10 lg:max-h-12 max-w-[150px] sm:max-w-[200px] min-w-0 object-contain'));
+        : 'block h-auto w-auto max-h-9 sm:max-h-10 lg:max-h-12 max-w-[min(150px,100%)] sm:max-w-[min(200px,100%)] min-w-0 object-contain'));
 // An SVG without intrinsic size collapses to 0x0 under h-auto, so without width/height
 // attrs the height is definite and the width follows from the aspect ratio.
 $fixedHeightClass = $isFooter ? 'h-10' : 'h-9 sm:h-10 lg:h-12';

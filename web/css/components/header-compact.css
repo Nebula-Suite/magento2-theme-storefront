@@ -55,6 +55,16 @@
     margin-inline-start: auto;
 }
 
+/* The logo gives way, never the actions, which would otherwise spill back over it. */
+@media (width < 64rem) {
+    .header-compact-logo {
+        flex: 1 1 0;
+    }
+    .header-compact-actions {
+        min-inline-size: auto;
+    }
+}
+
 @media (width >= 64rem) {
     .header-compact-band {
         gap: 1.5rem;
