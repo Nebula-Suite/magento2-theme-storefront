@@ -178,6 +178,21 @@
     :root:not(.dark) .nft-logo-dark,
     .dark .nft-logo-light { display: none; }
 
+    /* A store name shown as the header logo breaks inside its own column, never over the icons.
+       The element selector outranks a header's brand size class. */
+    span.nft-logo-text {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+
+    @media (width < 30rem) {
+        span.nft-logo-text {
+            font-size: var(--text-base);
+            line-height: var(--text-base--line-height);
+        }
+    }
+
     @media (width >= 64rem) {
         .nft-filters-bar:has(+ [data-nft-filters-mode="sidebar"]),
         [data-nft-filters-mode="sidebar"] .nft-filters-head {

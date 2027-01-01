@@ -101,7 +101,8 @@ if ($src !== '') {
     if ($name === '') {
         $name = (string) __('Store');
     }
-    $inner = '<span class="' . $escaper->escapeHtml($textClass) . '">' . $escaper->escapeHtml($name) . '</span>';
+    $markClass = $isFooter ? $textClass : $textClass . ' nft-logo-text';
+    $inner = '<span class="' . $escaper->escapeHtml($markClass) . '">' . $escaper->escapeHtml($name) . '</span>';
 }
 
 // The header tagline sits beside the logo, outside its link. When set, the placement classes
