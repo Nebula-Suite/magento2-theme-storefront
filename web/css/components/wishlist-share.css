@@ -18,9 +18,11 @@
         font-size: var(--text-sm);
         line-height: var(--text-sm--line-height);
         color: var(--color-fg);
+        overflow-wrap: anywhere;
     }
 
     & input[type="checkbox"] {
+        flex: none;
         inline-size: calc(var(--spacing) * 4);
         block-size: calc(var(--spacing) * 4);
         border-radius: 0.25rem;

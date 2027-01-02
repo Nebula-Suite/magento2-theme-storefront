@@ -14,6 +14,7 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ### Fixed
 
+- **Long text without spaces no longer overflows** a layered navigation filter option or the wishlist RSS row. The text now wraps, and the checkbox and product count keep their size.
 - **Images carry width and height.** The storefront's images now name their size, so the page no longer shifts while they load. An image on an external address still has none.
 - **A long store name shown as the header logo no longer runs into the search button on phones.** It wraps in the space the icons leave, breaking a long word if it must, and uses the base text size below 30rem.
 - **A wide header logo no longer runs under the header icons on phones.** The logo now shrinks, keeping its ratio, in the space the icons leave. In the Compact header the icons no longer spill over it below 64rem.
