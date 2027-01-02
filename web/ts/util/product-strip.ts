@@ -132,6 +132,9 @@ export function stripCard(item: StripItem, money?: StripMoney): HTMLAnchorElemen
     const img = document.createElement('img');
     img.src = item.image;
     img.alt = item.name;
+    // The 4:5 frame sizes the image; these reserve the same ratio.
+    img.width = 240;
+    img.height = 300;
     img.setAttribute('loading', 'lazy');
     img.className = 'h-full w-full object-cover';
     frame.append(img);

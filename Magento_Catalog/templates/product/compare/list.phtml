@@ -70,7 +70,7 @@ foreach ($items as $rcItem) {
                                            class="compare-thumb">
                                             <img src="<?= $escaper->escapeUrl($productImage->url($item, 'product_comparison_list')) ?>"
                                                  alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>"
-                                                 loading="lazy" decoding="async">
+                                                 width="240" height="300" loading="lazy" decoding="async">
                                         </a>
                                         <form action="<?= $escaper->escapeUrl($block->getUrl('catalog/product_compare/remove')) ?>" method="post">
                                             <input type="hidden" name="form_key" value="">

@@ -19,7 +19,7 @@ $partial = $block->getLayout()->createBlock(\Nebula\StorefrontCore\Block\Partial
 ?>
 <div class="cart-empty<?= $image !== '' ? ' cart-empty--split' : '' ?>">
     <?php if ($image !== '') : ?>
-        <img src="<?= $escaper->escapeUrl($image) ?>" alt="" loading="lazy" decoding="async">
+        <img src="<?= $escaper->escapeUrl($image) ?>" alt="" width="640" height="480" loading="lazy" decoding="async">
         <div>
     <?php endif; ?>
     <?php if ($title !== '') : ?>

@@ -120,6 +120,8 @@ export interface GalleryComponent {
     readonly displayed: GalleryImage[];
     readonly clientThumbs: GalleryImage[];
     readonly mainAlt: string;
+    readonly mainWidth: number | undefined;
+    readonly mainHeight: number | undefined;
     readonly counter: string;
     readonly zoomSrc: string;
     readonly lightboxSrc: string | null;
@@ -306,6 +308,12 @@ export default function gallery(): AlpineComponent<GalleryComponent> {
         },
         get mainAlt() {
             return this.altFor(this.displayed[this.active], this.active);
+        },
+        get mainWidth() {
+            return this.displayed[this.active]?.width;
+        },
+        get mainHeight() {
+            return this.displayed[this.active]?.height;
         },
         // Full-resolution source for the lightbox; falls back to the medium main.
         get zoomSrc() {

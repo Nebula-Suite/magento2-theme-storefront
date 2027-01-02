@@ -75,16 +75,21 @@ $monoClass = $monochrome ? ' nft-logo-mono' : '';
 
 // Class tokens use escapeHtml (not escapeHtmlAttr) so Tailwind's spaces/colons
 // stay readable rather than entity-encoded (project convention, see header-search.phtml).
-$img = static function (string $url, string $extra) use ($escaper, $alt, $width, $height, $loading, $fetchPriority, $fixedHeightClass): string {
+$img = static function (string $url, string $extra) use ($logo, $escaper, $alt, $width, $height, $loading, $fetchPriority, $fixedHeightClass): string {
     if (!$width || !$height) {
         $extra = str_replace('h-auto', $fixedHeightClass, $extra);
     }
 
+    // A storefront-core from before imageSize() still satisfies this theme's requirement.
+    $size = method_exists($logo, 'imageSize')
+        ? $logo->imageSize($url)
+        : array_filter(['width' => (int) $width, 'height' => (int) $height]);
+
     return '<img src="' . $escaper->escapeUrl($url) . '"'
         . ' alt="' . $escaper->escapeHtmlAttr($alt) . '"'
         . ' class="' . $escaper->escapeHtml(trim($extra)) . '"'
-        . ($width ? ' width="' . (int) $width . '"' : '')
-        . ($height ? ' height="' . (int) $height . '"' : '')
+        . (isset($size['width']) ? ' width="' . $size['width'] . '"' : '')
+        . (isset($size['height']) ? ' height="' . $size['height'] . '"' : '')
         . ' loading="' . $loading . '" fetchpriority="' . $fetchPriority . '" decoding="async">';
 };
 

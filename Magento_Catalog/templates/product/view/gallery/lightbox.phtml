@@ -43,7 +43,7 @@ $dialogId = (string) $block->getData('dialog_id');
                  @wheel="onWheel" @dblclick="onDoubleClick">
                 <?php // Rendered on first open, so a closed lightbox has no img without a src. ?>
                 <template x-if="zoomOpened">
-                    <img :src="lightboxSrc" :alt="mainAlt" :style="zoomStyle" draggable="false">
+                    <img :src="lightboxSrc" :width="mainWidth" :height="mainHeight" :alt="mainAlt" :style="zoomStyle" draggable="false">
                 </template>
             </div>
             <button type="button" x-show="displayed.length > 1" @click="prev()"

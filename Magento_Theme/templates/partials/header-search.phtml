@@ -87,7 +87,7 @@ $findSections = [
             <template x-for="item in results" :key="item.url">
                 <li>
                     <a :href="item.url">
-                        <img :src="item.image" :alt="item.name">
+                        <img :src="item.image" :alt="item.name" width="48" height="48">
                         <span>
                             <span x-text="item.name"></span>
                             <span x-text="item.price"></span>
@@ -115,7 +115,7 @@ $findSections = [
                         <a role="option" tabindex="-1" :id="option.id" :href="option.url"
                            :aria-selected="isActive(option) ? 'true' : 'false'">
                             <?php if ($section === 'products') : ?>
-                                <img :src="option.image" alt="" loading="lazy">
+                                <img :src="option.image" :width="option.imageWidth" :height="option.imageHeight" alt="" loading="lazy">
                             <?php endif; ?>
                             <span>
                                 <span x-text="option.label"></span>

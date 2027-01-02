@@ -14,6 +14,7 @@ Versions move in **lockstep** across every package in the NFT stack.
 
 ### Fixed
 
+- **Images carry width and height.** The storefront's images now name their size, so the page no longer shifts while they load. An image on an external address still has none.
 - **A long store name shown as the header logo no longer runs into the search button on phones.** It wraps in the space the icons leave, breaking a long word if it must, and uses the base text size below 30rem.
 - **A wide header logo no longer runs under the header icons on phones.** The logo now shrinks, keeping its ratio, in the space the icons leave. In the Compact header the icons no longer spill over it below 64rem.
 - **One header logo when a separate dark logo is set.** Both images showed next to each other in light and dark mode. Now light mode shows the normal logo and dark mode the dark one.

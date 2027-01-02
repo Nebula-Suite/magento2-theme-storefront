@@ -18,7 +18,8 @@ if (!$rowLabels) {
 <div class="card-labels-row">
     <?php foreach ($rowLabels as $label) : ?>
         <span class="<?= $escaper->escapeHtmlAttr($label['class']) ?>"><?php if ($label['image'] !== '') :
-?><img src="<?= $escaper->escapeUrl($label['image']) ?>" alt="<?= $escaper->escapeHtmlAttr($label['text']) ?>"><?php else :
+?><img src="<?= $escaper->escapeUrl($label['image']) ?>" alt="<?= $escaper->escapeHtmlAttr($label['text']) ?>"<?php if (isset($label['width'], $label['height'])) :
+?> width="<?= (int) $label['width'] ?>" height="<?= (int) $label['height'] ?>"<?php endif; ?>><?php else :
 ?><?= $escaper->escapeHtml($label['text']) ?><?php endif; ?></span>
     <?php endforeach; ?>
 </div>

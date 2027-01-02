@@ -188,6 +188,8 @@ export default function minicart(): AlpineComponent<MinicartComponent> {
                     text: String(label.text ?? ''),
                     class: String(label.class ?? ''),
                     image: String(label.image ?? ''),
+                    width: Number(label.width) || undefined,
+                    height: Number(label.height) || undefined,
                 }))
                 .filter((label) => label.text !== '' || label.image !== '');
         },

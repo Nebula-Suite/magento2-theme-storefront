@@ -70,7 +70,7 @@ $cleanOptionValue = static fn($value): string =>
                 <li>
                     <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">
                         <img src="<?= $escaper->escapeUrl($imageVm->url($thumbProduct, 'cart_page_product_thumbnail')) ?>"
-                             alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>">
+                             alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>" width="80" height="80">
                     </a>
                     <div>
                         <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">

@@ -52,8 +52,7 @@ $labels = array_intersect_key(
 ?> sizes="<?= $escaper->escapeHtmlAttr($sizes) ?>"<?php endif;
 endif; ?>
          alt="<?= $escaper->escapeHtmlAttr($alt) ?>"
-         <?php if ($width && $height) :
-?>width="<?= $width ?>" height="<?= $height ?>"<?php endif; ?>
+         width="<?= $width && $height ? $width : 240 ?>" height="<?= $width && $height ? $height : 300 ?>"
          loading="<?= $eager ? 'eager' : 'lazy' ?>"
          <?php if ($priority) :
 ?>fetchpriority="high"<?php endif; ?>
@@ -62,7 +61,8 @@ endif; ?>
         <div class="card-labels" data-position="<?= $escaper->escapeHtmlAttr($position) ?>">
             <?php foreach ($cornerLabels as $label) : ?>
                 <span class="<?= $escaper->escapeHtmlAttr($label['class']) ?>"><?php if ($label['image'] !== '') :
-?><img src="<?= $escaper->escapeUrl($label['image']) ?>" alt="<?= $escaper->escapeHtmlAttr($label['text']) ?>"><?php else :
+?><img src="<?= $escaper->escapeUrl($label['image']) ?>" alt="<?= $escaper->escapeHtmlAttr($label['text']) ?>"<?php if (isset($label['width'], $label['height'])) :
+?> width="<?= (int) $label['width'] ?>" height="<?= (int) $label['height'] ?>"<?php endif; ?>><?php else :
 ?><?= $escaper->escapeHtml($label['text']) ?><?php endif; ?></span>
             <?php endforeach; ?>
         </div>

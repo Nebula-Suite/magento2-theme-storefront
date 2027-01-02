@@ -60,7 +60,7 @@ $formatQty = static fn(float $qty): string => rtrim(rtrim(number_format($qty, 4,
                 <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>">
                     <div>
                         <img src="<?= $escaper->escapeUrl($productImage->url($product, 'category_page_grid')) ?>"
-                             alt="<?= $escaper->escapeHtmlAttr($product->getName()) ?>" loading="lazy">
+                             alt="<?= $escaper->escapeHtmlAttr($product->getName()) ?>" width="240" height="300" loading="lazy">
                     </div>
                     <span><?= $escaper->escapeHtml($product->getName()) ?></span>
                 </a>

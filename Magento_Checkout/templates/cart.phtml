@@ -123,7 +123,7 @@ $cleanOptionValue = static fn($value): string =>
                         ?>
                         <li class="cart-line">
                             <?php $thumb = '<img src="' . $escaper->escapeUrl($imageVm->url($thumbProduct, 'cart_page_product_thumbnail')) . '"'
-                                . ' alt="' . $escaper->escapeHtmlAttr($lineName) . '">'; ?>
+                                . ' alt="' . $escaper->escapeHtmlAttr($lineName) . '" width="96" height="96">'; ?>
                             <?php if ($productUrl !== '') : ?>
                                 <a href="<?= $escaper->escapeUrl($productUrl) ?>"><?= /* @noEscape */ $thumb ?></a>
                             <?php else : ?>

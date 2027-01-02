@@ -15,8 +15,7 @@ $linkUrl = $block->getLinkUrl();
     <?php if ($image) : ?>
         <img src="<?= $escaper->escapeUrl($image['url']) ?>"
              alt="<?= $escaper->escapeHtmlAttr($image['alt']) ?>"
-             <?php if ($image['width'] && $image['height']) :
-?>width="<?= (int) $image['width'] ?>" height="<?= (int) $image['height'] ?>"<?php endif; ?>
+             width="<?= (int) ($image['width'] ?: 400) ?>" height="<?= (int) ($image['height'] ?: 500) ?>"
              loading="lazy" decoding="async">
     <?php endif; ?>
     <div>

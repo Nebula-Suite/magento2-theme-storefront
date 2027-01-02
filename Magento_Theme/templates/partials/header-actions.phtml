@@ -215,7 +215,7 @@ $panelAttributes = static fn (string $titleId): string => $side
                         <ul role="list">
                             <template x-for="item in items" :key="item.item_id">
                                 <li>
-                                    <img :src="item.product_image.src" :alt="item.product_image.alt">
+                                    <img :src="item.product_image.src" :alt="item.product_image.alt" width="56" height="56">
                                     <div>
                                         <a :href="item.product_url" x-text="productName(item)"></a>
                                         <?php // optionLines() returns raw typed text such as "<img …>": keep x-text, x-html would inject it. ?>
@@ -234,7 +234,7 @@ $panelAttributes = static fn (string $titleId): string => $side
                                                 <template x-for="(label, index) in itemLabels(item)" :key="index">
                                                     <span :class="label.class">
                                                         <template x-if="label.image">
-                                                            <img :src="label.image" :alt="label.text">
+                                                            <img :src="label.image" :width="label.width" :height="label.height" :alt="label.text">
                                                         </template>
                                                         <template x-if="!label.image">
                                                             <span x-text="label.text"></span>
