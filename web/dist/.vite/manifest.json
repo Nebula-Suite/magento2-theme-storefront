@@ -7,8 +7,8 @@
     "file": "chunks/dialog.4hGTvmrt.js",
     "name": "dialog"
   },
-  "_product-strip.CcEuSLh1.js": {
-    "file": "chunks/product-strip.CcEuSLh1.js",
+  "_product-strip.Cfj7M-oN.js": {
+    "file": "chunks/product-strip.Cfj7M-oN.js",
     "name": "product-strip",
     "imports": [
       "_dialog.4hGTvmrt.js"
@@ -21,24 +21,24 @@
     "isEntry": true
   },
   "ts/catalog.ts": {
-    "file": "nft-catalog.tJUo2sPF.js",
+    "file": "nft-catalog.BW0Z7FX8.js",
     "name": "nft-catalog",
     "src": "ts/catalog.ts",
     "isEntry": true,
     "imports": [
       "_config.CCS_YBub.js",
-      "_product-strip.CcEuSLh1.js",
+      "_product-strip.Cfj7M-oN.js",
       "_dialog.4hGTvmrt.js"
     ]
   },
   "ts/core.ts": {
-    "file": "nft-core.BrqJkCZR.js",
+    "file": "nft-core.DGcHK99G.js",
     "name": "nft-core",
     "src": "ts/core.ts",
     "isEntry": true,
     "imports": [
       "_dialog.4hGTvmrt.js",
-      "_product-strip.CcEuSLh1.js",
+      "_product-strip.Cfj7M-oN.js",
       "_config.CCS_YBub.js"
     ],
     "css": [
